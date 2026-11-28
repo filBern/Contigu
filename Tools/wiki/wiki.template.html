@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: ruled-paper notebook. Fixed left rail (grouped page list + search), one reading column, infobox floats right. Phone: rail becomes a drawer. */
-/* Tokens come from the game itself (UITheme, VisualDefaults, generate_icons CAT_COLORS, generate_cards FRAME). See the "Guide de style" page. */
+/* Tokens come from the game itself (UITheme, VisualDefaults, generate_icons CAT_COLORS, generate_cards FRAME). See the "Style guide" page. */
 :root{
   --paper:#ecdfc3; --paper-2:#e2d1ab; --paper-3:#d6c49b; --card:#fff7e8; --rule:#cdbb91; --ink:#2a2420; --ink-soft:#5f5347;
   --poppy:#c8403f; --iris:#4f7fd0; --sun:#e8a82e; --fern:#5a9e45; --lavender:#8c63b0;
@@ -186,11 +186,11 @@ footer{margin-top:50px;padding-top:14px;border-top:2px solid var(--ink);font-siz
 <div class="topbar"><b>LASTBLOOM</b><button id="menuBtn" aria-expanded="false" aria-controls="rail">Menu</button></div>
 <div class="shell">
   <aside class="rail" id="rail">
-    <a class="brand" href="#accueil"><img src="img/sprig_n.webp" alt="" width="44" height="44"><span><b>LASTBLOOM</b><span>Wiki de conception · généré depuis le code</span></span></a>
-    <input class="search" id="q" type="search" placeholder="Chercher ( / )  Mason, Bramble…" aria-label="Chercher dans le wiki" autocomplete="off">
+    <a class="brand" href="#accueil"><img src="img/sprig_n.webp" alt="" width="44" height="44"><span><b>LASTBLOOM</b><span>Design wiki · generated from the code</span></span></a>
+    <input class="search" id="q" type="search" placeholder="Search ( / )  Mason, Bramble…" aria-label="Search the wiki" autocomplete="off">
     <div id="sres" hidden></div>
     <nav id="nav" aria-label="Pages"></nav>
-    <button class="theme" id="themeBtn" type="button">Thème : auto</button>
+    <button class="theme" id="themeBtn" type="button">Theme: auto</button>
   </aside>
   <main><div class="page" id="page"></div></main>
 </div>
@@ -204,8 +204,8 @@ var C=D.c, E=C.E, S=C.S, R=C.R;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function pct(x,t){return Math.round(100*x/t)}
 var COLORS=[['Poppy','Coral','poppy'],['Iris','Teal','iris'],['Sunflower','Violet','sun'],['Fern','Lime','fern']];
-var CAT_FR={'Couleurs':'Couleurs','Voisinage':'Voisinage','Connexions':'Connexions','Formes':'Formes','Destruction':'Destruction','Tempo':'Tempo','Upgrades':'Upgrades','Weather':'Weather','Seed Bag':'Seed Bag','Flat':'Flat','Enemies':'Enemies','Wild':'Wild','Synergy':'Synergy'};
-var CAT_NOTE={'Couleurs':'jouer ou éviter certaines couleurs','Voisinage':'ce qui touche la graine posée','Connexions':'taille et forme des groupes','Formes':'la forme des graines','Destruction':'récolte de lignes','Tempo':'rythme de la manche','Upgrades':'tile upgrades possédées','Weather':'la météo du jour','Seed Bag':'composition du sac','Flat':'Mult plat','Enemies':'les nuisibles','Wild':'Jokers','Synergy':'liens entre fertilizers'};
+var CAT_FR={'Couleurs':'Colors','Voisinage':'Adjacency','Connexions':'Connections','Formes':'Shapes','Destruction':'Destruction','Tempo':'Tempo','Upgrades':'Upgrades','Weather':'Weather','Seed Bag':'Seed Bag','Flat':'Flat','Enemies':'Enemies','Wild':'Wild','Synergy':'Synergy'};
+var CAT_NOTE={'Couleurs':'playing or avoiding certain colors','Voisinage':'what touches the planted seed','Connexions':'size and shape of groups','Formes':'the shape of seeds','Destruction':'harvesting lines','Tempo':'pace of the round','Upgrades':'owned tile upgrades','Weather':'the day’s weather','Seed Bag':'bag composition','Flat':'flat Mult','Enemies':'the pests','Wild':'Jokers','Synergy':'links between fertilizers'};
 var RAR_CLASS={'Common':'','Uncommon':'fern','Rare':'iris','Legendary':'sun'};
 function enemyById(id){for(var i=0;i<D.enemies.length;i++)if(D.enemies[i].id===id)return D.enemies[i];return null}
 function enemyName(id){var e=enemyById(id);return e?e.name:id}
@@ -226,81 +226,81 @@ function shapeSvg(cells,size){
   cells.forEach(function(c){svg+='<rect x="'+(c[0]*s+g/2)+'" y="'+(c[1]*s+g/2)+'" width="'+(s-g)+'" height="'+(s-g)+'" rx="4" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/>'});
   return svg+'</svg>';
 }
-var SHAPE_NAME={Single:'Pion',DomH:'Domino',TriL:'Tromino en L',TriIH:'Tromino droit',Sq2:'Carré',LTetro:'Tétromino L',TTetro:'Tétromino T',STetro:'Tétromino S'};
+var SHAPE_NAME={Single:'Single',DomH:'Domino',TriL:'L-tromino',TriIH:'Straight tromino',Sq2:'Square',LTetro:'L-tetromino',TTetro:'T-tetromino',STetro:'S-tetromino'};
 
 /* ---------- Pages ---------- */
 var P={};
 var NAV=[
- ['Découvrir',[['accueil','Accueil'],['boucle','Boucle de jeu'],['plateau','Plateau et graines'],['score','Score et dégâts'],['boutique','Boutique et économie']]],
- ['Contenu',[['fertilizers','Fertilizers',D.fert.length],['sprouts','Tile upgrades',D.sprouts.length],['upgrades','Autres upgrades et packs'],['ennemis','Ennemis',D.enemies.length],['meteo','Météo',D.weather.length],['evenements','Événements',D.events.length]]],
- ['Parties',[['manches','Manches et rosters'],['challenges','Challenges et difficulté'],['progression','Progression et déblocages']]],
- ['Production',[['interface','Interface et direction artistique'],['equilibrage','Équilibrage'],['guide','Guide de style'],['outils','Outils et conventions'],['glossaire','Glossaire']]]
+ ['Discover',[['accueil','Home'],['boucle','Game loop'],['plateau','Board and seeds'],['score','Score and damage'],['boutique','Shop and economy']]],
+ ['Content',[['fertilizers','Fertilizers',D.fert.length],['sprouts','Tile upgrades',D.sprouts.length],['upgrades','Other upgrades and packs'],['ennemis','Enemies',D.enemies.length],['meteo','Weather',D.weather.length],['evenements','Events',D.events.length]]],
+ ['Play',[['manches','Rounds and rosters'],['challenges','Challenges and difficulty'],['progression','Progression and unlocks']]],
+ ['Production',[['interface','Interface and art direction'],['equilibrage','Balance'],['guide','Style guide'],['outils','Tools and conventions'],['glossaire','Glossary']]]
 ];
 var TITLES={};NAV.forEach(function(g){g[1].forEach(function(p){TITLES[p[0]]=p[1]})});
 
 P.accueil=function(){
-  var h='<div class="crumb">Wiki</div><div class="hero"><h1 style="margin:0"><img src="img/logo.webp" alt="LASTBLOOM" width="360" height="100"></h1><img src="img/sprig.webp" alt="Sprig, la mascotte" width="120" height="120"></div>';
-  h+='<p class="lead">Un puzzle de pose de pièces façon Block Blast, construit comme un roguelike à synergies façon Balatro, dans un jardin de cahier dessiné à la main. Ce wiki réunit les règles, tout le contenu et les chiffres du jeu tel qu’il est dans le code.</p>';
-  h+='<div class="stats"><div class="stat"><b>'+D.fert.length+'</b><span>fertilizers</span></div><div class="stat"><b>'+D.sprouts.length+'</b><span>tile upgrades</span></div><div class="stat"><b>'+D.enemies.length+'</b><span>ennemis</span></div><div class="stat"><b>'+D.weather.length+'</b><span>météos</span></div><div class="stat"><b>'+D.challenges.length+'</b><span>challenges</span></div><div class="stat"><b>'+D.events.length+'</b><span>événements</span></div></div>';
-  h+='<h2>Le jeu en trente secondes</h2><ul><li>On pose des <b>seeds</b> (graines de 1 à 4 cases) sur un jardin de 6×6 plots. Chaque pose marque des <b>points × Mult</b> et inflige ces dégâts à l’ennemi de devant.</li><li>Une ligne ou colonne pleine est <b>récoltée</b>. Les groupes de même couleur rapportent plus à chaque case.</li><li>Une manche se gagne en vainquant tous ses ennemis avant d’avoir épuisé son budget de graines. Un run compte <b>12 manches</b>, avec un boss aux manches 4, 8 et 12.</li><li>Entre deux manches, la <b>boutique</b> vend des fertilizers (4 actifs au plus), des tile upgrades et des packs, payés en <b>Pollen</b>.</li><li>Six <b>challenges</b> (Spring, Winter, Summer, Autumn, Orchard, Greenhouse) changent les règles du jardin.</li></ul>';
-  h+='<h2>Par où commencer</h2><div class="cats">';
-  [['boucle','Boucle de jeu','Run, manche, boutique, boss'],['plateau','Plateau et graines','Formes, couleurs, récolte'],['score','Score et dégâts','Points, Mult, Maturation'],['boutique','Boutique','Blister, Workshop, prix'],['fertilizers','Fertilizers','Le catalogue complet, filtrable'],['ennemis','Ennemis','Rôles, PV, effets, lore'],['challenges','Challenges','Les six saisons et cinq niveaux'],['progression','Déblocages','Ce qui se débloque, et comment']].forEach(function(c){h+='<a href="#'+c[0]+'"><b>'+c[1]+'</b><span>'+c[2]+'</span></a>'});
+  var h='<div class="crumb">Wiki</div><div class="hero"><h1 style="margin:0"><img src="img/logo.webp" alt="LASTBLOOM" width="360" height="100"></h1><img src="img/sprig.webp" alt="Sprig, the mascot" width="120" height="120"></div>';
+  h+='<p class="lead">A piece-placement puzzle in the style of Block Blast, built like a synergy roguelike in the style of Balatro, set in a hand-drawn notebook garden. This wiki gathers the rules, all the content and the numbers of the game as they are in the code.</p>';
+  h+='<div class="stats"><div class="stat"><b>'+D.fert.length+'</b><span>fertilizers</span></div><div class="stat"><b>'+D.sprouts.length+'</b><span>tile upgrades</span></div><div class="stat"><b>'+D.enemies.length+'</b><span>enemies</span></div><div class="stat"><b>'+D.weather.length+'</b><span>weathers</span></div><div class="stat"><b>'+D.challenges.length+'</b><span>challenges</span></div><div class="stat"><b>'+D.events.length+'</b><span>events</span></div></div>';
+  h+='<h2>The game in thirty seconds</h2><ul><li>You place <b>seeds</b> (pieces of 1 to 4 cells) on a 6×6 garden of plots. Each placement scores <b>points × Mult</b> and deals that much damage to the enemy in front.</li><li>A full row or column is <b>harvested</b>. Groups of the same color are worth more per cell.</li><li>You win a round by defeating all its enemies before running out of seed budget. A run is <b>12 rounds</b> long, with a boss in rounds 4, 8 and 12.</li><li>Between rounds, the <b>shop</b> sells fertilizers (4 active at most), tile upgrades and packs, paid for in <b>Pollen</b>.</li><li>Six <b>challenges</b> (Spring, Winter, Summer, Autumn, Orchard, Greenhouse) change the garden’s rules.</li></ul>';
+  h+='<h2>Where to start</h2><div class="cats">';
+  [['boucle','Game loop','Run, round, shop, boss'],['plateau','Board and seeds','Shapes, colors, harvest'],['score','Score and damage','Points, Mult, Maturation'],['boutique','Shop','Blister, Workshop, prices'],['fertilizers','Fertilizers','The full catalog, filterable'],['ennemis','Enemies','Roles, HP, effects, lore'],['challenges','Challenges','The six seasons and five levels'],['progression','Unlocks','What unlocks, and how']].forEach(function(c){h+='<a href="#'+c[0]+'"><b>'+c[1]+'</b><span>'+c[2]+'</span></a>'});
   h+='</div>';
-  h+=callout('Comment lire ce wiki','<p>Les noms de jeu sont en anglais, comme à l’écran ; le texte autour est en français. Les listes (fertilizers, tile upgrades, ennemis, météo, événements, déblocages, challenges) sont <b>extraites directement du code</b> du jeu : elles ne dérivent pas. Les valeurs sont celles du dépôt le 28 novembre 2026.</p>','info');
-  h+='<footer>Sources : <code>docs/GDD.md</code>, <code>docs/BALANCE.md</code>, <code>docs/PROGRESSION.md</code>, <code>docs/GLOSSARY.md</code>, <code>docs/DECISIONS.md</code> (historique daté, environ 10 000 lignes) et les catalogues du Core.</footer>';
+  h+=callout('How to read this wiki','<p>Game names appear exactly as they do on screen; the text around them explains them. The lists (fertilizers, tile upgrades, enemies, weather, events, unlocks, challenges) are <b>extracted directly from the game’s code</b>, so they cannot drift. The values are those of the repository on November 28, 2026.</p>','info');
+  h+='<footer>Sources: <code>docs/GDD.md</code>, <code>docs/BALANCE.md</code>, <code>docs/PROGRESSION.md</code>, <code>docs/GLOSSARY.md</code>, <code>docs/DECISIONS.md</code> (dated history, about 10,000 lines) and the Core catalogs.</footer>';
   return h;
 };
 
 P.boucle=function(){
   var sp=D.challenges[0];
-  var h='<div class="crumb">Découvrir</div><h1>Boucle de jeu</h1><p class="lead">Un run, c’est douze manches séparées par la boutique. Chaque manche est un petit puzzle chronométré par un budget de graines.</p>';
-  h+=info('Un run (Spring)',[['Manches',R.RoundCount],['Boss','manches 4, 8, 12'],['Événement','toutes les '+R.EventRoundInterval+' manches'],['Grille','6 × 6'],['Main','3 seeds'],['Shuffles au départ',R.StartingShuffleCount]]);
-  h+='<h2>Déroulé</h2><ol><li><b>Manche.</b> On dispose d’un nombre limité de graines (le <i>budget</i>). On les pose depuis la main sur la grille. Chaque pose marque des points, inflige des dégâts à l’ennemi de devant, et peut récolter des lignes.</li><li><b>Victoire de manche</b> quand tous les ennemis sont vaincus. <b>Défaite</b> quand le budget est épuisé avec des ennemis encore debout, ou qu’aucune graine de la main ne peut plus être posée et qu’il ne reste plus de Shuffle.</li><li><b>Résumé de manche</b>, avec les lignes de bonus (graines inutilisées, bonus de première manche, Pollen de fin de manche).</li><li><b>Boutique</b> (voir <a href="#boutique">Boutique et économie</a>), puis la manche suivante.</li><li><b>Fin de run</b> : écran de victoire ou de défaite, avec les records de la run et les déblocages gagnés.</li></ol>';
-  h+='<h2>Structure d’un run</h2><ul><li><b>Acte 1</b> : manches 1 à 8. <b>Acte 2</b> : manches 9 à 12. À partir de la manche 9, les PV des ennemis sont multipliés par '+S.EnemyHpGrowthPerRound+' à chaque manche (cumulé).</li><li><b>Boss</b> aux manches 4, 8 et 12 : leur roster est tiré dans une liste de rosters plus lourds. Les autres rosters sont tirés au hasard parmi ceux de difficulté voisine, sans jamais répéter un roster dans un run.</li><li><b>Première manche courte</b> : '+R.FirstRoundBudget+' graines, ennemi à '+Math.round(S.EarlyRoundHpFactors[0]*100)+' % de ses PV, et une prime de '+R.FirstRoundPollenBonus+' Pollen (ligne « First round bonus » du résumé).</li><li><b>Météo</b> : tirée pour chaque manche, jamais deux fois la même d’affilée, la manche 1 toujours dégagée.</li><li><b>Événement « Quelque chose se produit »</b> toutes les '+R.EventRoundInterval+' manches : une carte à trois choix, gratuite mais avec des effets secondaires possibles (voir <a href="#evenements">Événements</a>). La boutique reste fermée tant qu’on n’a pas répondu.</li><li><b>Victoire</b> après la manche 12. « Keep Growing » prolonge en <b>Endless</b> : les rosters de l’Acte 2 tournent en boucle et les PV croissent de ×'+S.EnemyHpGrowthPerRoundEndless+' en plus à chaque manche.</li></ul>';
-  h+=callout('Sauvegarde','<p>« Save &amp; quit » écrit la run telle qu’elle était au début de la manche (ou à l’ouverture de la boutique). « Continue » la reprend. Une nouvelle partie demande confirmation avant d’écraser la sauvegarde.</p>');
-  h+='<h2>La courbe de Spring</h2>'+table(['Manche','Graines','Ennemis'],sp.table.map(function(r){return [r.round+(r.round%4===0?' <span class="chip poppy">boss</span>':''),r.budget,r.enemies.map(enemyLink).join(', ')]}),[0,1]);
-  h+='<p>Le détail par challenge est dans <a href="#manches">Manches et rosters</a>.</p>';
+  var h='<div class="crumb">Discover</div><h1>Game loop</h1><p class="lead">A run is twelve rounds separated by the shop. Each round is a small puzzle timed by a seed budget.</p>';
+  h+=info('A run (Spring)',[['Rounds',R.RoundCount],['Boss','rounds 4, 8, 12'],['Event','every '+R.EventRoundInterval+' rounds'],['Grid','6 × 6'],['Hand','3 seeds'],['Starting Shuffles',R.StartingShuffleCount]]);
+  h+='<h2>How a round plays</h2><ol><li><b>Round.</b> You have a limited number of seeds (the <i>budget</i>). You place them from your hand onto the grid. Each placement scores points, deals damage to the enemy in front, and can harvest lines.</li><li><b>Round victory</b> when all enemies are defeated. <b>Defeat</b> when the budget runs out with enemies still standing, or when no seed in your hand can be placed any more and no Shuffle is left.</li><li><b>Round summary</b>, with the bonus lines (unused seeds, first-round bonus, end-of-round Pollen).</li><li><b>Shop</b> (see <a href="#boutique">Shop and economy</a>), then the next round.</li><li><b>End of run</b>: victory or defeat screen, with the run’s records and the unlocks earned.</li></ol>';
+  h+='<h2>Structure of a run</h2><ul><li><b>Act 1</b>: rounds 1 to 8. <b>Act 2</b>: rounds 9 to 12. From round 9 on, enemy HP is multiplied by '+S.EnemyHpGrowthPerRound+' each round (cumulative).</li><li><b>Bosses</b> in rounds 4, 8 and 12: their roster is drawn from a list of heavier rosters. The other rosters are drawn at random from those of similar difficulty, never repeating a roster within a run.</li><li><b>Short first round</b>: '+R.FirstRoundBudget+' seeds, an enemy at '+Math.round(S.EarlyRoundHpFactors[0]*100)+'% of its HP, and a bonus of '+R.FirstRoundPollenBonus+' Pollen (the “First round bonus” line of the summary).</li><li><b>Weather</b>: drawn for each round, never the same twice in a row, with round 1 always clear.</li><li><b>“Something happens” event</b> every '+R.EventRoundInterval+' rounds: a card with three choices, free but with possible side effects (see <a href="#evenements">Events</a>). The shop stays closed until you have answered.</li><li><b>Victory</b> after round 12. “Keep Growing” continues into <b>Endless</b>: the Act 2 rosters loop and HP grows by an extra ×'+S.EnemyHpGrowthPerRoundEndless+' each round.</li></ul>';
+  h+=callout('Saving','<p>“Save &amp; quit” writes the run as it was at the start of the round (or when the shop opened). “Continue” resumes it. Starting a new game asks for confirmation before overwriting the save.</p>');
+  h+='<h2>The Spring curve</h2>'+table(['Round','Seeds','Enemies'],sp.table.map(function(r){return [r.round+(r.round%4===0?' <span class="chip poppy">boss</span>':''),r.budget,r.enemies.map(enemyLink).join(', ')]}),[0,1]);
+  h+='<p>The breakdown by challenge is in <a href="#manches">Rounds and rosters</a>.</p>';
   return h;
 };
 
 P.plateau=function(){
-  var h='<div class="crumb">Découvrir</div><h1>Plateau et graines</h1><p class="lead">Le jardin est une grille de plots. On y plante des seeds, qui deviennent des sprouts.</p>';
-  h+='<h2>Vocabulaire</h2><ul><li><b>Plot</b> : une case de la grille. <b>Sprout</b> : une tuile posée. <b>Seed</b> : une pièce de la main, de 1 à 4 cases.</li><li><b>Grille</b> : 6×6 (5×5 en Greenhouse).</li><li><b>Seed Bag</b> : le deck. 10 graines au minimum. On en pioche une <b>main de 3</b> (4 avec certains fertilizers).</li><li><b>Shuffle</b> : renouvelle la main, en nombre limité. Les ennemis agissent à chaque Shuffle (manuel ou refill automatique).</li></ul>';
-  h+='<h2>Les huit formes</h2><div class="shapes">';
+  var h='<div class="crumb">Discover</div><h1>Board and seeds</h1><p class="lead">The garden is a grid of plots. You plant seeds there, and they become sprouts.</p>';
+  h+='<h2>Vocabulary</h2><ul><li><b>Plot</b>: a cell of the grid. <b>Sprout</b>: a placed tile. <b>Seed</b>: a piece in your hand, 1 to 4 cells.</li><li><b>Grid</b>: 6×6 (5×5 in Greenhouse).</li><li><b>Seed Bag</b>: the deck. At least 10 seeds. You draw a <b>hand of 3</b> from it (4 with certain fertilizers).</li><li><b>Shuffle</b>: refreshes your hand, in limited number. Enemies act on every Shuffle (manual or automatic refill).</li></ul>';
+  h+='<h2>The eight shapes</h2><div class="shapes">';
   D.shapes.forEach(function(s){h+='<div class="shape">'+shapeSvg(s.cells)+'<span>'+SHAPE_NAME[s.id]+' · '+s.cells.length+'</span></div>'});
-  h+='</div><p>Les graines se tournent avant d’être posées. Le jeu se joue au doigt : on sélectionne la pièce, puis on la glisse sur la grille.</p>';
-  h+='<h2>Les couleurs</h2><div class="swatches"><p>';
+  h+='</div><p>Seeds can be rotated before being placed. The game is played with a finger: you select the piece, then drag it onto the grid.</p>';
+  h+='<h2>The colors</h2><div class="swatches"><p>';
   COLORS.forEach(function(c){h+='<span class="chip '+c[2]+'"><i class="dot '+c[0]+'"></i>'+c[0]+'</span> '});
-  h+='<span class="chip"><i class="dot Joker"></i>Joker</span></p></div><p>Le <b>Joker</b> prend la couleur utile. Il porte des tile upgrades comme n’importe quelle graine, sauf celles qui exigent une vraie couleur ou recolorent la graine (Tinted, Chameleon, Dominant, Heritage). En Orchard, deux couleurs seulement existent.</p>';
-  h+='<h2>Récolte (harvest)</h2><ul><li>Une ligne ou une colonne pleine est <b>récoltée</b> : ses tuiles disparaissent.</li><li>Valeur : <b>'+S.LineClearBonusPerCell+' points par case</b> pour une ligne, 6 par case si deux lignes d’un coup, 9 si trois : plusieurs lignes valent de plus en plus.</li><li>Vider toute la grille <b>double</b> le score de la pose.</li></ul>';
-  h+='<h2>Plots spéciaux et afflictions</h2>'+table(['Plot','Effet','Origine'],[['Doré (golden)','+'+S.GoldenCellBonus+' points fixes quand il est dans le groupe marqué','tile upgrades, météo (Golden Hour)'],['Zone de multiplicateur','double le score','tile upgrades'],['Teinté (tinted)','double si la couleur correspond','tile upgrade Tinted'],['Verrouillé (locked)','impossible à jouer ; une ligne qui le contient ne se complète pas','Bramble, Deadroot, boss'],['Gelé (frozen)','bloque le plot jusqu’à ce que la glace casse','Hoarfrost, Frost, Blizzard'],['Empoisonné (blighted)','les points marqués sur ce plot sont annulés','Poisoner, Plague, Blightmoth']]);
-  h+=callout('Protection','<p>Warden Sprout libère et protège les 4 plots autour de lui, <b>tant que sa tuile est sur la grille</b> : détruite, les plots voisins ne sont plus protégés. Aegis Sprout protège son propre plot pour la manche. Anchor Sprout empêche les ennemis et la météo de recolorer, échanger, déplacer ou brûler sa tuile.</p>','tip');
+  h+='<span class="chip"><i class="dot Joker"></i>Joker</span></p></div><p>The <b>Joker</b> takes whichever color is useful. It carries tile upgrades like any other seed, except those that require a real color or recolor the seed (Tinted, Chameleon, Dominant, Heritage). In Orchard, only two colors exist.</p>';
+  h+='<h2>Harvest</h2><ul><li>A full row or column is <b>harvested</b>: its tiles disappear.</li><li>Value: <b>'+S.LineClearBonusPerCell+' points per cell</b> for one line, 6 per cell for two lines at once, 9 for three: more lines are worth more and more.</li><li>Clearing the whole grid <b>doubles</b> the placement’s score.</li></ul>';
+  h+='<h2>Special plots and afflictions</h2>'+table(['Plot','Effect','Source'],[['Golden','+'+S.GoldenCellBonus+' flat points when it is in the scoring group','tile upgrades, weather (Golden Hour)'],['Multiplier zone','doubles the score','tile upgrades'],['Tinted','doubles if the color matches','Tinted tile upgrade'],['Locked','cannot be played on; a line containing it cannot be completed','Bramble, Deadroot, bosses'],['Frozen','blocks the plot until the ice breaks','Hoarfrost, Frost, Blizzard'],['Blighted','points scored on this plot are canceled','Poisoner, Plague, Blightmoth']]);
+  h+=callout('Protection','<p>Warden Sprout frees and protects the 4 plots around it, <b>as long as its tile is on the grid</b>: once destroyed, the neighboring plots are no longer protected. Aegis Sprout protects its own plot for the round. Anchor Sprout stops enemies and weather from recoloring, swapping, moving or burning its tile.</p>','tip');
   return h;
 };
 
 P.score=function(){
-  var h='<div class="crumb">Découvrir</div><h1>Score et dégâts</h1><p class="lead">Chaque pose produit des points multipliés par un Mult. Ce total est ensuite infligé comme dégâts.</p>';
-  h+='<h2>Points × Mult</h2><ul><li><b>Groupes de même couleur</b> : chaque case du groupe connecté rapporte '+S.GroupBonusPerCell+' point par rang (la n-ième case compte n), donc un grand groupe se renforce lui-même.</li><li><b>Lignes récoltées</b>, <b>plots dorés</b> et <b>tile upgrades</b> ajoutent des points.</li><li><b>Fertilizers</b> : ils ajoutent surtout du <b>Mult</b>, en additif (+2) ou en multiplicatif (×2, ×3). Un effet exprimé en points se convertit en Mult à raison de <b>'+S.PointsPerMult+' points pour 1 Mult</b>.</li><li><b>Le Mult n’est jamais arrondi</b> : un fertilizer à +30 % sur +2 donne +2,6. Les petits nombres de la popup gardent leurs décimales.</li></ul>';
-  h+='<div class="callout info"><b class="t">Formule</b><code>score de la pose = points × (1 + Mult additif) × Mult multiplicatifs</code><p style="margin:6px 0 0">Après chaque pose, une petite popup récapitule l’origine du Mult (par exemple « Mason +2.6 · Dew x2 »).</p></div>';
-  h+='<h2>Dégâts</h2><ul><li>Le score de la pose est infligé comme dégâts à l’<b>ennemi de devant</b> (le Basic qui ouvre chaque roster encaisse d’abord).</li><li>Les surplus passent au suivant selon les effets des ennemis.</li><li>Certains ennemis soignent, volent ou s’opposent au score (voir <a href="#ennemis">Ennemis</a>).</li></ul>';
-  h+='<h2>Mastery</h2><p>Chaque <b>forme</b> et chaque <b>couleur</b> a un niveau qui renforce les graines correspondantes (+1 par niveau et par tuile). Les upgrades et packs de Mastery les font monter.</p>';
-  h+='<h2>Maturation des fertilizers</h2><p>Un fertilizer qui a marqué pendant une manche gagnée gagne un cran :</p>'+table(['Stade','Cran','Effet'],[['Bourgeon','0 à 1','effet de base'],['Fleur','2','+0,25 d’effet'],['Fruit','3','+0,5 d’effet']])+'<p>Un <b>Fruit</b> est récolté à la fin de la manche : <b>+8 Pollen</b>, retour au Bourgeon, et <b>+0,10 d’effet définitif</b> par récolte, sans plafond. Une bande de croissance sous le sac le montre.</p>';
-  h+='<h2>Pollen gagné en jouant</h2><ul><li>'+E.LueurPerColorGroup+' Pollen par groupe de couleur.</li><li>Les lignes récoltées, les graines inutilisées en fin de manche, certaines météos, et la fin de manche en Autumn.</li><li>Plus aucun fertilizer ne produit de Pollen en continu : ceux qui le faisaient ont été retirés.</li></ul>';
+  var h='<div class="crumb">Discover</div><h1>Score and damage</h1><p class="lead">Each placement produces points multiplied by a Mult. That total is then dealt as damage.</p>';
+  h+='<h2>Points × Mult</h2><ul><li><b>Same-color groups</b>: each cell of the connected group is worth '+S.GroupBonusPerCell+' point per rank (the nth cell counts n), so a large group reinforces itself.</li><li><b>Harvested lines</b>, <b>golden plots</b> and <b>tile upgrades</b> add points.</li><li><b>Fertilizers</b>: they mostly add <b>Mult</b>, additively (+2) or multiplicatively (×2, ×3). An effect expressed in points is converted to Mult at a rate of <b>'+S.PointsPerMult+' points per 1 Mult</b>.</li><li><b>Mult is never rounded</b>: a fertilizer at +30% on +2 gives +2.6. The small numbers in the popup keep their decimals.</li></ul>';
+  h+='<div class="callout info"><b class="t">Formula</b><code>placement score = points × (1 + additive Mult) × multiplicative Mults</code><p style="margin:6px 0 0">After each placement, a small popup sums up where the Mult came from (for example “Mason +2.6 · Dew x2”).</p></div>';
+  h+='<h2>Damage</h2><ul><li>The placement’s score is dealt as damage to the <b>enemy in front</b> (the Basic that opens each roster takes it first).</li><li>Overflow passes to the next one, depending on enemy effects.</li><li>Some enemies heal, steal or oppose the score (see <a href="#ennemis">Enemies</a>).</li></ul>';
+  h+='<h2>Mastery</h2><p>Each <b>shape</b> and each <b>color</b> has a level that strengthens the matching seeds (+1 per level and per tile). Mastery upgrades and packs raise them.</p>';
+  h+='<h2>Fertilizer Maturation</h2><p>A fertilizer that scored during a won round gains one step:</p>'+table(['Stage','Step','Effect'],[['Bud','0 to 1','base effect'],['Bloom','2','+0.25 effect'],['Fruit','3','+0.5 effect']])+'<p>A <b>Fruit</b> is harvested at the end of the round: <b>+8 Pollen</b>, back to Bud, and <b>+0.10 permanent effect</b> per harvest, with no cap. A growth strip under the bag shows it.</p>';
+  h+='<h2>Pollen earned by playing</h2><ul><li>'+E.LueurPerColorGroup+' Pollen per color group.</li><li>Harvested lines, unused seeds at the end of a round, certain weather, and the end of a round in Autumn.</li><li>No fertilizer produces Pollen continuously any more: those that did have been removed.</li></ul>';
   return h;
 };
 
 P.boutique=function(){
-  var h='<div class="crumb">Découvrir</div><h1>Boutique et économie</h1><p class="lead">Entre deux manches, on dépense son Pollen sur deux étagères.</p>';
-  h+=info('Chiffres clés',[['Fertilizers actifs',E.MaxActiveModifiers],['Blister',E.ShopBlisterSlotCount+' emplacements'],['Workshop',E.ShopUpgradeSlotCount+' emplacements'],['Reroll de base',E.ShopRerollBasePrice+' Pollen'],['Renchérissement',Math.round(E.ShopPriceEscalationPerPurchase*100)+' % / achat']]);
-  h+='<h2>Les deux étagères</h2><ul><li><b>Blister</b> ('+E.ShopBlisterSlotCount+' emplacements) : fertilizers et tile upgrades à l’achat direct. Seul le Blister se re-tire contre du Pollen (<b>Reroll</b>).</li><li><b>Workshop</b> ('+E.ShopUpgradeSlotCount+' emplacements) : deux packs ou services tirés parmi cinq (Seed, Sprout, Fertilizer, Mastery, Transplant), plus le Compost et la Forge.</li></ul>';
-  h+='<p>Chaque achat de la visite renchérit les autres de <b>50 %</b>. Les objets du Workshop restent achetables mais plus chers à chaque fois. Abandonner un achat en cours (<b>Skip</b>) fait perdre le Pollen dépensé.</p>';
+  var h='<div class="crumb">Discover</div><h1>Shop and economy</h1><p class="lead">Between rounds, you spend your Pollen on two shelves.</p>';
+  h+=info('Key figures',[['Active fertilizers',E.MaxActiveModifiers],['Blister',E.ShopBlisterSlotCount+' slots'],['Workshop',E.ShopUpgradeSlotCount+' slots'],['Base Reroll',E.ShopRerollBasePrice+' Pollen'],['Price escalation',Math.round(E.ShopPriceEscalationPerPurchase*100)+'% / purchase']]);
+  h+='<h2>The two shelves</h2><ul><li><b>Blister</b> ('+E.ShopBlisterSlotCount+' slots): fertilizers and tile upgrades for direct purchase. Only the Blister can be redrawn for Pollen (<b>Reroll</b>).</li><li><b>Workshop</b> ('+E.ShopUpgradeSlotCount+' slots): two packs or services drawn from five (Seed, Sprout, Fertilizer, Mastery, Transplant), plus the Compost and the Forge.</li></ul>';
+  h+='<p>Each purchase during a visit raises the price of the others by <b>50%</b>. Workshop items stay purchasable but cost more each time. Abandoning a purchase in progress (<b>Skip</b>) forfeits the Pollen spent.</p>';
   var price={SeedPack:E.SeedPackPrice,SproutPack:E.SproutPackPrice,FertilizerPack:E.FertilizerPackPrice,MasteryPack:E.MasteryPackPrice,Transplant:E.TransplantPrice,WildPack:E.WildPackPrice,Compost:E.CompostBasePrice,Forge:E.ForgePrice};
-  h+='<h2>Packs et services</h2>'+table(['Nom','Prix','Effet'],D.packs.map(function(p){return [pic(['misc|x:'+p.id,'spr|'+p.id],34)+' '+esc(p.name),price[p.id]!=null?price[p.id]:'?',esc(p.desc)]}),[1]);
-  h+='<ul><li><b>Wild Pack</b> (rare : '+E.WildPackChancePercent+' % des visites, jamais deux) : 3 Wild Seeds, chacune avec son trait de combat, on en garde 1. Prix '+E.WildPackPrice+'.</li><li><b>Seed Pack</b> : chaque graine a '+E.SeedPackWildSeedChancePercent+' % de chances d’être une Wild Seed (un Joker de forme aléatoire avec une tile upgrade ordinaire).</li><li><b>Compost</b> : retire une graine du sac pour l’alléger. Prix de départ '+E.CompostBasePrice+', +'+E.CompostPriceIncreasePerUse+' par usage dans la visite, remis à zéro à chaque manche.</li><li><b>Forge</b> : '+E.ForgeChoiceCount+' tile upgrades au choix, puis '+E.ForgeChoiceCount+' graines à enchanter parmi '+E.ForgeSeedCandidateCount+'. Prix '+E.ForgePrice+'.</li><li><b>Transplant</b> : déplace une tile upgrade d’une graine vers une autre. Proposé seulement si une graine porte une upgrade déplaçable.</li></ul>';
-  h+='<h2>Fertilizers : prix et raretés</h2><p>La rareté suit le prix de base : Common jusqu’à 5 Pollen, Uncommon 6 à 7, Rare 8 à 9, Legendary au-delà. On en tient <b>'+E.MaxActiveModifiers+' au plus</b> à la fois, on peut les vendre et les réordonner.</p>';
+  h+='<h2>Packs and services</h2>'+table(['Name','Price','Effect'],D.packs.map(function(p){return [pic(['misc|x:'+p.id,'spr|'+p.id],34)+' '+esc(p.name),price[p.id]!=null?price[p.id]:'?',esc(p.desc)]}),[1]);
+  h+='<ul><li><b>Wild Pack</b> (rare: '+E.WildPackChancePercent+'% of visits, never two): 3 Wild Seeds, each with its own combat trait, and you keep 1. Price '+E.WildPackPrice+'.</li><li><b>Seed Pack</b>: each seed has a '+E.SeedPackWildSeedChancePercent+'% chance of being a Wild Seed (a Joker of random shape with an ordinary tile upgrade).</li><li><b>Compost</b>: removes a seed from the bag to thin it out. Starting price '+E.CompostBasePrice+', +'+E.CompostPriceIncreasePerUse+' per use within the visit, reset every round.</li><li><b>Forge</b>: '+E.ForgeChoiceCount+' tile upgrades to choose from, then '+E.ForgeChoiceCount+' seeds to enchant among '+E.ForgeSeedCandidateCount+'. Price '+E.ForgePrice+'.</li><li><b>Transplant</b>: moves a tile upgrade from one seed to another. Offered only if a seed carries a movable upgrade.</li></ul>';
+  h+='<h2>Fertilizers: prices and rarities</h2><p>Rarity follows the base price: Common up to 5 Pollen, Uncommon 6 to 7, Rare 8 to 9, Legendary above that. You hold <b>'+E.MaxActiveModifiers+' at most</b> at a time, and you can sell and reorder them.</p>';
   var cnt={};D.fert.forEach(function(f){cnt[f.rar]=(cnt[f.rar]||0)+1});
   h+='<p>'+['Common','Uncommon','Rare','Legendary'].map(function(r){return chip(r+' · '+(cnt[r]||0),RAR_CLASS[r])}).join(' ')+'</p>';
-  h+=callout('Déblocages','<p>La boutique ne montre que ce qui est débloqué : 25 sprouts et 30 fertilizers au départ. Voir <a href="#progression">Progression</a>.</p>','info');
+  h+=callout('Unlocks','<p>The shop only shows what is unlocked: 25 sprouts and 30 fertilizers at the start. See <a href="#progression">Progression</a>.</p>','info');
   return h;
 };
 
@@ -315,7 +315,9 @@ function pic(keys,px,fallback){
 }
 var CAT_HEX={'Couleurs':'#f0b38d','Voisinage':'#65aed6','Connexions':'#a4ebcc','Destruction':'#b56d7f','Formes':'#614363','Weather':'#59cce0','Enemies':'#e36b5c','Tempo':'#edc759','Upgrades':'#8ccc66','Seed Bag':'#b88f61','Wild':'#e68ccc','Flat':'#b3b8c7','Synergy':'#9e73c7'};
 function onColor(hex){var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);return (0.299*r+0.587*g+0.114*b)>140?'#2a2420':'#fff7e8'}
-function catChip(c){var h=CAT_HEX[c];return h?'<span class="chip" style="background:'+h+';color:'+onColor(h)+'">'+esc(c)+'</span>':chip(c)}
+var CAT_LABEL={'Couleurs':'Colors','Voisinage':'Neighbors','Connexions':'Connections','Formes':'Shapes'};
+function catLabel(c){return CAT_LABEL[c]||c}
+function catChip(c){var h=CAT_HEX[c];return h?'<span class="chip" style="background:'+h+';color:'+onColor(h)+'">'+esc(catLabel(c))+'</span>':chip(catLabel(c))}
 function rarChip(r){return '<span class="chip r-'+r+'">'+esc(r)+'</span>'}
 /* ---- Icons, lists, item pages ---- */
 var ICON_CAT={Couleurs:'poppy',Voisinage:'iris',Connexions:'fern',Formes:'sun',Destruction:'poppy',Tempo:'iris',Upgrades:'sun',Weather:'iris','Seed Bag':'fern',Flat:'sun',Enemies:'poppy',Wild:'fern',Synergy:'iris'};
@@ -344,28 +346,28 @@ function listHtml(kind){
     return !q||(f.name+' '+f.desc+' '+(f.unlock||'')+' '+(isF?f.id:'')).toLowerCase().indexOf(q)>=0;
   });
   sortBy(list,s);
-  var page=isF?'fertilizers':'sprouts',h='<p class="count">'+list.length+' sur '+src.length+'</p>';
+  var page=isF?'fertilizers':'sprouts',h='<p class="count">'+list.length+' of '+src.length+'</p>';
   if(s.view==='table'){
-    h+='<div class="tablewrap"><table><thead><tr>'+th('Nom','name',s)+(isF?th('Catégorie','cat',s)+th('Rareté','rar',s)+th('Prix','price',s,true):th('Rareté','rar',s))+'<th>Effet</th>'+th('Déblocage','lock',s)+'</tr></thead><tbody>';
+    h+='<div class="tablewrap"><table><thead><tr>'+th('Name','name',s)+(isF?th('Category','cat',s)+th('Rarity','rar',s)+th('Price','price',s,true):th('Rarity','rar',s))+'<th>Effect</th>'+th('Unlock','lock',s)+'</tr></thead><tbody>';
     list.forEach(function(f){
-      h+='<tr><td><a class="nm" href="#'+page+'-'+f.id+'">'+ico(f.name,isF?f.cat:'',f.rar,'sm')+esc(f.name)+'</a></td>'+(isF?'<td>'+catChip(f.cat)+'</td><td>'+rarChip(f.rar)+'</td><td class="n">'+f.price+'</td>':'<td>'+rarChip(f.rar)+'</td>')+'<td>'+esc(f.desc)+'</td><td>'+(f.unlock?esc(f.unlock):'<i>départ</i>')+'</td></tr>';
+      h+='<tr><td><a class="nm" href="#'+page+'-'+f.id+'">'+ico(f.name,isF?f.cat:'',f.rar,'sm')+esc(f.name)+'</a></td>'+(isF?'<td>'+catChip(f.cat)+'</td><td>'+rarChip(f.rar)+'</td><td class="n">'+f.price+'</td>':'<td>'+rarChip(f.rar)+'</td>')+'<td>'+esc(f.desc)+'</td><td>'+(f.unlock?esc(f.unlock):'<i>start</i>')+'</td></tr>';
     });
     return h+'</tbody></table></div>';
   }
   h+='<div class="cards">';
   list.forEach(function(f){
-    h+='<article class="card"><div class="head">'+pic([(isF?'fert':'spr')+'|'+f.id],56,ico(f.name,isF?f.cat:'',f.rar))+'<h3><a href="#'+page+'-'+f.id+'">'+esc(f.name)+'</a>'+(isF?'<span class="chip sun">'+f.price+' Pollen</span>':'')+'</h3></div><div class="meta">'+(isF?catChip(f.cat):'')+rarChip(f.rar)+'</div><p>'+esc(f.desc)+'</p><div class="unl">'+(f.unlock?'Déblocage : '+esc(f.unlock):'Disponible dès le départ')+'</div></article>';
+    h+='<article class="card"><div class="head">'+pic([(isF?'fert':'spr')+'|'+f.id],56,ico(f.name,isF?f.cat:'',f.rar))+'<h3><a href="#'+page+'-'+f.id+'">'+esc(f.name)+'</a>'+(isF?'<span class="chip sun">'+f.price+' Pollen</span>':'')+'</h3></div><div class="meta">'+(isF?catChip(f.cat):'')+rarChip(f.rar)+'</div><p>'+esc(f.desc)+'</p><div class="unl">'+(f.unlock?'Unlock: '+esc(f.unlock):'Available from the start')+'</div></article>';
   });
   return h+'</div>';
 }
 function listTools(kind){
   var s=state[kind],isF=kind==='fert';
-  var h='<div class="tools"><input type="search" id="lq" placeholder="Filtrer par nom ou texte" aria-label="Filtrer" value="'+esc(s.q)+'"><select id="lrar" aria-label="Rareté"><option value="">Toutes raretés</option>'+(isF?['Common','Uncommon','Rare','Legendary']:['Common','Uncommon','Rare']).map(function(r){return '<option'+(s.rar===r?' selected':'')+'>'+r+'</option>'}).join('')+'</select>';
-  if(!isF)h+='<select id="llock" aria-label="Déblocage"><option value="">Tous</option><option value="start"'+(s.lock==='start'?' selected':'')+'>Dès le départ</option><option value="locked"'+(s.lock==='locked'?' selected':'')+'>À débloquer</option></select>';
-  h+='<span class="view" role="group" aria-label="Affichage"><button type="button" data-view="cards" aria-pressed="'+(s.view==='cards')+'">Cartes</button><button type="button" data-view="table" aria-pressed="'+(s.view==='table')+'">Tableau</button></span></div>';
+  var h='<div class="tools"><input type="search" id="lq" placeholder="Filter by name or text" aria-label="Filter" value="'+esc(s.q)+'"><select id="lrar" aria-label="Rarity"><option value="">All rarities</option>'+(isF?['Common','Uncommon','Rare','Legendary']:['Common','Uncommon','Rare']).map(function(r){return '<option'+(s.rar===r?' selected':'')+'>'+r+'</option>'}).join('')+'</select>';
+  if(!isF)h+='<select id="llock" aria-label="Unlock"><option value="">All</option><option value="start"'+(s.lock==='start'?' selected':'')+'>From the start</option><option value="locked"'+(s.lock==='locked'?' selected':'')+'>To unlock</option></select>';
+  h+='<span class="view" role="group" aria-label="View"><button type="button" data-view="cards" aria-pressed="'+(s.view==='cards')+'">Cards</button><button type="button" data-view="table" aria-pressed="'+(s.view==='table')+'">Table</button></span></div>';
   if(isF){
     var cats={};D.fert.forEach(function(f){cats[f.cat]=(cats[f.cat]||0)+1});
-    h+='<div class="fchips" role="group" aria-label="Catégorie"><button type="button" data-cat="" aria-pressed="'+(!s.cat)+'">Toutes</button>'+Object.keys(cats).sort().map(function(c){return '<button type="button" data-cat="'+esc(c)+'" aria-pressed="'+(s.cat===c)+'" title="'+esc(CAT_NOTE[c]||'')+'">'+esc(c)+' · '+cats[c]+'</button>'}).join('')+'</div>';
+    h+='<div class="fchips" role="group" aria-label="Category"><button type="button" data-cat="" aria-pressed="'+(!s.cat)+'">All</button>'+Object.keys(cats).sort().map(function(c){return '<button type="button" data-cat="'+esc(c)+'" aria-pressed="'+(s.cat===c)+'" title="'+esc(CAT_NOTE[c]||'')+'">'+esc(catLabel(c))+' · '+cats[c]+'</button>'}).join('')+'</div>';
   }
   return h+'<div id="llist">'+listHtml(kind)+'</div>';
 }
@@ -380,19 +382,19 @@ function listAfter(kind){
   document.getElementById('llist').onclick=function(e){var b=e.target.closest('th button');if(!b)return;var k=b.getAttribute('data-key');if(s.key===k)s.dir=-s.dir;else{s.key=k;s.dir=1}upd()};
 }
 P.fertilizers=function(){
-  return '<div class="crumb"><a href="#accueil">Wiki</a> › Contenu</div><h1>Fertilizers</h1><p class="lead">Les modificateurs de la run. On en tient 4 au plus. Ils ajoutent surtout du Mult et grandissent par la Maturation. Clique un nom pour sa fiche.</p>'+listTools('fert');
+  return '<div class="crumb"><a href="#accueil">Wiki</a> › Content</div><h1>Fertilizers</h1><p class="lead">The run’s modifiers. You hold 4 at most. They mostly add Mult and grow through Maturation. Click a name for its page.</p>'+listTools('fert');
 };
 P.fertilizers.after=function(){listAfter('fert')};
 P.sprouts=function(){
-  return '<div class="crumb"><a href="#accueil">Wiki</a> › Contenu</div><h1>Tile upgrades (sprouts)</h1><p class="lead">Une tuile d’une graine peut porter une amélioration : bonus de points, de Mult, de Pollen, effets de voisinage, de ligne ou de combat. Une graine peut en porter une par tuile.</p><p>Elles s’obtiennent au Blister, au Sprout Pack, à la Forge, au Seed Pack et au Wild Pack. Transplant les déplace. Une tuile améliorée qui fait partie du groupe marqué est recomptée à chaque pose.</p>'+listTools('sprouts');
+  return '<div class="crumb"><a href="#accueil">Wiki</a> › Content</div><h1>Tile upgrades (sprouts)</h1><p class="lead">A tile of a seed can carry an upgrade: bonus points, Mult or Pollen, neighbor, line or combat effects. A seed can carry one per tile.</p><p>They are obtained from the Blister, the Sprout Pack, the Forge, the Seed Pack and the Wild Pack. Transplant moves them. An upgraded tile that is part of the scoring group is counted again on every placement.</p>'+listTools('sprouts');
 };
 P.sprouts.after=function(){listAfter('sprouts')};
 
-/* Item pages (fiche): infobox, big description, see also, previous/next */
+/* Item pages: infobox, big description, see also, previous/next */
 function findBy(list,id){for(var i=0;i<list.length;i++)if(list[i].id===id)return i;return -1}
 function pager(list,i,page){
   var p=list[(i-1+list.length)%list.length],n=list[(i+1)%list.length];
-  return '<div class="pager"><a href="#'+page+'-'+p.id+'">← '+esc(p.name)+'</a><a href="#'+page+'">Toute la liste</a><a href="#'+page+'-'+n.id+'">'+esc(n.name)+' →</a></div>';
+  return '<div class="pager"><a href="#'+page+'-'+p.id+'">← '+esc(p.name)+'</a><a href="#'+page+'">Full list</a><a href="#'+page+'-'+n.id+'">'+esc(n.name)+' →</a></div>';
 }
 function seeAlso(items,page){
   return '<div class="see">'+items.map(function(f){return '<a href="#'+page+'-'+f.id+'">'+pic([(page==='fertilizers'?'fert':'spr')+'|'+f.id],36,ico(f.name,f.cat||'',f.rar,'sm'))+esc(f.name)+'</a>'}).join('')+'</div>';
@@ -400,75 +402,75 @@ function seeAlso(items,page){
 function itemFert(f){
   var i=findBy(D.fert,f.id);
   var same=D.fert.filter(function(x){return x.cat===f.cat&&x.id!==f.id}).slice(0,14);
-  var h='<div class="crumb"><a href="#accueil">Wiki</a> › <a href="#fertilizers">Fertilizers</a> › '+esc(f.cat)+'</div><h1 style="display:flex;gap:14px;align-items:center">'+pic(['fert|'+f.id],84,ico(f.name,f.cat,f.rar,'big'))+esc(f.name)+'</h1>';
-  h+=info('Fiche',[['Catégorie',catChip(f.cat)],['Rareté',rarChip(f.rar)],['Prix de base',f.price+' Pollen'],['Id de code','<code>'+esc(f.id)+'</code>'],['Déblocage',f.unlock?esc(f.unlock):'dès le départ']]);
+  var h='<div class="crumb"><a href="#accueil">Wiki</a> › <a href="#fertilizers">Fertilizers</a> › '+esc(catLabel(f.cat))+'</div><h1 style="display:flex;gap:14px;align-items:center">'+pic(['fert|'+f.id],84,ico(f.name,f.cat,f.rar,'big'))+esc(f.name)+'</h1>';
+  h+=info('Details',[['Category',catChip(f.cat)],['Rarity',rarChip(f.rar)],['Base price',f.price+' Pollen'],['Code id','<code>'+esc(f.id)+'</code>'],['Unlock',f.unlock?esc(f.unlock):'from the start']]);
   h+='<p class="desc-big">'+esc(f.desc)+'</p>';
-  h+='<p>Un fertilizer se tient avec trois autres au plus. S’il marque pendant une manche gagnée, il mûrit (Bourgeon, Fleur, Fruit) : voir <a href="#score">Score et dégâts</a>. <b>'+esc(f.cat)+'</b> : '+esc(CAT_NOTE[f.cat]||'')+'.</p>';
-  if(f.unlock)h+=callout('Comment le débloquer','<p>'+esc(f.unlock)+'.</p>','info');
-  h+='<h2>Même catégorie</h2>'+seeAlso(same,'fertilizers');
+  h+='<p>A fertilizer is held with three others at most. If it scores during a won round, it ripens (Bud, Bloom, Fruit): see <a href="#score">Score and damage</a>. <b>'+esc(catLabel(f.cat))+'</b>: '+esc(CAT_NOTE[f.cat]||'')+'.</p>';
+  if(f.unlock)h+=callout('How to unlock it','<p>'+esc(f.unlock)+'.</p>','info');
+  h+='<h2>Same category</h2>'+seeAlso(same,'fertilizers');
   return h+pager(D.fert.slice().sort(function(a,b){return a.name.localeCompare(b.name)}),D.fert.slice().sort(function(a,b){return a.name.localeCompare(b.name)}).findIndex(function(x){return x.id===f.id}),'fertilizers');
 }
 function itemSprout(f){
   var sorted=D.sprouts.slice().sort(function(a,b){return a.name.localeCompare(b.name)});
   var same=D.sprouts.filter(function(x){return x.rar===f.rar&&x.id!==f.id}).slice(0,14);
   var h='<div class="crumb"><a href="#accueil">Wiki</a> › <a href="#sprouts">Tile upgrades</a> › '+esc(f.rar)+'</div><h1 style="display:flex;gap:14px;align-items:center">'+pic(['spr|'+f.id],84,ico(f.name,'',f.rar,'big'))+esc(f.name)+'</h1>';
-  h+=info('Fiche',[['Rareté',rarChip(f.rar)],['Id de code','<code>'+esc(f.id)+'</code>'],['Déblocage',f.unlock?esc(f.unlock):'dès le départ']]);
-  h+='<p class="desc-big">'+esc(f.desc)+'</p><p>Une tile upgrade s’applique à une tuile d’une graine, et agit à chaque pose où cette tuile est dans le groupe marqué. On l’obtient au Blister, au Sprout Pack, à la Forge ou dans un Seed Pack.</p>';
-  if(f.unlock)h+=callout('Comment la débloquer','<p>'+esc(f.unlock)+'.</p>','info');
-  h+='<h2>Même rareté</h2>'+seeAlso(same,'sprouts');
+  h+=info('Details',[['Rarity',rarChip(f.rar)],['Code id','<code>'+esc(f.id)+'</code>'],['Unlock',f.unlock?esc(f.unlock):'from the start']]);
+  h+='<p class="desc-big">'+esc(f.desc)+'</p><p>A tile upgrade applies to one tile of a seed, and acts on every placement where that tile is in the scoring group. You get it from the Blister, the Sprout Pack, the Forge or a Seed Pack.</p>';
+  if(f.unlock)h+=callout('How to unlock it','<p>'+esc(f.unlock)+'.</p>','info');
+  h+='<h2>Same rarity</h2>'+seeAlso(same,'sprouts');
   return h+pager(sorted,sorted.findIndex(function(x){return x.id===f.id}),'sprouts');
 }
 function itemEnemy(e){
-  var h='<div class="crumb"><a href="#accueil">Wiki</a> › <a href="#ennemis">Ennemis</a> › '+esc(e.role)+'</div><h1 style="display:flex;gap:14px;align-items:center">'+pic(['misc|e:'+e.id],84,ico(e.name,'Enemies',e.role==='Boss'?'Legendary':'Common','big'))+esc(e.name)+'</h1>';
+  var h='<div class="crumb"><a href="#accueil">Wiki</a> › <a href="#ennemis">Enemies</a> › '+esc(e.role)+'</div><h1 style="display:flex;gap:14px;align-items:center">'+pic(['misc|e:'+e.id],84,ico(e.name,'Enemies',e.role==='Boss'?'Legendary':'Common','big'))+esc(e.name)+'</h1>';
   var where=[];
   D.challenges.forEach(function(c){var rs=c.table.filter(function(r){return r.enemies.indexOf(e.id)>=0}).map(function(r){return r.round});if(rs.length)where.push([c.name,rs.join(', ')])});
   var resident=D.challenges.filter(function(c){return c.world===e.id}).map(function(c){return c.name});
-  h+=info('Fiche',[['Rôle',esc(e.role)],['PV de base',e.hp],['Id de code','<code>'+esc(e.id)+'</code>']].concat(resident.length?[['Ennemi résident de',esc(resident.join(', '))]]:[]));
+  h+=info('Details',[['Role',esc(e.role)],['Base HP',e.hp],['Code id','<code>'+esc(e.id)+'</code>']].concat(resident.length?[['Resident enemy of',esc(resident.join(', '))]]:[]));
   h+='<p class="desc-big">'+esc(e.desc).replace(/\n/g,'<br>')+'</p><p><i>'+esc(e.lore)+'</i></p>';
-  h+='<h2>Où le rencontre-t-on ?</h2>';
-  h+=where.length?table(['Challenge','Manches'],where.map(function(w){return [esc(w[0]),esc(w[1])]})):'<p>Cet ennemi n’apparaît dans aucun roster de challenge (il peut venir d’un remplacement ou d’une liste de boss).</p>';
+  h+='<h2>Where do you meet it?</h2>';
+  h+=where.length?table(['Challenge','Rounds'],where.map(function(w){return [esc(w[0]),esc(w[1])]})):'<p>This enemy appears in no challenge roster (it may come from a replacement or a boss list).</p>';
   var all=D.enemies;var i=findBy(all,e.id);
   return h+pager(all,i,'ennemis');
 }
 P.ennemis=function(){
-  var h='<div class="crumb"><a href="#accueil">Wiki</a> › Contenu</div><h1>Ennemis</h1><p class="lead">Seize nuisibles. Chacun a un rôle (Baseline, Creator, Reactor, Boss) et un effet sur le plateau, la main ou le score.</p>';
-  h+='<h2>Règles générales</h2><ul><li>Un roster compte jusqu’à <b>'+S.MaxEnemiesPerRound+'</b> ennemis. Chaque roster s’ouvre par un <b>Withered Stalk</b> (Basic), qui encaisse d’abord les dégâts.</li><li>Les ennemis agissent à chaque <b>Shuffle</b>, manuel ou refill automatique. Bramble agit aussi toutes les '+S.EnemyTickInterval+' graines posées.</li><li>PV : ceux du catalogue jusqu’à la manche 8, puis ×'+S.EnemyHpGrowthPerRound+' par manche. Chaque challenge a son propre multiplicateur de PV (voir <a href="#challenges">Challenges</a>), et la manche 1 est à ×'+S.EarlyRoundHpFactors[0]+'.</li><li>Chaque challenge hors Spring a un <b>ennemi résident</b> qui rejoint le roster une manche sur '+S.WorldEnemyRoundInterval+' (manches 3, 6, 9, 12).</li></ul>';
-  h+='<h2>Le bestiaire</h2><div class="cards">';
-  D.enemies.forEach(function(e){h+='<article class="card"><div class="head">'+pic(['misc|e:'+e.id],56,ico(e.name,'Enemies',e.role==='Boss'?'Legendary':'Common'))+'<h3><a href="#ennemis-'+e.id+'">'+esc(e.name)+'</a><span class="chip">'+e.hp+' PV</span></h3></div><div class="meta">'+chip(e.role,e.role==='Boss'?'poppy':'')+'</div><p>'+esc(e.desc).replace(/\n/g,'<br>')+'</p><div class="unl"><i>'+esc(e.lore)+'</i></div></article>'});
+  var h='<div class="crumb"><a href="#accueil">Wiki</a> › Content</div><h1>Enemies</h1><p class="lead">Sixteen pests. Each has a role (Baseline, Creator, Reactor, Boss) and an effect on the board, the hand or the score.</p>';
+  h+='<h2>General rules</h2><ul><li>A roster holds up to <b>'+S.MaxEnemiesPerRound+'</b> enemies. Every roster opens with a <b>Withered Stalk</b> (Basic), which takes the damage first.</li><li>Enemies act on every <b>Shuffle</b>, manual or automatic refill. Bramble also acts every '+S.EnemyTickInterval+' seeds placed.</li><li>HP: those of the catalog up to round 8, then ×'+S.EnemyHpGrowthPerRound+' per round. Each challenge has its own HP multiplier (see <a href="#challenges">Challenges</a>), and round 1 is at ×'+S.EarlyRoundHpFactors[0]+'.</li><li>Every challenge other than Spring has a <b>resident enemy</b> that joins the roster one round in '+S.WorldEnemyRoundInterval+' (rounds 3, 6, 9, 12).</li></ul>';
+  h+='<h2>The bestiary</h2><div class="cards">';
+  D.enemies.forEach(function(e){h+='<article class="card"><div class="head">'+pic(['misc|e:'+e.id],56,ico(e.name,'Enemies',e.role==='Boss'?'Legendary':'Common'))+'<h3><a href="#ennemis-'+e.id+'">'+esc(e.name)+'</a><span class="chip">'+e.hp+' HP</span></h3></div><div class="meta">'+chip(e.role,e.role==='Boss'?'poppy':'')+'</div><p>'+esc(e.desc).replace(/\n/g,'<br>')+'</p><div class="unl"><i>'+esc(e.lore)+'</i></div></article>'});
   return h+'</div>';
 };
 P.upgrades=function(){
-  var h='<div class="crumb">Contenu</div><h1>Autres upgrades et packs</h1><p class="lead">Ce qui n’est ni un fertilizer ni une tile upgrade : transformer le sac, monter une Mastery, obtenir un fertilizer.</p>';
-  var pools={Bank:'Sac de graines',Mastery:'Mastery',Modifier:'Fertilizers'};
+  var h='<div class="crumb">Content</div><h1>Other upgrades and packs</h1><p class="lead">What is neither a fertilizer nor a tile upgrade: transforming the bag, raising a Mastery, obtaining a fertilizer.</p>';
+  var pools={Bank:'Seed bag',Mastery:'Mastery',Modifier:'Fertilizers'};
   Object.keys(pools).forEach(function(k){
     h+='<h2>'+pools[k]+'</h2><div class="cards">';
     D.other.filter(function(u){return u.pool===k}).forEach(function(u){h+='<article class="card"><div class="head">'+pic(['spr|'+u.id,'misc|x:'+u.id],48)+'<h3><span>'+esc(u.name)+'</span></h3></div><div class="meta">'+rarChip(u.rar)+'</div><p>'+esc(u.desc)+'</p></article>'});
     h+='</div>';
   });
-  h+='<h2>Packs et services du Workshop</h2><div class="cards">'+D.packs.map(function(p){return '<article class="card"><div class="head">'+pic(['misc|x:'+p.id,'spr|'+p.id],48)+'<h3><span>'+esc(p.name)+'</span></h3></div><p>'+esc(p.desc)+'</p></article>'}).join('')+'</div>';
-  h+='<p>Les prix et la mécanique des packs sont dans <a href="#boutique">Boutique et économie</a>.</p>';
+  h+='<h2>Workshop packs and services</h2><div class="cards">'+D.packs.map(function(p){return '<article class="card"><div class="head">'+pic(['misc|x:'+p.id,'spr|'+p.id],48)+'<h3><span>'+esc(p.name)+'</span></h3></div><p>'+esc(p.desc)+'</p></article>'}).join('')+'</div>';
+  h+='<p>Pack prices and mechanics are in <a href="#boutique">Shop and economy</a>.</p>';
   return h;
 };
 
 P.meteo=function(){
-  var h='<div class="crumb">Contenu</div><h1>Météo</h1><p class="lead">Dix météos de base et treize variantes thématiques qui jouent comme une base. Une météo est tirée pour chaque manche.</p>';
-  h+='<ul><li>La manche 1 est toujours dégagée (Clear skies). Jamais deux fois la même météo d’affilée.</li><li>Pluie et Soleil visent une <b>couleur de graine</b> tirée au hasard pour la manche.</li><li>Poids de tirage : commun 3, peu commun 2, rare 1. Summer relève le poids des météos dures et applique ses effets ×1,5.</li><li>Un fertilizer comme <i>Weatherproof</i> annule Frost, Heatwave et Hurricane.</li></ul>';
+  var h='<div class="crumb">Content</div><h1>Weather</h1><p class="lead">Ten base weathers and thirteen themed variants that play like a base. A weather is drawn for each round.</p>';
+  h+='<ul><li>Round 1 is always clear (Clear skies). Never the same weather twice in a row.</li><li>Rain and Sunshine target a <b>seed color</b> drawn at random for the round.</li><li>Draw weights: common 3, uncommon 2, rare 1. Summer raises the weight of harsh weathers and applies their effects ×1.5.</li><li>A fertilizer like <i>Weatherproof</i> cancels Frost, Heatwave and Hurricane.</li></ul>';
   var base=D.weather.filter(function(w){return w.id===w.mech}),vars=D.weather.filter(function(w){return w.id!==w.mech});
-  function rows(l){return l.map(function(w){return [pic(['misc|w:'+w.id],34)+' '+esc(w.name)+(w.harsh?' <span class="chip poppy">dure</span>':''),esc(w.rar),w.weight,esc(w.desc)+(w.color?' <i>(couleur tirée)</i>':'')]})}
-  h+='<h2>Météos de base</h2>'+table(['Météo','Rareté','Poids','Effet'],rows(base),[2]);
-  h+='<h2>Variantes thématiques</h2><p>Elles reprennent l’effet d’une base, avec un autre nom et un autre décor (neige, lampes de serre, chat…).</p>'+table(['Variante','Joue comme','Effet'],vars.map(function(w){return [pic(['misc|w:'+w.id],34)+' '+esc(w.name),esc(w.mech),esc(w.desc)]}));
-  h+='<h2>Valeurs</h2><ul><li>Rain : +'+S.RainPollenPerSeed+' Pollen par graine de la couleur. Sunshine : +'+S.SunshinePointsPerCell+' points par case de la couleur. Dew : +'+S.DewPollenPerLine+' Pollen par ligne.</li><li>Golden Hour : '+S.GoldenHourPlots+' plots dorés. Pollen Shower : +'+S.PollenShowerPollen+' Pollen.</li><li>Frost : '+S.FrostFrozenPlots+' plots gelés. Hurricane : toutes les '+S.HurricaneInterval+' graines, la tempête déplace '+S.HurricaneTilesMoved+' tuiles.</li></ul>';
+  function rows(l){return l.map(function(w){return [pic(['misc|w:'+w.id],34)+' '+esc(w.name)+(w.harsh?' <span class="chip poppy">harsh</span>':''),esc(w.rar),w.weight,esc(w.desc)+(w.color?' <i>(color drawn)</i>':'')]})}
+  h+='<h2>Base weathers</h2>'+table(['Weather','Rarity','Weight','Effect'],rows(base),[2]);
+  h+='<h2>Themed variants</h2><p>They reuse a base weather’s effect, with another name and another backdrop (snow, greenhouse lamps, cat…).</p>'+table(['Variant','Plays like','Effect'],vars.map(function(w){return [pic(['misc|w:'+w.id],34)+' '+esc(w.name),esc(w.mech),esc(w.desc)]}));
+  h+='<h2>Values</h2><ul><li>Rain: +'+S.RainPollenPerSeed+' Pollen per seed of the color. Sunshine: +'+S.SunshinePointsPerCell+' points per cell of the color. Dew: +'+S.DewPollenPerLine+' Pollen per line.</li><li>Golden Hour: '+S.GoldenHourPlots+' golden plots. Pollen Shower: +'+S.PollenShowerPollen+' Pollen.</li><li>Frost: '+S.FrostFrozenPlots+' frozen plots. Hurricane: every '+S.HurricaneInterval+' seeds, the storm moves '+S.HurricaneTilesMoved+' tiles.</li></ul>';
   return h;
 };
 P.evenements=function(){
-  var h='<div class="crumb">Contenu</div><h1>Événements</h1><p class="lead">« Quelque chose se produit ». Toutes les '+R.EventRoundInterval+' manches, une carte propose trois choix. C’est gratuit, mais le hasard peut coûter un peu.</p>';
-  h+='<p>Le tirage de chaque choix est pondéré ; les pourcentages ci-dessous sont les chances de chaque issue. Un choix qui coûte du Pollen est grisé si on n’en a pas assez. « Next round » s’applique à la manche suivante.</p>';
+  var h='<div class="crumb">Content</div><h1>Events</h1><p class="lead">“Something happens”. Every '+R.EventRoundInterval+' rounds, a card offers three choices. It is free, but chance can cost a little.</p>';
+  h+='<p>Each choice’s draw is weighted; the percentages below are the chances of each outcome. A choice that costs Pollen is grayed out if you do not have enough. “Next round” applies to the following round.</p>';
   D.events.forEach(function(ev){
     h+='<div class="ev" id="ev-'+ev.id+'"><h2>'+esc(ev.title)+'</h2><p class="story">'+esc(ev.story)+'</p>';
     ev.options.forEach(function(o){
       var tot=o.outcomes.reduce(function(a,x){return a+x.w},0);
       h+='<div class="opt"><b>'+esc(o.label)+'</b>'+(o.req?' <span class="chip sun">'+o.req+' Pollen</span>':'');
-      o.outcomes.forEach(function(oc){h+='<span class="o">'+Math.round(100*oc.w/tot)+' % : '+(oc.fx.length?esc(oc.fx.join(', ')):'rien ne se passe')+'</span>'});
+      o.outcomes.forEach(function(oc){h+='<span class="o">'+Math.round(100*oc.w/tot)+'%: '+(oc.fx.length?esc(oc.fx.join(', ')):'nothing happens')+'</span>'});
       h+='</div>';
     });
     h+='</div>';
@@ -478,105 +480,105 @@ P.evenements=function(){
 
 P.manches=function(){
   var c=D.challenges[state.manches.ch];
-  var h='<div class="crumb">Parties</div><h1>Manches et rosters</h1><p class="lead">Le budget de graines et les ennemis de chaque manche, pour chaque challenge. Les PV exacts dépendent du challenge, de la manche et du multiplicateur de PV.</p>';
+  var h='<div class="crumb">Play</div><h1>Rounds and rosters</h1><p class="lead">The seed budget and the enemies of each round, for each challenge. Exact HP depends on the challenge, the round and the HP multiplier.</p>';
   h+='<div class="tabs" role="group" aria-label="Challenge">'+D.challenges.map(function(x,i){return '<button type="button" data-ch="'+i+'" aria-pressed="'+(i===state.manches.ch)+'">'+esc(x.name)+'</button>'}).join('')+'</div>';
   h+='<div id="mtable">'+tableManches(c)+'</div>';
-  h+=callout('À savoir','<p>La manche 1 est raccourcie ('+R.FirstRoundBudget+' graines, ennemi à ×'+S.EarlyRoundHpFactors[0]+' de ses PV). Les manches 2 et 4 (Bramble) ont reçu des graines en plus : voir <a href="#equilibrage">Équilibrage</a>. Les rosters ci-dessous sont ceux de la <i>courbe</i> ; en run, l’ordre est tiré au hasard parmi des rosters de difficulté voisine.</p>','info');
+  h+=callout('Good to know','<p>Round 1 is shortened ('+R.FirstRoundBudget+' seeds, enemy at ×'+S.EarlyRoundHpFactors[0]+' of its HP). Rounds 2 and 4 (Bramble) received extra seeds: see <a href="#equilibrage">Balance</a>. The rosters below are those of the <i>curve</i>; in a run, the order is drawn at random from rosters of similar difficulty.</p>','info');
   return h;
 };
 function tableManches(c){
-  return table(['Manche','Graines','Ennemis'],c.table.map(function(r){return [r.round+(r.round%4===0?' <span class="chip poppy">boss</span>':''),r.budget,r.enemies.map(enemyLink).join(', ')]}),[0,1]);
+  return table(['Round','Seeds','Enemies'],c.table.map(function(r){return [r.round+(r.round%4===0?' <span class="chip poppy">boss</span>':''),r.budget,r.enemies.map(enemyLink).join(', ')]}),[0,1]);
 }
 P.manches.after=function(){
   Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){b.onclick=function(){var i=+b.getAttribute('data-ch');state.manches.ch=i;Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(x){x.setAttribute('aria-pressed',String(x===b))});document.getElementById('mtable').innerHTML=tableManches(D.challenges[i])}});
 };
 
 P.challenges=function(){
-  var h='<div class="crumb">Parties</div><h1>Challenges et difficulté</h1><p class="lead">Six saisons. Chacune change une règle du jardin, a son ennemi résident et ses propres ennemis.</p>';
+  var h='<div class="crumb">Play</div><h1>Challenges and difficulty</h1><p class="lead">Six seasons. Each changes a rule of the garden, and has its own resident enemy and its own enemies.</p>';
   h+='<div class="cards" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))">';
   D.challenges.forEach(function(c){
-    var swaps=c.swaps.length?c.swaps.map(function(s){return enemyName(s.From)+' → '+enemyName(s.To)}).join(' ; '):'aucun';
-    h+='<article class="card" id="c-'+c.name+'"><div class="banner" style="background-image:url(img/bg_'+c.name+'.webp)">'+pic(['misc|c:'+c.name],56)+'</div><h3 style="margin-top:22px"><span>'+esc(c.name)+'</span><span class="chip">'+c.rounds+' manches</span></h3><p>'+esc(c.desc)+'</p>'+table(['Réglage','Valeur'],[
-      ['Grille',c.grid+' × '+c.grid],['Couleurs',c.colors],['Ennemi résident',c.world?enemyLink(c.world):'aucun'],['PV des ennemis','×'+c.hp],['Graines en plus par manche','+'+c.bonus],['Intensité météo','×'+c.wint],c.life?['Fertilizers flétrissent après',c.life+' manches']:null,c.pollen?['Pollen de fin de manche','+'+c.pollen]:null,['Remplacements d’ennemis',esc(swaps)]
-    ].filter(Boolean),[])+'<div class="unl">'+(c.unlock?'Déblocage : '+esc(c.unlock):'Ouvert dès le départ')+'</div></article>';
+    var swaps=c.swaps.length?c.swaps.map(function(s){return enemyName(s.From)+' → '+enemyName(s.To)}).join('; '):'none';
+    h+='<article class="card" id="c-'+c.name+'"><div class="banner" style="background-image:url(img/bg_'+c.name+'.webp)">'+pic(['misc|c:'+c.name],56)+'</div><h3 style="margin-top:22px"><span>'+esc(c.name)+'</span><span class="chip">'+c.rounds+' rounds</span></h3><p>'+esc(c.desc)+'</p>'+table(['Setting','Value'],[
+      ['Grid',c.grid+' × '+c.grid],['Colors',c.colors],['Resident enemy',c.world?enemyLink(c.world):'none'],['Enemy HP','×'+c.hp],['Extra seeds per round','+'+c.bonus],['Weather intensity','×'+c.wint],c.life?['Fertilizers wither after',c.life+' rounds']:null,c.pollen?['End-of-round Pollen','+'+c.pollen]:null,['Enemy swaps',esc(swaps)]
+    ].filter(Boolean),[])+'<div class="unl">'+(c.unlock?'Unlock: '+esc(c.unlock):'Open from the start')+'</div></article>';
   });
   h+='</div>';
-  h+='<h2>Niveaux de difficulté</h2><p>Gagner un challenge au niveau N ouvre le niveau N+1, jusqu’à 5. Les niveaux sont cumulatifs.</p>'+table(['Niveau','Règle ajoutée'],[['1','Normal.'],['2','Les ennemis ont 15 % de PV en plus.'],['3','Un Shuffle de moins par run.'],['4','Les ennemis ont encore 15 % de PV en plus, et une graine de moins par manche.'],['5','Les fertilizers coûtent 1 Pollen de plus.']],[0]);
-  h+='<h2>Pledges</h2><p>Une fois Spring gagné au moins une fois, des défis facultatifs se cochent avant la run. Chacun est vérifié à la victoire. Le Core actuel ne leur attache pas de récompense chiffrée.</p>'+table(['Pledge','Règle'],D.pledges.map(function(p){return [esc(p.name),esc(p.desc)]}));
-  h+='<h2>Endless</h2><p>Après la manche 12, « Keep Growing » enchaîne sur la boutique puis les manches suivantes. Les rosters de l’Acte 2 tournent en boucle, avec ×'+S.EnemyHpGrowthPerRoundEndless+' de PV supplémentaires par manche. La victoire n’est comptée qu’une fois.</p>';
+  h+='<h2>Difficulty levels</h2><p>Winning a challenge at level N unlocks level N+1, up to 5. Levels are cumulative.</p>'+table(['Level','Rule added'],[['1','Normal.'],['2','Enemies have 15% more HP.'],['3','One fewer Shuffle per run.'],['4','Enemies have another 15% more HP, and one fewer seed per round.'],['5','Fertilizers cost 1 more Pollen.']],[0]);
+  h+='<h2>Pledges</h2><p>Once Spring has been won at least once, optional challenges can be ticked before the run. Each is checked on victory. The current Core attaches no numeric reward to them.</p>'+table(['Pledge','Rule'],D.pledges.map(function(p){return [esc(p.name),esc(p.desc)]}));
+  h+='<h2>Endless</h2><p>After round 12, “Keep Growing” leads into the shop and then the following rounds. The Act 2 rosters loop, with an extra ×'+S.EnemyHpGrowthPerRoundEndless+' HP per round. The victory is only counted once.</p>';
   return h;
 };
 
 P.progression=function(){
   var cnt=D.unlockCounts;
-  var h='<div class="crumb">Parties</div><h1>Progression et déblocages</h1><p class="lead">Un objet se débloque en jouant d’une certaine façon, comme dans Balatro. Pas de hasard, pas de monnaie.</p>';
-  h+='<div class="stats"><div class="stat"><b>'+cnt.Sprout+'</b><span>tile upgrades à débloquer</span></div><div class="stat"><b>'+cnt.Fertilizer+'</b><span>fertilizers à débloquer</span></div><div class="stat"><b>'+cnt.Challenge+'</b><span>challenges à débloquer</span></div></div>';
-  h+='<h2>Principes</h2><ul><li><b>Départ restreint</b> : 25 tile upgrades et 30 fertilizers sont disponibles dès la première partie. Le reste est caché de la boutique, des packs, de la Forge et du Compost.</li><li><b>Une condition par objet</b>, affichée en texte dans la Collection et sur la fiche de l’objet (voir <a href="#fertilizers">Fertilizers</a> et <a href="#sprouts">Tile upgrades</a>).</li><li><b>Au plus 8 déblocages par run</b> : le surplus attend dans une file et arrive au début des runs suivants.</li><li><b>Les seuils sont calibrés par simulation</b>. Avec le planner : environ 8 déblocages après la première run, 40 après 5, 80 après 10, 120 après 25 et 150 après 50. Un joueur humain ira plus lentement.</li><li>La fin de run annonce les nouveautés débloquées, et le menu principal affiche les prochains objectifs.</li></ul>';
-  h+='<h2>Challenges</h2>'+table(['Challenge','Condition'],D.challenges.map(function(c){return [esc(c.name),c.unlock?esc(c.unlock):'Ouvert dès le départ']}));
-  h+='<h2>Les conditions les plus fréquentes</h2><p>Elles reposent sur ce que le Core sait mesurer : un score en une pose, une taille de groupe, des lignes en une manche, des objets tenus à la fois, des manches gagnées sous une météo donnée, des ennemis vaincus au total, etc. Cherche une condition précise avec la barre de recherche : elle fouille aussi le texte des déblocages.</p>';
+  var h='<div class="crumb">Play</div><h1>Progression and unlocks</h1><p class="lead">An item unlocks by playing a certain way, as in Balatro. No chance, no currency.</p>';
+  h+='<div class="stats"><div class="stat"><b>'+cnt.Sprout+'</b><span>tile upgrades to unlock</span></div><div class="stat"><b>'+cnt.Fertilizer+'</b><span>fertilizers to unlock</span></div><div class="stat"><b>'+cnt.Challenge+'</b><span>challenges to unlock</span></div></div>';
+  h+='<h2>Principles</h2><ul><li><b>Restricted start</b>: 25 tile upgrades and 30 fertilizers are available from the very first game. The rest is hidden from the shop, the packs, the Forge and the Compost.</li><li><b>One condition per item</b>, shown as text in the Collection and on the item’s page (see <a href="#fertilizers">Fertilizers</a> and <a href="#sprouts">Tile upgrades</a>).</li><li><b>At most 8 unlocks per run</b>: the surplus waits in a queue and arrives at the start of the following runs.</li><li><b>Thresholds are calibrated by simulation</b>. With the planner: about 8 unlocks after the first run, 40 after 5, 80 after 10, 120 after 25 and 150 after 50. A human player will go more slowly.</li><li>The end of a run announces the newly unlocked items, and the main menu shows the next goals.</li></ul>';
+  h+='<h2>Challenges</h2>'+table(['Challenge','Condition'],D.challenges.map(function(c){return [esc(c.name),c.unlock?esc(c.unlock):'Open from the start']}));
+  h+='<h2>The most common conditions</h2><p>They rely on what the Core can measure: a score in one placement, a group size, lines in one round, items held at once, rounds won under a given weather, enemies defeated in total, and so on. Look for a specific condition with the search bar: it also searches the unlock text.</p>';
   return h;
 };
 
 P.interface=function(){
-  var h='<div class="crumb">Production</div><h1>Interface et direction artistique</h1><p class="lead">Tout le jeu est dessiné comme un cahier : papier ligné, traits d’encre doublés ou triplés, aplats de crayon de couleur.</p>';
-  h+='<h2>Direction artistique</h2><ul><li><b>Style « notebook / scratch »</b> : contours à l’encre triples, remplissages décalés, hachures. Police manuscrite Patrick Hand.</li><li><b>Flipbook</b> : les ennemis, le logo, Sprig, le bouclier, l’icône de Pollen et le décor alternent trois dessins (0-1-2-1, toutes les 0,14 s) pour donner le tremblé des vieux dessins animés. Le mouvement réduit les fige.</li><li><b>Fertilizers</b> : cartes dont le cadre dit la rareté et le ruban la catégorie. <b>Sprouts</b> : pastilles à glyphe.</li><li><b>Sprig</b>, la mascotte : un pot de fleur en terre cuite avec une pousse, sans bras ni jambes ; il a quatre expressions (neutre, content, triste, en fête).</li><li><b>Transition de page</b> : après le choix d’un challenge et après Continue, une vague de gribouillis et de fleurs recouvre l’écran puis le découvre.</li></ul>';
-  h+='<h2>Écrans</h2><ul><li><b>Menu principal</b> : Play (doré), Continue (vert, avec « Spring - round N » ou « shop after round N »), « New run » et Collection, engrenage des réglages en haut à droite, ligne de progression (meilleur score, runs, prochain objectif). Fond animé.</li><li><b>Jeu</b> : colonne de gauche (score points × Mult, panneau Fertilizers, Seed Bag, Menu), grille au centre, main à droite, bande des ennemis et météo en haut.</li><li><b>Boutique</b> : deux étagères, bulle de Sprig, enseigne.</li><li><b>Collection</b> : fertilizers, upgrades, ennemis, météos et graines découverts, avec une barre de progression.</li><li><b>Fin de manche et de run</b> : résumé de manche ; records de la run (plus grosse pose, Mult maximal, plus gros groupe, lignes récoltées, fertilizer le plus déclenché).</li></ul>';
-  h+='<h2>Tactile d’abord</h2><p>Le jeu est testé sur iPad via des builds itch.io. Donc : un seul doigt, aucune interaction au survol, cibles d’au moins 56 unités, infobulles ouvertes par un appui et refermées par un appui ailleurs.</p>';
-  h+='<h2>Retours et accessibilité</h2><ul><li>Popups de score, animations de récolte, de déracinement, d’effritement et de vol des fertilizers ; sons.</li><li><b>Mouvement réduit</b> désactive toute animation décorative.</li><li>Textes agrandis de 25 %, halo clair sous les textes sur fond sombre.</li><li>Vie au repos : créatures et particules propres à chaque challenge, scintillements, reflet qui traverse le jardin après 8 secondes sans pose.</li></ul>';
-  h+='<h2>Plateformes</h2><p>iPad et tablette (cible principale), navigateur WebGL (écran de chargement redessiné dans le même style), desktop.</p>';
+  var h='<div class="crumb">Production</div><h1>Interface and art direction</h1><p class="lead">The whole game is drawn like a notebook: ruled paper, doubled or tripled ink strokes, flat fills of colored pencil.</p>';
+  h+='<h2>Art direction</h2><ul><li><b>“Notebook / scratch” style</b>: triple ink outlines, offset fills, hatching. Handwritten font Patrick Hand.</li><li><b>Flipbook</b>: enemies, the logo, Sprig, the shield, the Pollen icon and the backdrop alternate three drawings (0-1-2-1, every 0.14 s) to give the wobble of old cartoons. Reduced motion freezes them.</li><li><b>Fertilizers</b>: cards whose frame shows the rarity and whose ribbon shows the category. <b>Sprouts</b>: glyph badges.</li><li><b>Sprig</b>, the mascot: a terracotta flowerpot with a sprout, no arms or legs; it has four expressions (neutral, happy, sad, celebrating).</li><li><b>Page transition</b>: after choosing a challenge and after Continue, a wave of scribbles and flowers covers the screen and then uncovers it.</li></ul>';
+  h+='<h2>Screens</h2><ul><li><b>Main menu</b>: Play (gold), Continue (green, with “Spring - round N” or “shop after round N”), “New run” and Collection, a settings gear at the top right, a progress line (best score, runs, next goal). Animated background.</li><li><b>Game</b>: left column (points × Mult score, Fertilizers panel, Seed Bag, Menu), grid in the center, hand on the right, enemy strip and weather at the top.</li><li><b>Shop</b>: two shelves, Sprig’s speech bubble, a sign.</li><li><b>Collection</b>: discovered fertilizers, upgrades, enemies, weather and seeds, with a progress bar.</li><li><b>End of round and of run</b>: round summary; run records (biggest placement, max Mult, biggest group, lines harvested, most-triggered fertilizer).</li></ul>';
+  h+='<h2>Touch first</h2><p>The game is tested on iPad via itch.io builds. Hence: a single finger, no hover interaction, targets of at least 56 units, tooltips opened by a tap and closed by a tap elsewhere.</p>';
+  h+='<h2>Feedback and accessibility</h2><ul><li>Score popups, animations for harvesting, uprooting, crumbling and fertilizer theft; sounds.</li><li><b>Reduced motion</b> turns off all decorative animation.</li><li>Text enlarged by 25%, a light halo under text on dark backgrounds.</li><li>Idle life: creatures and particles specific to each challenge, sparkles, a glint that crosses the garden after 8 seconds without a placement.</li></ul>';
+  h+='<h2>Platforms</h2><p>iPad and tablet (main target), WebGL browser (loading screen redrawn in the same style), desktop.</p>';
   return h;
 };
 
 P.equilibrage=function(){
-  var h='<div class="crumb">Production</div><h1>Équilibrage</h1><p class="lead">Les chiffres sont mesurés avec un simulateur qui joue des milliers de parties, pas devinés.</p>';
-  h+='<h2>Victoires du planner (26 nov. 2026)</h2><p>Planner de profondeur 2, 400 parties, graine 1. Le bruit à 100 parties est de ±4 points : on mesure avec 400.</p><div class="bars">';
-  [['Spring',15],['Winter',12.5],['Summer',7],['Autumn',16],['Orchard',8],['Greenhouse',6.75]].forEach(function(r){h+='<div class="bar"><span>'+r[0]+'</span><i><u style="width:'+Math.min(100,r[1]*4)+'%"></u></i><b>'+r[1]+' %</b></div>'});
-  h+='</div><p>Le levier de réglage est <code>LateHpMultiplier</code> (PV des ennemis à partir de la manche 4).</p>';
-  h+='<h2>Spring, manche par manche</h2><p>Part des parties qui atteignent la manche N et la réussissent (planner, 400 parties).</p><div class="bars">';
-  [['Manche 1',100],['Manche 2',74],['Manche 3',90],['Manche 4',64],['Manche 5',84],['Manche 6',83]].forEach(function(r){h+='<div class="bar"><span>'+r[0]+'</span><i><u style="width:'+r[1]+'%"></u></i><b>'+r[1]+' %</b></div>'});
+  var h='<div class="crumb">Production</div><h1>Balance</h1><p class="lead">The numbers are measured with a simulator that plays thousands of games, not guessed.</p>';
+  h+='<h2>Planner wins (Nov. 26, 2026)</h2><p>Depth-2 planner, 400 games, seed 1. The noise at 100 games is ±4 points: we measure with 400.</p><div class="bars">';
+  [['Spring',15],['Winter',12.5],['Summer',7],['Autumn',16],['Orchard',8],['Greenhouse',6.75]].forEach(function(r){h+='<div class="bar"><span>'+r[0]+'</span><i><u style="width:'+Math.min(100,r[1]*4)+'%"></u></i><b>'+r[1]+'%</b></div>'});
+  h+='</div><p>The tuning lever is <code>LateHpMultiplier</code> (enemy HP from round 4 on).</p>';
+  h+='<h2>Spring, round by round</h2><p>Share of games that reach round N and clear it (planner, 400 games).</p><div class="bars">';
+  [['Round 1',100],['Round 2',74],['Round 3',90],['Round 4',64],['Round 5',84],['Round 6',83]].forEach(function(r){h+='<div class="bar"><span>'+r[0]+'</span><i><u style="width:'+r[1]+'%"></u></i><b>'+r[1]+'%</b></div>'});
   h+='</div>';
-  h+=callout('Le mur du Locker','<p>Les manches 2 et 4 (Bramble) coûtaient 31 % des parties chacune. Essais : second verrou toutes les 9 graines au lieu de 6 (aucun effet), Bramble à 450 PV au lieu de 600 (peu d’effet). Le goulot est le <b>nombre de graines</b>, parce que les verrous empêchent les lignes de se compléter. Retenu : +4 graines en manche 2 et +4 en manche 4.</p>','warn');
-  h+='<h2>Décisions de rythme récentes</h2><ul><li><b>Manche 1 raccourcie</b> : '+R.FirstRoundBudget+' graines (au lieu de 30), ennemi à 50 % de ses PV, prime de '+R.FirstRoundPollenBonus+' Pollen. Elle passe d’environ 17 poses à environ 10.</li><li><b>Le Mult n’est jamais arrondi</b> : ni dans le calcul ni dans l’affichage.</li><li><b>Événements</b> toutes les 3 manches : sans effet mesurable sur les victoires (Spring 13,0 %, Winter 11,3 % avec un bot qui répond au hasard).</li><li><b>Pas d’aide au joueur</b> : ni indice, ni tirage favorisé. Décision explicite de l’auteur.</li></ul>';
-  h+='<h2>Où vivent les chiffres</h2>'+table(['Quoi','Fichier'],[['Graines et quotas par manche','<code>Core/Run/RunConfig.cs</code>, <code>ChallengeCatalog.cs</code>'],['Ennemis par manche','<code>Core/Enemies/EncounterCatalog.cs</code>'],['PV, rôle, texte des ennemis','<code>Core/Enemies/EnemyCatalog.cs</code>'],['Constantes de score','<code>Core/Scoring/ScoringConstants.cs</code>'],['Prix et économie','<code>Core/Economy/*</code>'],['Effets des fertilizers','<code>Core/Grid/*</code>, <code>Core/Modifiers/ModifierDefinition.cs</code>']]);
-  h+='<h2>Mesurer avant de toucher</h2><div class="callout info"><code>cd Tools/Headless/RunSim &amp;&amp; PLAN_DEPTH=2 dotnet run -c Release -- --runs 400 --policy planner --seed 1 --challenge Spring</code></div><p>Le bot est plus faible qu’un bon joueur : ses chiffres servent à <b>comparer avant et après</b>, pas à estimer le niveau d’un humain.</p>';
+  h+=callout('The Locker wall','<p>Rounds 2 and 4 (Bramble) each cost 31% of games. Tests: a second lock every 9 seeds instead of 6 (no effect), Bramble at 450 HP instead of 600 (little effect). The bottleneck is the <b>number of seeds</b>, because locks keep lines from being completed. Chosen: +4 seeds in round 2 and +4 in round 4.</p>','warn');
+  h+='<h2>Recent pacing decisions</h2><ul><li><b>Shortened round 1</b>: '+R.FirstRoundBudget+' seeds (instead of 30), enemy at 50% of its HP, bonus of '+R.FirstRoundPollenBonus+' Pollen. It goes from about 17 placements to about 10.</li><li><b>Mult is never rounded</b>: neither in the calculation nor in the display.</li><li><b>Events</b> every 3 rounds: no measurable effect on wins (Spring 13.0%, Winter 11.3% with a bot that answers at random).</li><li><b>No help for the player</b>: no hints, no favored draws. An explicit decision by the author.</li></ul>';
+  h+='<h2>Where the numbers live</h2>'+table(['What','File'],[['Seeds and quotas per round','<code>Core/Run/RunConfig.cs</code>, <code>ChallengeCatalog.cs</code>'],['Enemies per round','<code>Core/Enemies/EncounterCatalog.cs</code>'],['Enemy HP, role, text','<code>Core/Enemies/EnemyCatalog.cs</code>'],['Scoring constants','<code>Core/Scoring/ScoringConstants.cs</code>'],['Prices and economy','<code>Core/Economy/*</code>'],['Fertilizer effects','<code>Core/Grid/*</code>, <code>Core/Modifiers/ModifierDefinition.cs</code>']]);
+  h+='<h2>Measure before you touch</h2><div class="callout info"><code>cd Tools/Headless/RunSim &amp;&amp; PLAN_DEPTH=2 dotnet run -c Release -- --runs 400 --policy planner --seed 1 --challenge Spring</code></div><p>The bot is weaker than a good player: its numbers serve to <b>compare before and after</b>, not to estimate a human’s level.</p>';
   return h;
 };
 
 P.outils=function(){
-  var h='<div class="crumb">Production</div><h1>Outils et conventions</h1><p class="lead">Le jeu est en C# sous Unity. Sa logique tourne aussi sans Unity, ce qui permet de la tester et de la simuler.</p>';
-  h+='<h2>Architecture</h2><ul><li><b>Core</b> : logique pure (pas de MonoBehaviour), testée sans Unity. Grille, score, boutique, upgrades, run, ennemis, événements.</li><li><b>Data</b> : défauts visuels (sprites, couleurs) liés aux ids du Core.</li><li><b>Presentation</b> : uGUI construit entièrement à l’exécution, sans prefab ni scène à la main. Seul le CI Unity la compile.</li></ul>';
-  h+='<h2>Commandes</h2>'+table(['But','Commande'],[['Tests du Core (environ 670)','<code>cd Tools/Headless/Tests &amp;&amp; dotnet test</code>'],['Simulateur','<code>cd Tools/Headless/RunSim &amp;&amp; dotnet run -- --check --runs N --policy random|planner --seed S</code>'],['Rythme de déblocage','<code>--locked</code>, <code>--coverage</code>, <code>--calibrate --calibration-out f.csv</code>'],['Audits de contenu','<code>python3 Tools/qa/content_audit.py</code>, <code>glyph_audit.py</code>'],['Pastilles des icônes','<code>python3 Tools/check_icon_tags.py</code> (dans le CI)']]);
-  h+='<h2>Conventions</h2><ul><li>Ids sauvegardés en entiers : on ne supprime jamais un membre d’enum (on le retire du catalogue et on le convertit à la reprise).</li><li>Toute animation décorative passe par <code>MotionSettings.Reduced</code>.</li><li>Tout nouvel asset ou <code>.cs</code> a besoin d’un <code>.meta</code> avec un nouveau guid.</li><li>Toute modification du texte ou d’un chiffre de fertilizer relance <code>check_icon_tags.py</code>.</li></ul>';
-  h+='<h2>Pipeline d’art</h2><p>Les SVG sont générés par les scripts de <code>Design/Notebook/</code> (encrage à la main avec <code>ink.py</code>, puis <code>inkify.py</code> pour les icônes), rendus en PNG avec Chromium et Playwright. Les variantes <code>_1</code> et <code>_2</code> alimentent les flipbooks.</p>';
-  h+='<h2>Points ouverts</h2><ul><li><b>Undo d’une pose</b> : non fait. Le Core n’a pas de copie profonde de l’état d’une manche ; un vrai Undo demande une décision de conception.</li><li>Bug mobile du bouton Seed bag jamais élucidé (soupçon : le bouton Sell le recouvre).</li><li>Build WebGL à régénérer pour rejouer les scénarios de QA, puis une passe QA sur les nouveautés.</li><li>Localisation : les textes sont en anglais.</li></ul>';
+  var h='<div class="crumb">Production</div><h1>Tools and conventions</h1><p class="lead">The game is written in C# on Unity. Its logic also runs without Unity, which makes it possible to test and simulate it.</p>';
+  h+='<h2>Architecture</h2><ul><li><b>Core</b>: pure logic (no MonoBehaviour), tested without Unity. Grid, score, shop, upgrades, run, enemies, events.</li><li><b>Data</b>: visual defaults (sprites, colors) tied to the Core’s ids.</li><li><b>Presentation</b>: uGUI built entirely at runtime, with no prefab or hand-made scene. Only the Unity CI compiles it.</li></ul>';
+  h+='<h2>Commands</h2>'+table(['Purpose','Command'],[['Core tests (about 670)','<code>cd Tools/Headless/Tests &amp;&amp; dotnet test</code>'],['Simulator','<code>cd Tools/Headless/RunSim &amp;&amp; dotnet run -- --check --runs N --policy random|planner --seed S</code>'],['Unlock pacing','<code>--locked</code>, <code>--coverage</code>, <code>--calibrate --calibration-out f.csv</code>'],['Content audits','<code>python3 Tools/qa/content_audit.py</code>, <code>glyph_audit.py</code>'],['Icon badges','<code>python3 Tools/check_icon_tags.py</code> (in the CI)']]);
+  h+='<h2>Conventions</h2><ul><li>Saved ids are integers: an enum member is never deleted (it is removed from the catalog and converted on load).</li><li>Every decorative animation goes through <code>MotionSettings.Reduced</code>.</li><li>Every new asset or <code>.cs</code> needs a <code>.meta</code> with a new guid.</li><li>Any change to a fertilizer’s text or numbers reruns <code>check_icon_tags.py</code>.</li></ul>';
+  h+='<h2>Art pipeline</h2><p>SVGs are generated by the scripts in <code>Design/Notebook/</code> (hand inking with <code>ink.py</code>, then <code>inkify.py</code> for the icons), rendered to PNG with Chromium and Playwright. The <code>_1</code> and <code>_2</code> variants feed the flipbooks.</p>';
+  h+='<h2>Open points</h2><ul><li><b>Undo of a placement</b>: not done. The Core has no deep copy of a round’s state; a real Undo needs a design decision.</li><li>Mobile bug with the Seed bag button never explained (suspicion: the Sell button covers it).</li><li>WebGL build to regenerate to replay the QA scenarios, then a QA pass on the new features.</li><li>Localization: the texts are in English.</li></ul>';
   return h;
 };
 
 
 P.guide=function(){
   function sw(name,hex,note){return '<div><i style="background:'+hex+'"></i><b>'+name+'</b><code>'+hex+'</code>'+(note?'<span style="display:block;padding:0 8px 6px;color:var(--ink-soft)">'+note+'</span>':'')+'</div>'}
-  var h='<div class="crumb"><a href="#accueil">Wiki</a> › Production</div><h1>Guide de style</h1><p class="lead">La source de vérité visuelle du wiki. Rien n’est inventé : chaque valeur vient du jeu (<code>UITheme</code>, <code>VisualDefaults</code>, les générateurs d’icônes). Une page du wiki n’utilise que ces variables.</p>';
-  h+='<h2>Principes</h2><ul><li><b>Le cahier du jardin.</b> Papier ligné, encre brune, aplats de crayon. Le wiki est une page du même cahier que le jeu.</li><li><b>Les images viennent du jeu.</b> Icônes de fertilizers, d’ennemis, de météo : les vrais PNG, jamais une illustration refaite pour le wiki.</li><li><b>Une couleur dit toujours la même chose.</b> Points en bleu, Mult en rouge, Pollen en or ; la rareté par la couleur du cadre ; la catégorie par la couleur du ruban.</li><li><b>Tactile.</b> Cibles d’au moins 40 px, aucun survol nécessaire.</li><li><b>On change le guide, pas les pages.</b> Une couleur ou un arrondi se corrige ici, à un seul endroit.</li></ul>';
-  h+='<h2>Surfaces et encre</h2><div class="sw">'+sw('Papier cahier','#ecdfc3','fond de page (<code>UITheme.Background</code>)')+sw('Carton crème','#fff7e8','cartes, boîtes, boutons (<code>Panel</code>)')+sw('Encre','#2a2420','texte et contours (<code>Ink</code>)')+sw('Moutarde','#ffc53d','sélection, bouton principal')+sw('Ciel','#65aed6','liens d’interface, Voisinage')+sw('Menthe','#a4ebcc','succès, bouton Continue')+sw('Coquelicot','#ff6b57','danger')+'</div>';
-  h+='<h2>Les quatre couleurs de graines</h2><div class="sw">'+sw('Poppy','#c8403f','Coral dans le code')+sw('Iris','#4f7fd0','Teal')+sw('Sunflower','#e8a82e','Violet')+sw('Fern','#5a9e45','Lime')+sw('Lavender','#8c63b0','Joker')+'</div>';
-  h+='<h2>Le score a une couleur par sorte</h2><div class="sw">'+sw('Points','#2f8fe0','bleu')+sw('Mult','#e84d45','rouge')+sw('Pollen','#e8a82e','or')+'</div><p><span class="chip pts">+120 points</span> <span class="chip mult">+2,6 Mult</span> <span class="chip pol">+8 Pollen</span></p>';
-  h+='<h2>Rareté : la couleur du cadre de la carte</h2><div class="sw">'+sw('Common','#d9cdb0','crème')+sw('Uncommon','#8fb8ee','bleu')+sw('Rare','#f2a56a','orange')+sw('Legendary','#f7cf4a','or')+'</div><p>'+['Common','Uncommon','Rare','Legendary'].map(rarChip).join(' ')+'</p>';
-  h+='<h2>Catégories : la couleur du ruban</h2><div class="sw">'+Object.keys(CAT_HEX).map(function(c){return sw(c,CAT_HEX[c])}).join('')+'</div><p>'+Object.keys(CAT_HEX).map(catChip).join(' ')+'</p><p>Le texte d’une pastille prend l’encre ou le crème selon la luminosité du fond : jamais de texte clair sur une couleur claire.</p>';
-  h+='<h2>Typographie</h2>'+table(['Rôle','Police','Taille','Exemple'],[['Titres','Patrick Hand','34 à 50 px','<span style="font:400 34px var(--font-head)">Fertilizers</span>'],['Sections','Patrick Hand','30 px, filet d’encre dessous','<span style="font:400 24px var(--font-head)">Maturation</span>'],['Texte','Source Sans 3','16 px, ligne 1,6, 65 caractères au plus','Un fertilizer se tient avec trois autres au plus.'],['Données','JetBrains Mono','0,86 em','<code>MegaChaine</code>']])+'<p>Le jeu agrandit tous ses textes de 25 % parce que la manuscrite est petite ; le wiki garde un texte courant à 16 px et réserve la manuscrite aux titres, ce qui garde les longues descriptions lisibles.</p>';
-  h+='<h2>Composants</h2><h3>Boutons et pastilles</h3><p><button class="btn gold" type="button">Play</button> <button class="btn green" type="button">Continue</button> <button class="btn" type="button">Collection</button> <span class="chip">neutre</span> '+chip('Pollen','sun')+'</p>';
-  h+='<h3>Carte d’objet</h3><div class="cards" style="max-width:360px"><article class="card"><div class="head">'+pic(['fert|Macon'],56)+'<h3><a href="#fertilizers-Macon">Mason</a><span class="chip sun">4 Pollen</span></h3></div><div class="meta">'+catChip('Destruction')+rarChip('Common')+'</div><p>+2 Mult when no row/column is completed.</p><div class="unl">Disponible dès le départ</div></article></div>';
-  h+='<h3>Boîtes</h3>'+callout('Information','<p>Pour une précision, un renvoi.</p>','info')+callout('Astuce','<p>Pour un conseil de jeu confirmé.</p>','tip')+callout('Attention','<p>Pour un piège ou une règle surprenante.</p>','warn')+callout('Note','<p>Pour une décision de conception.</p>');
-  h+='<h3>Contours</h3><p>Contour d’encre de 2 px, coins légèrement irréguliers (<code>12px 10px 13px 9px</code>), ombre portée dure de 2 à 3 px décalée vers le bas à droite. Pas de dégradé, pas de flou.</p>';
-  h+='<h2>À faire et à éviter</h2>'+table(['À faire','À éviter'],[['Utiliser les vraies icônes du jeu','Redessiner ou remplacer une icône'],['Une couleur = un sens (score, rareté, catégorie)','Une couleur décorative qui ressemble à une couleur de sens'],['Variables du guide partout','Une valeur de couleur codée à la main dans une page'],['Texte d’encre sur papier, crème sur fond foncé','Texte gris clair sur papier'],['Cartes à cadre d’encre et ombre dure','Ombres floues, dégradés violet-bleu, coins très ronds uniformes']]);
-  h+='<h2>Variables CSS</h2><pre style="background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:12px;overflow-x:auto;font-size:13px">--paper:#ecdfc3; --card:#fff7e8; --ink:#2a2420;\n--poppy:#c8403f; --iris:#4f7fd0; --sun:#e8a82e; --fern:#5a9e45; --lavender:#8c63b0;\n--moutarde:#ffc53d; --ciel:#65aed6; --menthe:#a4ebcc; --coquelicot:#ff6b57;\n--pts:#2f8fe0; --mult:#e84d45; --pollen:#e8a82e;\n--r-common:#d9cdb0; --r-uncommon:#8fb8ee; --r-rare:#f2a56a; --r-legendary:#f7cf4a;</pre><p>Le mode sombre (« papier de nuit ») n’existe pas dans le jeu : il reprend les mêmes teintes, assombries, avec un texte crème. C’est le seul écart du wiki par rapport au guide du jeu.</p>';
+  var h='<div class="crumb"><a href="#accueil">Wiki</a> › Production</div><h1>Style guide</h1><p class="lead">The visual source of truth for the wiki. Nothing is invented: every value comes from the game (<code>UITheme</code>, <code>VisualDefaults</code>, the icon generators). A wiki page uses only these variables.</p>';
+  h+='<h2>Principles</h2><ul><li><b>The garden notebook.</b> Ruled paper, brown ink, flat pencil fills. The wiki is a page of the same notebook as the game.</li><li><b>The images come from the game.</b> Icons of fertilizers, enemies, weather: the real PNGs, never an illustration redrawn for the wiki.</li><li><b>A color always means the same thing.</b> Points in blue, Mult in red, Pollen in gold; rarity by the frame color; category by the ribbon color.</li><li><b>Touch.</b> Targets of at least 40 px, no hover needed.</li><li><b>Change the guide, not the pages.</b> A color or a corner radius is fixed here, in one place.</li></ul>';
+  h+='<h2>Surfaces and ink</h2><div class="sw">'+sw('Notebook paper','#ecdfc3','page background (<code>UITheme.Background</code>)')+sw('Cream card','#fff7e8','cards, boxes, buttons (<code>Panel</code>)')+sw('Ink','#2a2420','text and outlines (<code>Ink</code>)')+sw('Mustard','#ffc53d','selection, primary button')+sw('Sky','#65aed6','interface links, Adjacency')+sw('Mint','#a4ebcc','success, Continue button')+sw('Poppy red','#ff6b57','danger')+'</div>';
+  h+='<h2>The four seed colors</h2><div class="sw">'+sw('Poppy','#c8403f','Coral in the code')+sw('Iris','#4f7fd0','Teal')+sw('Sunflower','#e8a82e','Violet')+sw('Fern','#5a9e45','Lime')+sw('Lavender','#8c63b0','Joker')+'</div>';
+  h+='<h2>Score has one color per kind</h2><div class="sw">'+sw('Points','#2f8fe0','blue')+sw('Mult','#e84d45','red')+sw('Pollen','#e8a82e','gold')+'</div><p><span class="chip pts">+120 points</span> <span class="chip mult">+2.6 Mult</span> <span class="chip pol">+8 Pollen</span></p>';
+  h+='<h2>Rarity: the color of the card frame</h2><div class="sw">'+sw('Common','#d9cdb0','cream')+sw('Uncommon','#8fb8ee','blue')+sw('Rare','#f2a56a','orange')+sw('Legendary','#f7cf4a','gold')+'</div><p>'+['Common','Uncommon','Rare','Legendary'].map(rarChip).join(' ')+'</p>';
+  h+='<h2>Categories: the ribbon color</h2><div class="sw">'+Object.keys(CAT_HEX).map(function(c){return sw(catLabel(c),CAT_HEX[c])}).join('')+'</div><p>'+Object.keys(CAT_HEX).map(catChip).join(' ')+'</p><p>A badge’s text takes ink or cream depending on the background’s brightness: never light text on a light color.</p>';
+  h+='<h2>Typography</h2>'+table(['Role','Font','Size','Example'],[['Headings','Patrick Hand','34 to 50 px','<span style="font:400 34px var(--font-head)">Fertilizers</span>'],['Sections','Patrick Hand','30 px, ink rule underneath','<span style="font:400 24px var(--font-head)">Maturation</span>'],['Body text','Source Sans 3','16 px, line height 1.6, 65 characters at most','A fertilizer is held with three others at most.'],['Data','JetBrains Mono','0.86 em','<code>MegaChaine</code>']])+'<p>The game enlarges all its text by 25% because the handwritten font is small; the wiki keeps body text at 16 px and reserves the handwritten font for headings, which keeps long descriptions readable.</p>';
+  h+='<h2>Components</h2><h3>Buttons and badges</h3><p><button class="btn gold" type="button">Play</button> <button class="btn green" type="button">Continue</button> <button class="btn" type="button">Collection</button> <span class="chip">neutral</span> '+chip('Pollen','sun')+'</p>';
+  h+='<h3>Item card</h3><div class="cards" style="max-width:360px"><article class="card"><div class="head">'+pic(['fert|Macon'],56)+'<h3><a href="#fertilizers-Macon">Mason</a><span class="chip sun">4 Pollen</span></h3></div><div class="meta">'+catChip('Destruction')+rarChip('Common')+'</div><p>+2 Mult when no row/column is completed.</p><div class="unl">Available from the start</div></article></div>';
+  h+='<h3>Boxes</h3>'+callout('Information','<p>For a clarification or a cross-reference.</p>','info')+callout('Tip','<p>For confirmed gameplay advice.</p>','tip')+callout('Warning','<p>For a trap or a surprising rule.</p>','warn')+callout('Note','<p>For a design decision.</p>');
+  h+='<h3>Outlines</h3><p>2 px ink outline, slightly irregular corners (<code>12px 10px 13px 9px</code>), a hard drop shadow of 2 to 3 px offset down and to the right. No gradients, no blur.</p>';
+  h+='<h2>Do and don’t</h2>'+table(['Do','Don’t'],[['Use the game’s real icons','Redraw or replace an icon'],['One color = one meaning (score, rarity, category)','A decorative color that looks like a meaningful color'],['Guide variables everywhere','A color value hard-coded in a page'],['Ink text on paper, cream on dark backgrounds','Light gray text on paper'],['Cards with an ink frame and hard shadow','Soft shadows, purple-blue gradients, uniformly very round corners']]);
+  h+='<h2>CSS variables</h2><pre style="background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:12px;overflow-x:auto;font-size:13px">--paper:#ecdfc3; --card:#fff7e8; --ink:#2a2420;\n--poppy:#c8403f; --iris:#4f7fd0; --sun:#e8a82e; --fern:#5a9e45; --lavender:#8c63b0;\n--moutarde:#ffc53d; --ciel:#65aed6; --menthe:#a4ebcc; --coquelicot:#ff6b57;\n--pts:#2f8fe0; --mult:#e84d45; --pollen:#e8a82e;\n--r-common:#d9cdb0; --r-uncommon:#8fb8ee; --r-rare:#f2a56a; --r-legendary:#f7cf4a;</pre><p>Dark mode (“night paper”) does not exist in the game: it reuses the same hues, darkened, with cream text. It is the wiki’s only departure from the game’s guide.</p>';
   return h;
 };
 
 P.glossaire=function(){
-  var h='<div class="crumb">Production</div><h1>Glossaire</h1><p class="lead">Les ids du code sont en français (historique). Les noms affichés sont en anglais.</p>';
-  h+='<h2>Couleurs</h2>'+table(['Code','Affiché'],COLORS.map(function(c){return [c[1],'<span class="chip '+c[2]+'"><i class="dot '+c[0]+'"></i>'+c[0]+'</span>']}).concat([['Joker','<span class="chip"><i class="dot Joker"></i>Joker</span>']]));
-  h+='<h2>Termes</h2>'+table(['Affiché','Sens','Ancien nom ou nom du code'],[['Plot','case de la grille','cell'],['Seed','pièce de la main','piece'],['Sprout','tuile posée','tile'],['Seed Bag','le deck','deck'],['Harvest','récolte d’une ligne ou colonne','line clear'],['Pollen','la monnaie','Lueur'],['Fertilizer','modificateur actif (4 au plus)','Modifier, Modificateur'],['Tile upgrade','amélioration d’une tuile','Trait, Grid upgrade, Sprout upgrade'],['Mult','multiplicateur','multiplier'],['Mastery','niveau de forme ou de couleur','Maîtrise'],['Blister','étagère d’achat direct','—'],['Workshop','packs et services','ex-Casino'],['Maturation','Bourgeon, Fleur, Fruit','FertilizerGrowth'],['Pledge','défi facultatif','—'],['Boss','roster de manche 4, 8 ou 12','—']]);
-  h+='<h2>Ids des fertilizers</h2><p>Chaque fiche de la page <a href="#fertilizers">Fertilizers</a> affiche son id de code. Exemple : <code>Macon</code> est affiché Mason, <code>Prisme</code> est affiché Prism.</p>';
+  var h='<div class="crumb">Production</div><h1>Glossary</h1><p class="lead">The code ids are in French (historical). The displayed names are in English.</p>';
+  h+='<h2>Colors</h2>'+table(['Code','Displayed'],COLORS.map(function(c){return [c[1],'<span class="chip '+c[2]+'"><i class="dot '+c[0]+'"></i>'+c[0]+'</span>']}).concat([['Joker','<span class="chip"><i class="dot Joker"></i>Joker</span>']]));
+  h+='<h2>Terms</h2>'+table(['Displayed','Meaning','Former name or code name'],[['Plot','a cell of the grid','cell'],['Seed','a piece in the hand','piece'],['Sprout','a placed tile','tile'],['Seed Bag','the deck','deck'],['Harvest','harvesting a row or column','line clear'],['Pollen','the currency','Lueur'],['Fertilizer','active modifier (4 at most)','Modifier, Modificateur'],['Tile upgrade','an upgrade on a tile','Trait, Grid upgrade, Sprout upgrade'],['Mult','multiplier','multiplier'],['Mastery','shape or color level','Maîtrise'],['Blister','direct-purchase shelf','—'],['Workshop','packs and services','ex-Casino'],['Maturation','Bud, Bloom, Fruit','FertilizerGrowth'],['Pledge','optional challenge','—'],['Boss','roster of round 4, 8 or 12','—']]);
+  h+='<h2>Fertilizer ids</h2><p>Each entry on the <a href="#fertilizers">Fertilizers</a> page shows its code id. Example: <code>Macon</code> is displayed as Mason, <code>Prisme</code> is displayed as Prism.</p>';
   return h;
 };
 
@@ -584,9 +586,9 @@ P.glossaire=function(){
 var INDEX=[];
 D.fert.forEach(function(f){INDEX.push({t:f.name,k:'Fertilizer',p:'fertilizers-'+f.id,x:f.name+' '+f.desc+' '+f.id+' '+(f.unlock||''),i:pic(['fert|'+f.id],30,ico(f.name,f.cat,f.rar,'sm'))})});
 D.sprouts.forEach(function(f){INDEX.push({t:f.name,k:'Tile upgrade',p:'sprouts-'+f.id,x:f.name+' '+f.desc+' '+(f.unlock||''),i:pic(['spr|'+f.id],30,ico(f.name,'',f.rar,'sm'))})});
-D.enemies.forEach(function(f){INDEX.push({t:f.name,k:'Ennemi',p:'ennemis-'+f.id,x:f.name+' '+f.desc+' '+f.lore+' '+f.id,i:pic(['misc|e:'+f.id],30,ico(f.name,'Enemies','Common','sm'))})});
-D.weather.forEach(function(f){INDEX.push({t:f.name,k:'Météo',p:'meteo',x:f.name+' '+f.desc,i:pic(['misc|w:'+f.id],30,ico(f.name,'Weather','Common','sm'))})});
-D.events.forEach(function(f){INDEX.push({t:f.title,k:'Événement',p:'evenements-'+f.id,x:f.title+' '+f.story,i:ico(f.title,'Wild','Common','sm')})});
+D.enemies.forEach(function(f){INDEX.push({t:f.name,k:'Enemy',p:'ennemis-'+f.id,x:f.name+' '+f.desc+' '+f.lore+' '+f.id,i:pic(['misc|e:'+f.id],30,ico(f.name,'Enemies','Common','sm'))})});
+D.weather.forEach(function(f){INDEX.push({t:f.name,k:'Weather',p:'meteo',x:f.name+' '+f.desc,i:pic(['misc|w:'+f.id],30,ico(f.name,'Weather','Common','sm'))})});
+D.events.forEach(function(f){INDEX.push({t:f.title,k:'Event',p:'evenements-'+f.id,x:f.title+' '+f.story,i:ico(f.title,'Wild','Common','sm')})});
 D.challenges.forEach(function(f){INDEX.push({t:f.name,k:'Challenge',p:'challenges-'+f.name,x:f.name+' '+f.desc,i:pic(['misc|c:'+f.name],30,ico(f.name,'Voisinage','Rare','sm'))})});
 D.other.concat(D.packs).forEach(function(f){INDEX.push({t:f.name,k:'Upgrade',p:'upgrades',x:f.name+' '+f.desc,i:pic(['spr|'+f.id,'misc|x:'+f.id],30,ico(f.name,'Upgrades','Uncommon','sm'))})});
 Object.keys(TITLES).forEach(function(k){INDEX.push({t:TITLES[k],k:'Page',p:k,x:TITLES[k],i:ico(TITLES[k],'Flat','Common','sm')})});
@@ -598,9 +600,9 @@ function searchRes(q){
 }
 function searchPage(q){
   var res=searchRes(q);
-  var h='<div class="results"><div class="crumb"><a href="#accueil">Wiki</a> › Recherche</div><h1>« '+esc(q)+' »</h1><p class="count">'+res.length+' résultat'+(res.length>1?'s':'')+(res.length>80?' (80 premiers affichés)':'')+'</p>';
+  var h='<div class="results"><div class="crumb"><a href="#accueil">Wiki</a> › Search</div><h1>“'+esc(q)+'”</h1><p class="count">'+res.length+' result'+(res.length>1?'s':'')+(res.length>80?' (first 80 shown)':'')+'</p>';
   res.slice(0,80).forEach(function(r){h+='<a class="r" href="#'+r.p+'"><span class="nm">'+r.i+esc(r.t)+'</span><small>'+esc(r.k)+'</small></a>'});
-  if(!res.length)h+='<p>Rien trouvé. Essaie un nom de fertilizer, d’ennemi ou un mot de la description.</p>';
+  if(!res.length)h+='<p>Nothing found. Try the name of a fertilizer or an enemy, or a word from the description.</p>';
   return h+'</div>';
 }
 
@@ -611,7 +613,7 @@ function buildNav(cur){
   navEl.innerHTML=h;
 }
 function navbox(){
-  var h='<details class="navbox"><summary>Toutes les pages</summary><div class="nbg">';
+  var h='<details class="navbox"><summary>All pages</summary><div class="nbg">';
   NAV.forEach(function(g){h+='<b>'+g[0]+'</b><div>'+g[1].map(function(p){return '<a href="#'+p[0]+'">'+esc(p[1])+'</a>'}).join('')+'</div>'});
   return h+'</div></details>';
 }
@@ -619,7 +621,7 @@ function addToc(){
   var hs=pageEl.querySelectorAll('h2');
   if(hs.length<4||pageEl.querySelector('.cards,.results'))return;
   var lead=pageEl.querySelector('.lead');if(!lead)return;
-  var h='<nav class="toc" aria-label="Sur cette page"><b>Sur cette page</b><ol>';
+  var h='<nav class="toc" aria-label="On this page"><b>On this page</b><ol>';
   Array.prototype.forEach.call(hs,function(el,i){el.id='sec'+i;h+='<li><a href="#" data-to="sec'+i+'">'+esc(el.textContent)+'</a></li>'});
   var box=document.createElement('div');box.innerHTML=h+'</ol></nav>';
   lead.insertAdjacentElement('afterend',box.firstChild);
@@ -634,7 +636,7 @@ function route(){
   var body=null;
   if(item&&ITEMS[pg]){var k=findBy(ITEMS[pg][0],item);if(k>=0){body=ITEMS[pg][1](ITEMS[pg][0][k]);document.title=ITEMS[pg][0][k].name+' · LASTBLOOM Wiki'}}
   if(body===null){body=P[pg]();document.title=(TITLES[pg]||'LASTBLOOM')+' · LASTBLOOM Wiki'}
-  pageEl.innerHTML=body+navbox()+'<footer>LASTBLOOM · wiki de conception. Listes générées depuis le code du dépôt le 26 novembre 2026 ; le texte d’explication vient de <code>docs/</code>.</footer>';
+  pageEl.innerHTML=body+navbox()+'<footer>LASTBLOOM · design wiki. Lists generated from the repository’s code on November 26, 2026; the explanatory text comes from <code>docs/</code>.</footer>';
   if(P[pg].after&&!(item&&ITEMS[pg]&&findBy(ITEMS[pg][0],item)>=0))P[pg].after();
   addToc();
   rail.classList.remove('open');document.getElementById('menuBtn').setAttribute('aria-expanded','false');
@@ -650,8 +652,8 @@ function showSearch(){
   if(v.length<2){closeSearch();return}
   cur=searchRes(v);var top=cur.slice(0,8);sel=top.length?0:-1;
   var h=top.map(function(r,i){return '<a href="#'+r.p+'" class="'+(i===sel?'sel':'')+'">'+r.i+'<span>'+esc(r.t)+'<br><small>'+esc(r.k)+'</small></span></a>'}).join('');
-  if(!top.length)h='<p style="font-size:14px;color:var(--ink-soft);margin:4px 8px">Aucun résultat.</p>';
-  else if(cur.length>8)h+='<a href="#" class="all" data-all="1">Voir les '+cur.length+' résultats</a>';
+  if(!top.length)h='<p style="font-size:14px;color:var(--ink-soft);margin:4px 8px">No results.</p>';
+  else if(cur.length>8)h+='<a href="#" class="all" data-all="1">See all '+cur.length+' results</a>';
   sres.innerHTML=h;sres.hidden=false;navEl.hidden=true;
 }
 q.addEventListener('input',showSearch);
@@ -668,9 +670,9 @@ sres.addEventListener('click',function(e){
 });
 document.addEventListener('keydown',function(e){if(e.key==='/'&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='SELECT'){e.preventDefault();rail.classList.add('open');q.focus()}});
 document.getElementById('menuBtn').addEventListener('click',function(){var o=rail.classList.toggle('open');this.setAttribute('aria-expanded',String(o))});
-var themeBtn=document.getElementById('themeBtn'),modes=['auto','clair','sombre'],mi=0;
+var themeBtn=document.getElementById('themeBtn'),modes=['auto','light','dark'],mi=0;
 try{var m=localStorage.getItem('lb-theme');if(m)mi=Math.max(0,modes.indexOf(m))}catch(e){}
-function applyTheme(){var r=document.documentElement;if(modes[mi]==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',modes[mi]==='clair'?'light':'dark');themeBtn.textContent='Thème : '+modes[mi];try{localStorage.setItem('lb-theme',modes[mi])}catch(e){}}
+function applyTheme(){var r=document.documentElement;if(modes[mi]==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',modes[mi]==='light'?'light':'dark');themeBtn.textContent='Theme: '+modes[mi];try{localStorage.setItem('lb-theme',modes[mi])}catch(e){}}
 themeBtn.addEventListener('click',function(){mi=(mi+1)%3;applyTheme()});
 applyTheme();
 route();
