@@ -38,6 +38,7 @@ namespace Contigu.Presentation
             { "choice.sproutPackHint", "Pick one, then choose the seed that gets it" },
             { "choice.fertilizerPack", "Fertilizer Pack" },
             { "choice.fertilizerPackHint", "Pick one fertilizer to keep" },
+            { "choice.fertilizerPackFullHint", "Your garden holds {0} fertilizers: sell one in the left panel, then pick one to keep" },
             { "choice.skipPack", "Skip (no refund)" },
             { "choice.abandon", "Skip (no refund)" },
             { "choice.abandonConfirm", "Sure? Click again (no refund)" },

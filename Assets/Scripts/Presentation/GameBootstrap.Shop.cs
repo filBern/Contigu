@@ -387,7 +387,8 @@ namespace Contigu.Presentation
                     FillCell = true
                 });
             }
-            ShowShelfChoice(ShelfStage.ForWorkshop(pack), Loc.T("choice.fertilizerPackHint"), entries, true, OnPackOptionChosen);
+            bool full = _run.ActiveModifiers.Count >= EconomyConstants.MaxActiveModifiers;
+            ShowShelfChoice(ShelfStage.ForWorkshop(pack), Loc.T(full ? "choice.fertilizerPackFullHint" : "choice.fertilizerPackHint", EconomyConstants.MaxActiveModifiers), entries, true, OnPackOptionChosen);
         }
 
         private static void BuildSpriteVisual(RectTransform host, Sprite sprite)
@@ -541,6 +542,13 @@ namespace Contigu.Presentation
                     var chosen = _run.PendingUpgrade;
                     ShowTileChoiceInShop(chosen, packId);
                 }
+                return;
+            }
+            if (_run.ActiveModifiers.Count >= EconomyConstants.MaxActiveModifiers)
+            {
+                // Every slot is full: the pack stays open, the player sells a fertilizer (left panel) and chooses again.
+                SetStatusText("Your garden holds " + EconomyConstants.MaxActiveModifiers + " fertilizers: sell one first, then choose.");
+                ShowPackOfModifiers(_run.PendingUpgrade);
                 return;
             }
             var chosenId = _run.PendingPackModifiers[index];

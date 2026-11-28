@@ -244,20 +244,21 @@ namespace Contigu.Core
             return true;
         }
 
-        /// <summary>Fertilizer Pack: keeps fertilizer <paramref name="index"/> of <see cref="PendingPackModifiers"/> for free.</summary>
+        /// <summary>Fertilizer Pack: keeps fertilizer <paramref name="index"/> of <see cref="PendingPackModifiers"/> for free. False (the pack stays open) while all the fertilizer slots are full: sell one first.</summary>
         public bool ResolvePackModifierChoice(int index)
         {
             if (PendingUpgrade == null || PendingUpgrade.Id != UpgradeId.FertilizerPack || index < 0 || index >= PendingPackModifiers.Count)
             {
                 return false;
             }
-            var id = PendingPackModifiers[index];
-            PendingPackModifiers = System.Array.Empty<ModifierId>();
-            PendingUpgrade = null;
+            // The pack can be opened with every slot full, but nothing is taken until a fertilizer has been sold: the pack stays open (nothing is lost).
             if (_activeModifiers.Count >= EconomyConstants.MaxActiveModifiers)
             {
                 return false;
             }
+            var id = PendingPackModifiers[index];
+            PendingPackModifiers = System.Array.Empty<ModifierId>();
+            PendingUpgrade = null;
             AddActiveModifier(id);
             _lastPurchasedModifierId = id;
             return true;

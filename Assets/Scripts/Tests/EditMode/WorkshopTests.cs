@@ -211,16 +211,26 @@ namespace Contigu.Tests
         }
 
         [Test]
-        public void FertilizerPack_IsNotOffered_WhenTheGardenIsFull()
+        public void FertilizerPack_CanBeOpenedWithAFullGarden_ButNothingIsTakenUntilOneIsSold()
         {
             var run = ShopRun();
             for (int i = 0; i < ModifierCatalog.All.Length && run.ActiveModifiers.Count < EconomyConstants.MaxActiveModifiers; i++)
             {
                 run.DebugGrantModifier(ModifierCatalog.All[i].Id);
             }
+            Assert.AreEqual(EconomyConstants.MaxActiveModifiers, run.ActiveModifiers.Count);
             run.DebugSetWorkshopSlot(0, UpgradeCatalog.FertilizerPack);
-            Assert.IsFalse(run.BuyUpgradeSlot(0));
-            Assert.IsFalse(run.ShopUpgradeSlots[0].Purchased);
+            Assert.IsTrue(run.BuyUpgradeSlot(0), "the pack opens even with every slot full");
+            Assert.AreEqual(3, run.PendingPackModifiers.Count);
+            var chosen = run.PendingPackModifiers[0];
+            Assert.IsFalse(run.ResolvePackModifierChoice(0), "no free slot: nothing is taken");
+            Assert.IsNotNull(run.PendingUpgrade, "and the pack stays open");
+            Assert.AreEqual(3, run.PendingPackModifiers.Count);
+            Assert.IsTrue(run.SellModifier(0, out _));
+            Assert.IsTrue(run.ResolvePackModifierChoice(0), "after a sale the choice goes through");
+            CollectionAssert.Contains(run.ActiveModifiers, chosen);
+            Assert.AreEqual(EconomyConstants.MaxActiveModifiers, run.ActiveModifiers.Count);
+            Assert.IsNull(run.PendingUpgrade);
         }
 
         [Test]

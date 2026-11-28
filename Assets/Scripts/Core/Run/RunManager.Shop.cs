@@ -190,7 +190,7 @@ namespace Contigu.Core
             {
                 return false;
             }
-            if (candidate.Id == UpgradeId.FertilizerPack && (_activeModifiers.Count >= EconomyConstants.MaxActiveModifiers || RollPackModifiers(EconomyConstants.PackChoiceCount, preview: true).Count == 0))
+            if (candidate.Id == UpgradeId.FertilizerPack && RollPackModifiers(EconomyConstants.PackChoiceCount, preview: true).Count == 0)
             {
                 return false;
             }
