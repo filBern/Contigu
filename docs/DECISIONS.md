@@ -10126,3 +10126,6 @@ Demande de l'auteur (dans la table de données, pas à l'écran : une carte gard
 
 ## 2026-11-29 — Indicateur de l'effet en cours (coin haut droit)
 Demande de l'auteur : un endroit pour voir quel pacte ou événement est en cours. Une petite carte en haut à droite pendant la manche (`ActiveEffectsView`) : le **nom** du pacte pris (ou le titre de l'événement) puis ses effets sur cette manche (« +4 seeds », « Enemies +25% HP », « +3 Mult on every seed »), et les **boosts** pris depuis (Sunburst avec les graines restantes, Rooted, Windfall). Cachée quand rien n'agit. Le nom est sauvegardé (`effectsrc`) pour survivre à « Save & quit ». Core : `RunManager.ActiveEffectLines`. Non vérifié dans Unity (place dans la bande du haut à juger).
+
+## 2026-11-29 — LateHpMultiplier recalé pour les catalogues élargis
+Avec 24 événements et 22 pactes (certains très généreux pour le bot qui répond au hasard : Slow Burn, Sharpened Tools…), les victoires montaient (Spring 17 %, Winter 16,5 %, Summer 11,3 %, Orchard 11,5 %, Greenhouse 5,0 %, Autumn 16 %). `LateHpMultiplier` : Spring 1,6 → **1,8**, Winter 2,0 → **2,4**, Summer 1,9 → **2,1**, Orchard 1,82 → **2,0**, Greenhouse 2,0 → **1,85**, Autumn 2,2 (inchangé). Mesure de contrôle dans `CLAUDE.md`.
