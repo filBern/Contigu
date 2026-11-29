@@ -16,7 +16,7 @@ namespace Contigu.Core
         /// </summary>
         public bool ShuffleHand()
         {
-            if (State != RunState.InProgress || ShufflesRemaining <= 0)
+            if (State != RunState.InProgress || ShufflesRemaining <= 0 || HasPendingBoost)
             {
                 return false;
             }

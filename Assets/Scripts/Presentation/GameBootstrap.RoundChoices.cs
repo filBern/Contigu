@@ -108,6 +108,10 @@ namespace Contigu.Presentation
                         _hudView.PulseWeather();
                         SetStatusText("The scarecrow stands guard: the pests skip their next Shuffle trick.");
                     }
+                    else
+                    {
+                        SetStatusText("No pest to scare right now.");
+                    }
                     CancelTool();
                     RefreshAll(false);
                     return;

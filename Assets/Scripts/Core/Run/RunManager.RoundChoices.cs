@@ -34,7 +34,7 @@ namespace Contigu.Core
         /// <summary>Chooses the pest the damage goes to (a living pest of this round). False when that pest is dead, does not exist or a card is waiting.</summary>
         public bool SetTargetEnemy(int index)
         {
-            if (State != RunState.InProgress || !HasActiveEncounter || index < 0 || index >= _currentEncounter.Count || _currentEncounter[index].IsDead)
+            if (State != RunState.InProgress || HasPendingBoost || !HasActiveEncounter || index < 0 || index >= _currentEncounter.Count || _currentEncounter[index].IsDead)
             {
                 return false;
             }

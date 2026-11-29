@@ -429,18 +429,15 @@ namespace Contigu.Core
                     bonus = HasActiveEncounter ? CountAliveEnemies() * ScoringConstants.HunterBonusPerEnemy : 0;
                     break;
                 case PieceTraitKind.Executioner:
-                    foreach (var enemy in _currentEncounter)
+                {
+                    // The pest the damage goes to (the chosen one, the front one by default).
+                    int target = EffectiveTargetIndex;
+                    if (target >= 0 && _currentEncounter[target].CurrentHp <= _currentEncounter[target].CurrentMaxHp * ScoringConstants.ExecutionerHpFraction)
                     {
-                        if (!enemy.IsDead)
-                        {
-                            if (enemy.CurrentHp <= enemy.CurrentMaxHp * ScoringConstants.ExecutionerHpFraction)
-                            {
-                                bonus = ScoringConstants.ExecutionerBonus;
-                            }
-                            break;
-                        }
+                        bonus = ScoringConstants.ExecutionerBonus;
                     }
                     break;
+                }
                 case PieceTraitKind.Spillover:
                     for (int c = 0; c < placement.ClearedCells.Count; c++)
                     {

@@ -997,6 +997,7 @@ namespace Contigu.Core
                 return new PlacementOutcome(PlacementResult.Failure("This hand slot is locked by the boss"), State, RoundScore, TotalScore, PiecesRemainingThisRound);
             }
 
+            int aliveBeforePlacement = HasActiveEncounter ? CountAliveEnemies() : 0;   // before any tile effect (Venom can kill a pest too)
             var token = Deck.Hand[handIndex].Value;
             var rotation = Deck.HandRotations[handIndex];
             var shape = PieceShapeCatalog.GetRotated(token.Shape, rotation);
@@ -1151,8 +1152,8 @@ namespace Contigu.Core
             }
             CountModifierUsage(placement);
             RemoveDepletedEpuisement();
-            RoundScore += placement.TotalScore;
-            TotalScore += placement.TotalScore;
+            RoundScore = (int)System.Math.Min((long)int.MaxValue, (long)RoundScore + placement.TotalScore);
+            TotalScore = (int)System.Math.Min((long)int.MaxValue, (long)TotalScore + placement.TotalScore);
             Stats.Record(placement, CurrentRoundIndex + 1, token.Shape, placementColor);
             _roundPlacements++;
             _roundBestPlacement = Mathf.Max(_roundBestPlacement, placement.TotalScore);
@@ -1166,7 +1167,6 @@ namespace Contigu.Core
             // ModifierLueurBonus is a second, independent source of Lueur, on top
             // of the line-clearing LueurEarned above.
             Lueur += placement.LueurEarned + placement.ModifierLueurBonus;
-            int aliveBeforeDamage = HasActiveEncounter ? CountAliveEnemies() : 0;
             if (HasActiveEncounter)
             {
                 // Wilt Sprout: on a turn where one scores, nothing heals or grows (a negative score would heal the front enemy).
@@ -1212,7 +1212,7 @@ namespace Contigu.Core
             var weatherMovedTiles = ApplyHurricaneTick();
 
             EvaluateRoundEnd();
-            OfferBoostIfAPestFell(aliveBeforeDamage);
+            OfferBoostIfAPestFell(aliveBeforePlacement);
 
             if (State == RunState.InProgress && Deck.IsHandFullyEmpty())
             {

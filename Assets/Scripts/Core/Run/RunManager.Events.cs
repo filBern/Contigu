@@ -95,7 +95,9 @@ namespace Contigu.Core
         public string DescribeEventOption(int index)
         {
             if (PendingEvent == null || index < 0 || index >= PendingEvent.Options.Length) { return string.Empty; }
-            return PendingEvent.Options[index].Describe(EventOptionOutcomes(index));
+            string text = PendingEvent.Options[index].Describe(EventOptionOutcomes(index));
+            // The real cost of "half your Pollen", from what you hold now.
+            return text.Replace("lose half your Pollen (rounded up)", "pay " + ((Lueur + 1) / 2) + " Pollen (half of your " + Lueur + ")").Replace("Lose half your Pollen (rounded up)", "Pay " + ((Lueur + 1) / 2) + " Pollen (half of your " + Lueur + ")");
         }
 
         /// <summary>Why option <paramref name="index"/> cannot be picked right now, in a sentence for the card; null when it can.</summary>

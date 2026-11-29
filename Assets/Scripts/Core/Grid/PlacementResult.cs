@@ -325,7 +325,7 @@ namespace Contigu.Core
         /// <summary>Chips * Mult, rounded ONCE here — never anywhere upstream (see <see cref="Mult"/>).</summary>
         public int TotalScore
         {
-            get { return Mathf.RoundToInt(Chips * Mult); }
+            get { return (int)Mathf.Clamp(Mathf.Round(Chips * Mult), -1000000000f, 1000000000f); }   // never wraps around in a very long Endless run
         }
 
         public static PlacementResult Failure(string reason)

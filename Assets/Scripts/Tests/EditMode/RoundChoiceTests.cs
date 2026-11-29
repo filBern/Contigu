@@ -238,6 +238,58 @@ namespace Contigu.Tests
             }
         }
 
+        [Test]
+        public void WhileABoostWaits_NeitherTheTargetNorTheHandCanChange()
+        {
+            var run = NewRun();
+            run.BoostsEnabled = true;
+            run.DebugSetEncounter(EnemyId.Basic, EnemyId.Locker, EnemyId.Poisoner);
+            run.CurrentEncounter[0].ApplyDamage(run.CurrentEncounter[0].CurrentHp - 1);
+            PlaceAny(run);
+            Assert.IsTrue(run.HasPendingBoost);
+            Assert.IsFalse(run.SetTargetEnemy(2));
+            Assert.IsFalse(run.ShuffleHand());
+        }
+
+        [Test]
+        public void AVeryLongEndlessRunNeverWrapsTheScoreAround()
+        {
+            var placement = new PlacementResult();
+            var big = new ScoreEvent(ScoreEventType.ModifierMultiplier, new Vector2Int(0, 0), 1000000);
+            big.TriggeringModifierIndex = 0;
+            placement.ScoreEvents = new List<ScoreEvent> { big, big, big };
+            placement.GroupBonus = 100000;
+            Assert.GreaterOrEqual(placement.TotalScore, 0, "a huge score saturates instead of going negative");
+        }
+
+        [Test]
+        public void TheTrowelFollowsTheWeatherGoldRule_OnlyATilesOwnGoldTravels()
+        {
+            var run = NewRun();
+            PlaceAny(run);
+            Vector2Int from = default, to = default;
+            foreach (var pos in GridManager.AllPositions()) { if (run.Grid.GetCell(pos).IsFilled) { from = pos; break; } }
+            foreach (var pos in GridManager.AllPositions()) { if (!run.Grid.GetCell(pos).IsFilled) { to = pos; } }
+            run.Grid.GetCell(to).IsGolden = true;
+            run.Grid.GetCell(to).IsWeatherGolden = true;
+            run.GrantTool(GardenTool.Trowel);
+            Assert.IsTrue(run.UseTrowel(from, to));
+            Assert.IsTrue(run.Grid.GetCell(to).IsGolden, "a weather-golden plot stays golden under the moved tile");
+            Assert.IsFalse(run.Grid.GetCell(from).IsGolden, "and the plot it left is plain");
+        }
+
+        [Test]
+        public void FertileBargain_ShowsItsRealCostOnTheCard()
+        {
+            int code = PactCatalog.EventIdBase + 4 * 256 + 5 * 16 + 1;
+            var run = NewRun();
+            run.EventsEnabled = true;
+            run.DebugForceRoundComplete();
+            run.DebugSetLueur(20);
+            run.DebugSetPendingEvent(code);
+            StringAssert.Contains("Pay 10 Pollen (half of your 20)", run.DescribeEventOption(0));
+        }
+
         // ---- 2. Garden tools ----
 
         [Test]

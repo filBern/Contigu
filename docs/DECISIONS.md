@@ -10087,3 +10087,14 @@ Demande de l'auteur : plus de choix **à l'intérieur des manches** (pas seuleme
 - **Bug corrigé** : l'identifiant d'une carte de pacte code ses trois pactes (`base + a*256 + b*16 + c`) ; avec la base 1000 il dépassait 2000 dès que le premier pacte était le 4e ou plus, et n'était plus reconnu à la reprise d'une sauvegarde (la boutique s'ouvrait sans pacte). Bases déplacées : pactes 10000, boosts 30000. Test `EveryPactCard_CanBeRestoredFromItsSavedId` (toutes les combinaisons).
 - `dotnet test` : 695 réussis. Équilibre à re-mesurer (le pacte devient moins fort pour le bot qui les choisit au hasard).
 - Mesure après ces changements (planner, 400 parties, graine 1, `--choices`) : **Spring 13,5 %, Winter 12,5 %, Summer 7,8 %, Autumn 16,3 %, Orchard 7,8 %, Greenhouse 6,8 %** : toutes sur leur cible, aucun réglage de PV supplémentaire.
+
+## 2026-11-29 — Corrections de la passe QA sur les choix en manche (`docs/qa/QA-2026-11-29.md`)
+- **Tool Pack** (majeur) : `OnPackOptionChosen` testait « fertilizers pleins » avant la branche du Tool Pack : un joueur à 4 fertilizers payait 3 Pollen puis voyait « sell one first ». La branche Tool Pack passe en premier.
+- **Boost et Venom** : le nombre de nuisibles vivants se compte au début de la pose, avant les effets de tuile : un nuisible tué par Venom déclenche bien son boost.
+- **Trowel et plots dorés par la météo** : même règle que `BlowTiles` (seul le doré propre à la tuile voyage ; un plot doré par la météo le reste).
+- **Score** : `TotalScore` d'une pose, `RoundScore` et `TotalScore` saturent au lieu de passer en négatif (Endless très long).
+- **Executioner Sprout** lit le nuisible visé (comme les dégâts), pas toujours le premier.
+- **Core** : pas de changement de cible ni de Shuffle tant qu'une carte de boost attend.
+- **Textes et interface** : Extra Hands dit « for the rest of the run » ; Fertile Bargain affiche son coût réel (« Pay 10 Pollen (half of your 20) ») ; la 3e option d'une carte de boost n'est plus dessinée comme l'option gratuite ; les cartes à 4 options (pacte) rétrécissent leurs boutons pour tenir dans la carte ; le Scarecrow dit quand il n'y a rien à effrayer.
+- **Laissé** : Late Bloom (compte par plot) contourné par Shears/Trowel, Watering Can qui redonne parfois la même graine quand la pioche est vide, un outil armé qui « mange » le tap suivant (voulu), indication permanente de la cible (le conseil de Sprig suffit pour l'instant).
+- `dotnet test` : 699 réussis (4 tests ajoutés). Fuzz `--check --choices` propre.

@@ -567,13 +567,6 @@ namespace Contigu.Presentation
                 }
                 return;
             }
-            if (_run.ActiveModifiers.Count >= EconomyConstants.MaxActiveModifiers)
-            {
-                // Every slot is full: the pack stays open, the player sells a fertilizer (left panel) and chooses again.
-                SetStatusText("Your garden holds " + EconomyConstants.MaxActiveModifiers + " fertilizers: sell one first, then choose.");
-                ShowPackOfModifiers(_run.PendingUpgrade);
-                return;
-            }
             if (packId == UpgradeId.ToolPack)
             {
                 if (_run.ResolvePackToolChoice(index))
@@ -584,6 +577,13 @@ namespace Contigu.Presentation
                 _shopView.SetSelectionMode(false);
                 RefreshAll();
                 _shopView.Refresh(_run);
+                return;
+            }
+            if (_run.ActiveModifiers.Count >= EconomyConstants.MaxActiveModifiers)
+            {
+                // Every slot is full: the pack stays open, the player sells a fertilizer (left panel) and chooses again.
+                SetStatusText("Your garden holds " + EconomyConstants.MaxActiveModifiers + " fertilizers: sell one first, then choose.");
+                ShowPackOfModifiers(_run.PendingUpgrade);
                 return;
             }
             var chosenId = _run.PendingPackModifiers[index];

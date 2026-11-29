@@ -253,7 +253,11 @@ namespace Contigu.Core
             {
                 return false;
             }
+            bool srcOwnGolden = src.IsGolden && !src.IsWeatherGolden;
+            bool dstWeatherGolden = dst.IsWeatherGolden;
             CopyFill(src, dst);
+            // A weather-golden plot stays golden where it is; only a tile's own golden stamp travels.
+            dst.IsGolden = dstWeatherGolden || srcOwnGolden;
             src.ClearFill();
             return true;
         }

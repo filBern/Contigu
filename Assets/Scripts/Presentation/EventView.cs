@@ -90,11 +90,12 @@ namespace Contigu.Presentation
             AddText("Story", e.Story, 24, UITheme.TextPrimary, 108f, 86f);
 
             float y = 214f;
-            const float OptionHeight = 112f;
+            // Four options (a pact card) must still fit the 640-high card: shrink their height to what is left.
+            float OptionHeight = Mathf.Min(112f, (_card.sizeDelta.y - y - 24f - 12f * (e.Options.Length - 1)) / e.Options.Length);
             for (int i = 0; i < e.Options.Length; i++)
             {
                 var option = e.Options[i];
-                bool free = i == e.Options.Length - 1;
+                bool free = e.Kind != EventKind.Boost && i == e.Options.Length - 1;
                 bool available = _run.IsEventOptionAvailable(i);
                 var button = UIFactory.CreateButton(_card, "Option" + i, "", UISprites.Garden(free ? "Green" : "WoodLight") ?? UISprites.CardBackground, 14);
                 var rect = button.GetComponent<RectTransform>();

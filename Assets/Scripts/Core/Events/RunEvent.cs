@@ -60,7 +60,7 @@ namespace Contigu.Core
                 case EventEffectKind.RoundMultBurst: return "+" + Amount + " Mult on your next " + ScoringConstants.BoostBurstSeeds + " seeds";
                 case EventEffectKind.RoundMultRooted: return "+" + Amount + " Mult on every seed for the rest of the round";
                 case EventEffectKind.RoundSeeds: return Amount >= 0 ? "+" + Amount + (Amount == 1 ? " seed" : " seeds") + " this round" : Amount + (Amount == -1 ? " seed" : " seeds") + " this round";
-                case EventEffectKind.ExtraShuffles: return "+" + Amount + (Amount == 1 ? " Shuffle" : " Shuffles");
+                case EventEffectKind.ExtraShuffles: return "+" + Amount + (Amount == 1 ? " Shuffle" : " Shuffles") + " for the rest of the run";
                 case EventEffectKind.GrantTool: return "a random garden tool";
                 case EventEffectKind.PollenHalf: return "lose half your Pollen (rounded up)";
                 default: return "next round: +" + Amount + " Mult on every seed";
