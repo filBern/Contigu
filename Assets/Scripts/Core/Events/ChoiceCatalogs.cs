@@ -9,7 +9,7 @@ namespace Contigu.Core
     /// </summary>
     public static class PactCatalog
     {
-        public const int EventIdBase = 1000;
+        public const int EventIdBase = 10000;
 
         private sealed class Pact
         {
@@ -27,8 +27,8 @@ namespace Contigu.Core
             new Pact("Deep Roots", 0, E(EventEffectKind.NextRoundSeeds, 4), E(EventEffectKind.NextRoundEnemyHp, 25)),
             new Pact("Lean Season", 0, E(EventEffectKind.NextRoundSeeds, -3), E(EventEffectKind.NextRoundEnemyHp, -25)),
             new Pact("Quick Sale", 0, E(EventEffectKind.Pollen, 12), E(EventEffectKind.NextRoundEnemyHp, 20)),
-            new Pact("Fertile Bargain", 6, E(EventEffectKind.Pollen, -6), E(EventEffectKind.NextRoundMult, 3)),
-            new Pact("Thin Soil", 0, E(EventEffectKind.NextRoundSeeds, -2), E(EventEffectKind.NextRoundMult, 4)),
+            new Pact("Fertile Bargain", 2, E(EventEffectKind.PollenHalf, 0), E(EventEffectKind.NextRoundMult, 3)),
+            new Pact("Thin Soil", 0, E(EventEffectKind.NextRoundSeeds, -5), E(EventEffectKind.NextRoundMult, 4)),
             new Pact("Extra Hands", 0, E(EventEffectKind.ExtraShuffles, 2), E(EventEffectKind.NextRoundEnemyHp, 15)),
             new Pact("Hard Bargain", 0, E(EventEffectKind.Pollen, 20), E(EventEffectKind.NextRoundEnemyHp, 40)),
         };
@@ -48,7 +48,7 @@ namespace Contigu.Core
 
         public static bool IsPactId(int eventId)
         {
-            return eventId >= EventIdBase && eventId < 2000;
+            return eventId >= EventIdBase && eventId < 20000;
         }
 
         /// <summary>Three different pacts drawn at random, plus "Decline".</summary>
@@ -92,7 +92,7 @@ namespace Contigu.Core
     /// </summary>
     public static class BoostCatalog
     {
-        public const int EventIdBase = 2000;
+        public const int EventIdBase = 30000;
 
         private sealed class Boost
         {

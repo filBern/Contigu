@@ -20,7 +20,8 @@ namespace Contigu.Core
         RoundSeeds,        // Amount more seeds this round
         ExtraShuffles,     // Amount more Shuffles for the run
         GrantTool,         // a random garden tool joins the belt (when a slot is free)
-        NextRoundMult      // +Amount Mult on every seed of the NEXT round
+        NextRoundMult,     // +Amount Mult on every seed of the NEXT round
+        PollenHalf         // lose half of the Pollen the player holds (rounded up)
     }
 
     /// <summary>What kind of card this is: a story event (every few rounds, in the shop), a pact (end of a round, before the shop) or a boost (in a round, when a pest falls).</summary>
@@ -61,6 +62,7 @@ namespace Contigu.Core
                 case EventEffectKind.RoundSeeds: return Amount >= 0 ? "+" + Amount + (Amount == 1 ? " seed" : " seeds") + " this round" : Amount + (Amount == -1 ? " seed" : " seeds") + " this round";
                 case EventEffectKind.ExtraShuffles: return "+" + Amount + (Amount == 1 ? " Shuffle" : " Shuffles");
                 case EventEffectKind.GrantTool: return "a random garden tool";
+                case EventEffectKind.PollenHalf: return "lose half your Pollen (rounded up)";
                 default: return "next round: +" + Amount + " Mult on every seed";
             }
         }

@@ -261,6 +261,12 @@ namespace Contigu.Core
                     var tool = GrantRandomTool();
                     return tool.HasValue ? "You gain the " + GardenToolCatalog.Name(tool.Value) + "." : "Your tool belt is full.";
                 }
+                case EventEffectKind.PollenHalf:
+                {
+                    int lost = (Lueur + 1) / 2;
+                    Lueur -= lost;
+                    return lost > 0 ? "You pay " + lost + " Pollen (half of what you held)." : "You have no Pollen to pay.";
+                }
                 default:
                     _pactMultRound = CurrentRoundIndex + 1;
                     _pactMultAmount = effect.Amount;

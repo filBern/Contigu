@@ -188,6 +188,56 @@ namespace Contigu.Tests
             }
         }
 
+        [Test]
+        public void FertileBargain_CostsHalfOfWhatYouHold_AndThinSoilTakesFiveSeeds()
+        {
+            int code = PactCatalog.EventIdBase + 4 * 256 + 5 * 16 + 1;   // Fertile Bargain, Thin Soil, Deep Roots
+            var run = NewRun();
+            run.EventsEnabled = true;
+            run.DebugForceRoundComplete();
+            run.DebugGrantLueur(100);
+            run.DebugSetPendingEvent(code);
+            int pollen = run.Lueur;
+            Assert.IsFalse(run.IsEventOptionAvailable(0) && pollen < 2);
+            Assert.IsTrue(run.ResolveEvent(0));
+            Assert.AreEqual(pollen - (pollen + 1) / 2, run.Lueur, "half of the Pollen held, rounded up");
+            var poor = NewRun();
+            poor.EventsEnabled = true;
+            poor.DebugForceRoundComplete();
+            poor.DebugSetLueur(1);
+            poor.DebugSetPendingEvent(code);
+            Assert.IsFalse(poor.IsEventOptionAvailable(0), "with 1 Pollen the half would cost almost nothing: not offered");
+            int next = run.CurrentRoundIndex + 1, baseBudget = run.Challenge.BudgetFor(next);
+            var thin = NewRun();
+            thin.EventsEnabled = true;
+            thin.DebugForceRoundComplete();
+            thin.DebugSetPendingEvent(code);
+            Assert.IsTrue(thin.ResolveEvent(1));
+            thin.LeaveShop();
+            Assert.AreEqual(baseBudget - 5, thin.CurrentBudget);
+        }
+
+        [Test]
+        public void EveryPactCard_CanBeRestoredFromItsSavedId()
+        {
+            for (int a = 1; a <= PactCatalog.Count; a++)
+            {
+                for (int b = 1; b <= PactCatalog.Count; b++)
+                {
+                    for (int c = 1; c <= PactCatalog.Count; c++)
+                    {
+                        if (a == b || b == c || a == c) { continue; }
+                        int id = PactCatalog.EventIdBase + a * 256 + b * 16 + c;
+                        Assert.IsTrue(PactCatalog.IsPactId(id), "id " + id);
+                        var card = EventCatalog.Get(id);
+                        Assert.IsNotNull(card, "pacts " + a + "," + b + "," + c);
+                        Assert.AreEqual(id, card.Id);
+                        Assert.AreEqual(4, card.Options.Length);
+                    }
+                }
+            }
+        }
+
         // ---- 2. Garden tools ----
 
         [Test]
