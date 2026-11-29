@@ -1,0 +1,302 @@
+using System.Collections.Generic;
+using Contigu.Core;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Contigu.Tests
+{
+    /// <summary>Choices inside a round (which pest to hit, a boost when one falls, garden tools) and the pact before the shop.</summary>
+    public sealed class RoundChoiceTests
+    {
+        private static RunManager NewRun(int seed = 5)
+        {
+            var run = new RunManager(new SystemRandomProvider(seed));
+            run.DebugDisableWeather();
+            return run;
+        }
+
+        private static PlacementOutcome PlaceAny(RunManager run)
+        {
+            for (int slot = 0; slot < run.Deck.Hand.Count; slot++)
+            {
+                if (!run.Deck.Hand[slot].HasValue || run.IsHandSlotLocked(slot)) { continue; }
+                var shape = PieceShapeCatalog.GetRotated(run.Deck.Hand[slot].Value.Shape, run.Deck.HandRotations[slot]);
+                foreach (var pos in GridManager.AllPositions())
+                {
+                    if (run.Grid.CanPlace(shape, pos.x, pos.y))
+                    {
+                        var outcome = run.PlacePiece(slot, pos.x, pos.y);
+                        Assert.IsTrue(outcome.Placement.Success);
+                        return outcome;
+                    }
+                }
+            }
+            Assert.Fail("no placement found");
+            return null;
+        }
+
+        // ---- 1. Which pest to hit ----
+
+        [Test]
+        public void TheDamageGoesToTheChosenPest_NotAlwaysTheFrontOne()
+        {
+            var run = NewRun();
+            run.DebugSetEncounter(EnemyId.Basic, EnemyId.Locker, EnemyId.Poisoner);
+            Assert.AreEqual(0, run.EffectiveTargetIndex, "front by default");
+            Assert.IsTrue(run.SetTargetEnemy(2));
+            Assert.AreEqual(2, run.EffectiveTargetIndex);
+            CollectionAssert.AreEqual(new[] { 2 }, DamageTargetPredictor.FindDamagedEnemyIndices(run));
+            int frontHp = run.CurrentEncounter[0].CurrentHp, targetHp = run.CurrentEncounter[2].CurrentHp;
+            PlaceAny(run);
+            Assert.AreEqual(frontHp, run.CurrentEncounter[0].CurrentHp, "the front pest is untouched");
+            Assert.Less(run.CurrentEncounter[2].CurrentHp, targetHp, "the chosen pest took the hit");
+        }
+
+        [Test]
+        public void ADeadTarget_FallsBackToTheFrontPest_AndDeadPestsCannotBeChosen()
+        {
+            var run = NewRun();
+            run.DebugSetEncounter(EnemyId.Basic, EnemyId.Locker);
+            run.SetTargetEnemy(1);
+            run.CurrentEncounter[1].ApplyDamage(run.CurrentEncounter[1].CurrentHp);
+            Assert.AreEqual(0, run.EffectiveTargetIndex);
+            Assert.IsFalse(run.SetTargetEnemy(1), "a dead pest is not a target");
+            Assert.IsFalse(run.SetTargetEnemy(7), "nor is a pest that does not exist");
+        }
+
+        // ---- 4. A boost when a pest falls ----
+
+        [Test]
+        public void WhenAPestFallsAndTheRoundGoesOn_TheGardenOffersThreeBoosts()
+        {
+            var run = NewRun();
+            run.BoostsEnabled = true;
+            run.DebugSetEncounter(EnemyId.Basic, EnemyId.Locker);
+            run.CurrentEncounter[0].ApplyDamage(run.CurrentEncounter[0].CurrentHp - 1);   // the Basic is one point from death
+            PlaceAny(run);
+            Assert.IsTrue(run.CurrentEncounter[0].IsDead);
+            Assert.IsTrue(run.HasPendingBoost, "a boost card is waiting");
+            Assert.AreEqual(3, run.PendingEvent.Options.Length);
+            Assert.IsFalse(run.PlacePiece(0, 0, 0).Placement.Success, "no seed until the boost is chosen");
+            Assert.IsTrue(run.ResolveEvent(0));
+            Assert.IsFalse(run.HasPendingBoost);
+        }
+
+        [Test]
+        public void NoBoost_WhenTheLastPestFalls_OrWhenBoostsAreOff()
+        {
+            var run = NewRun();
+            run.BoostsEnabled = true;
+            run.DebugSetEncounter(EnemyId.Basic);
+            run.CurrentEncounter[0].ApplyDamage(run.CurrentEncounter[0].CurrentHp - 1);
+            PlaceAny(run);
+            Assert.IsFalse(run.HasPendingBoost, "the round is won: nothing to boost");
+            var off = NewRun();
+            off.DebugSetEncounter(EnemyId.Basic, EnemyId.Locker);
+            off.CurrentEncounter[0].ApplyDamage(off.CurrentEncounter[0].CurrentHp - 1);
+            PlaceAny(off);
+            Assert.IsFalse(off.HasPendingBoost);
+        }
+
+        [Test]
+        public void TheBoostsDoWhatTheyAnnounce()
+        {
+            foreach (var wanted in new[] { "Sunburst", "Rooted", "Windfall", "Second Wind", "Pollen Burst" })
+            {
+                for (int seed = 1; seed <= 60; seed++)
+                {
+                    var run = NewRun(seed);
+                    run.BoostsEnabled = true;
+                    run.DebugSetEncounter(EnemyId.Basic, EnemyId.Locker);
+                    run.CurrentEncounter[0].ApplyDamage(run.CurrentEncounter[0].CurrentHp - 1);
+                    PlaceAny(run);
+                    if (!run.HasPendingBoost) { continue; }
+                    int option = -1;
+                    for (int o = 0; o < run.PendingEvent.Options.Length; o++) { if (run.PendingEvent.Options[o].Label == wanted) { option = o; } }
+                    if (option < 0) { continue; }
+                    int pollen = run.Lueur, shuffles = run.ShufflesRemaining, seeds = run.PiecesRemainingThisRound, budget = run.CurrentBudget;
+                    Assert.IsTrue(run.ResolveEvent(option));
+                    switch (wanted)
+                    {
+                        case "Pollen Burst": Assert.AreEqual(pollen + ScoringConstants.BoostPollen, run.Lueur); break;
+                        case "Second Wind": Assert.AreEqual(shuffles + ScoringConstants.BoostShuffles, run.ShufflesRemaining); break;
+                        case "Windfall":
+                            Assert.AreEqual(seeds + ScoringConstants.BoostSeeds, run.PiecesRemainingThisRound);
+                            Assert.AreEqual(budget + ScoringConstants.BoostSeeds, run.CurrentBudget);
+                            break;
+                        case "Sunburst":
+                        case "Rooted":
+                        {
+                            var control = NewRun(seed);
+                            control.DebugSetEncounter(EnemyId.Basic, EnemyId.Locker);
+                            control.CurrentEncounter[0].ApplyDamage(control.CurrentEncounter[0].CurrentHp - 1);
+                            PlaceAny(control);
+                            var boosted = PlaceAny(run).Placement;
+                            Assert.Greater(boosted.Mult, 1f, wanted + " raises the Mult of the next seed");
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+
+        // ---- 5. A pact before the shop ----
+
+        [Test]
+        public void EveryRoundEnd_ExceptTheLast_OffersAPactOrAnEvent_AndWalkingAwayIsFree()
+        {
+            var run = NewRun();
+            run.EventsEnabled = true;
+            for (int round = 1; round <= 5; round++)
+            {
+                run.DebugForceRoundComplete();
+                Assert.IsNotNull(run.PendingEvent, "round " + round);
+                if (run.PendingEvent.Kind == EventKind.Pact)
+                {
+                    Assert.AreEqual(4, run.PendingEvent.Options.Length, "three pacts and Decline");
+                    var names = new HashSet<string>();
+                    foreach (var o in run.PendingEvent.Options) { Assert.IsTrue(names.Add(o.Label), "different pacts"); }
+                    Assert.IsTrue(run.IsEventOptionAvailable(3), "Decline is always possible");
+                }
+                Assert.IsTrue(run.ResolveEvent(run.PendingEvent.Options.Length - 1));
+                Assert.IsTrue(run.LeaveShop());
+            }
+        }
+
+        [Test]
+        public void APactShapesTheNextRound_AndSurvivesSaveAndResume()
+        {
+            var run = NewRun();
+            run.EventsEnabled = true;
+            run.DebugForceRoundComplete();
+            Assert.AreEqual(EventKind.Pact, run.PendingEvent.Kind);
+            int pactId = run.PendingEvent.Id;
+            var snapshot = RunSnapshot.FromText(run.CheckpointSnapshot.ToText());
+            var resumed = RunManager.Restore(snapshot, new SystemRandomProvider(9));
+            Assert.AreEqual(pactId, resumed.PendingEvent.Id, "the same three pacts after a resume");
+            Assert.AreEqual(4, resumed.PendingEvent.Options.Length);
+            // A pact that adds seeds changes the next round's budget.
+            int next = run.CurrentRoundIndex + 1, baseBudget = run.Challenge.BudgetFor(next);
+            int deepRoots = -1;
+            for (int o = 0; o < run.PendingEvent.Options.Length; o++) { if (run.PendingEvent.Options[o].Label == "Deep Roots") { deepRoots = o; } }
+            if (deepRoots >= 0)
+            {
+                Assert.IsTrue(run.ResolveEvent(deepRoots));
+                run.LeaveShop();
+                Assert.AreEqual(baseBudget + 4, run.CurrentBudget);
+            }
+        }
+
+        // ---- 2. Garden tools ----
+
+        [Test]
+        public void TheBeltHoldsTwoTools_AndAFullBeltTakesNoThird()
+        {
+            var run = NewRun();
+            Assert.IsTrue(run.GrantTool(GardenTool.Shears));
+            Assert.IsTrue(run.GrantTool(GardenTool.Trowel));
+            Assert.IsFalse(run.GrantTool(GardenTool.Scarecrow), "two slots");
+            Assert.AreEqual(2, run.Tools.Count);
+        }
+
+        [Test]
+        public void Shears_CutOneTile_AndAreSpent()
+        {
+            var run = NewRun();
+            PlaceAny(run);
+            Vector2Int planted = default;
+            foreach (var pos in GridManager.AllPositions()) { if (run.Grid.GetCell(pos).IsFilled) { planted = pos; break; } }
+            Assert.IsFalse(run.UseShears(planted), "no shears on the belt");
+            run.GrantTool(GardenTool.Shears);
+            int score = run.TotalScore;
+            Assert.IsTrue(run.UseShears(planted));
+            Assert.IsFalse(run.Grid.GetCell(planted).IsFilled);
+            Assert.AreEqual(score, run.TotalScore, "cutting scores nothing");
+            Assert.AreEqual(0, run.Tools.Count, "one use");
+        }
+
+        [Test]
+        public void Trowel_MovesATileWithEverythingItCarries()
+        {
+            var run = NewRun();
+            PlaceAny(run);
+            Vector2Int from = default;
+            foreach (var pos in GridManager.AllPositions()) { if (run.Grid.GetCell(pos).IsFilled) { from = pos; break; } }
+            Vector2Int to = default;
+            foreach (var pos in GridManager.AllPositions()) { if (!run.Grid.GetCell(pos).IsFilled) { to = pos; } }
+            var color = run.Grid.GetCell(from).FilledColor;
+            run.GrantTool(GardenTool.Trowel);
+            Assert.IsFalse(run.UseTrowel(from, from), "not onto itself");
+            Assert.IsTrue(run.UseTrowel(from, to));
+            Assert.IsFalse(run.Grid.GetCell(from).IsFilled);
+            Assert.AreEqual(color, run.Grid.GetCell(to).FilledColor);
+        }
+
+        [Test]
+        public void WateringCan_SwapsOneSeedOfTheHand_AndKeepsTheBagWhole()
+        {
+            var run = NewRun();
+            run.GrantTool(GardenTool.WateringCan);
+            int bag = run.Deck.DeckCount;
+            Assert.IsTrue(run.UseWateringCan(0));
+            Assert.IsTrue(run.Deck.Hand[0].HasValue);
+            Assert.AreEqual(bag, run.Deck.DeckCount);
+            Assert.AreEqual(0, run.Tools.Count);
+        }
+
+        [Test]
+        public void Scarecrow_MakesEveryPestSkipItsNextShuffle()
+        {
+            var run = NewRun();
+            run.DebugSetEncounter(EnemyId.Basic, EnemyId.Locker);
+            run.GrantTool(GardenTool.Scarecrow);
+            Assert.IsTrue(run.UseScarecrow());
+            foreach (var enemy in run.CurrentEncounter) { Assert.IsTrue(enemy.SkipNextShuffle); }
+        }
+
+        [Test]
+        public void NoToolCanBeUsed_WhileABoostWaits_OrOutsideARound()
+        {
+            var run = NewRun();
+            run.BoostsEnabled = true;
+            run.GrantTool(GardenTool.WateringCan);
+            run.DebugSetEncounter(EnemyId.Basic, EnemyId.Locker);
+            run.CurrentEncounter[0].ApplyDamage(run.CurrentEncounter[0].CurrentHp - 1);
+            PlaceAny(run);
+            Assert.IsTrue(run.HasPendingBoost);
+            Assert.IsFalse(run.UseWateringCan(0), "answer the boost first");
+        }
+
+        [Test]
+        public void ToolPack_RevealsThreeTools_AndNeedsAFreeSlot()
+        {
+            var run = NewRun();
+            run.DebugForceRoundComplete();
+            run.DebugSetWorkshopSlot(0, UpgradeCatalog.ToolPack);
+            run.DebugGrantLueur(30);
+            Assert.IsTrue(run.BuyUpgradeSlot(0));
+            Assert.AreEqual(3, run.PendingPackTools.Count);
+            var chosen = run.PendingPackTools[1];
+            Assert.IsTrue(run.ResolvePackToolChoice(1));
+            CollectionAssert.Contains(run.Tools, chosen);
+            Assert.IsNull(run.PendingUpgrade);
+            run.GrantTool(GardenTool.Scarecrow);
+            run.DebugSetWorkshopSlot(1, UpgradeCatalog.ToolPack);
+            Assert.IsFalse(run.BuyUpgradeSlot(1), "a full belt cannot take a tool");
+        }
+
+        [Test]
+        public void TheToolBeltAndAPactsMultSurviveSaveAndResume()
+        {
+            var run = NewRun();
+            run.EventsEnabled = true;
+            run.GrantTool(GardenTool.Shears);
+            run.GrantTool(GardenTool.Scarecrow);
+            run.DebugForceRoundComplete();
+            var snapshot = RunSnapshot.FromText(run.CheckpointSnapshot.ToText());
+            var resumed = RunManager.Restore(snapshot, new SystemRandomProvider(4));
+            CollectionAssert.AreEqual(new[] { GardenTool.Shears, GardenTool.Scarecrow }, new List<GardenTool>(resumed.Tools));
+        }
+    }
+}

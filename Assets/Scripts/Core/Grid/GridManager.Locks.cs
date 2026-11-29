@@ -229,6 +229,35 @@ namespace Contigu.Core
             return true;
         }
 
+        /// <summary>Shears: whether the tile at <paramref name="pos"/> can be cut out (planted, not locked, not a Bastion).</summary>
+        public bool CanCutTile(Vector2Int pos)
+        {
+            var cell = _cells[pos.x, pos.y];
+            return cell.IsFilled && !cell.IsLocked && !cell.IsBastion;
+        }
+
+        /// <summary>Shears: removes the planted tile at <paramref name="pos"/> (no score). False when it cannot be cut.</summary>
+        public bool CutTile(Vector2Int pos)
+        {
+            if (!CanCutTile(pos)) { return false; }
+            _cells[pos.x, pos.y].ClearFill();
+            return true;
+        }
+
+        /// <summary>Trowel: moves the planted tile from <paramref name="from"/> to the empty, unlocked, unfrozen plot <paramref name="to"/>, carrying everything it carries. False when it cannot.</summary>
+        public bool MoveTile(Vector2Int from, Vector2Int to)
+        {
+            var src = _cells[from.x, from.y];
+            var dst = _cells[to.x, to.y];
+            if (from == to || !src.IsFilled || src.IsLocked || src.IsBastion || dst.IsFilled || dst.IsLocked || dst.IsFrozen)
+            {
+                return false;
+            }
+            CopyFill(src, dst);
+            src.ClearFill();
+            return true;
+        }
+
         /// <summary>Glow Sprout: turns an empty, unlocked plot golden. False (no-op) when it is filled, locked or already golden.</summary>
         public bool GildEmptyPlot(Vector2Int pos)
         {

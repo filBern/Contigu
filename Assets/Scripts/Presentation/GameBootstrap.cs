@@ -660,6 +660,8 @@ namespace Contigu.Presentation
             _settingsView = gameObject.AddComponent<SettingsView>();
             _settingsView.Build(mainRoot);
 
+            BuildToolBelt(mainRoot);
+
             _sprigView = gameObject.AddComponent<SprigView>();
             _sprigView.Build(mainRoot);
 

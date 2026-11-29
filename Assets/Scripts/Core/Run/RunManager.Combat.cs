@@ -322,21 +322,18 @@ namespace Contigu.Core
             return instances;
         }
 
-        /// <summary>Damages the first alive enemy in encounter order (targeting is always front-to-back) - can be negative (see EnemyInstance.ApplyDamage). Cleans up the kill immediately if lethal.</summary>
+        /// <summary>Damages the pest the player chose (see EffectiveTargetIndex; the front alive one by default) - can be negative (see EnemyInstance.ApplyDamage). Cleans up the kill immediately if lethal.</summary>
         private void ApplyDamageToEncounter(int damage)
         {
-            for (int i = 0; i < _currentEncounter.Count; i++)
+            int target = EffectiveTargetIndex;
+            if (target < 0)
             {
-                var enemy = _currentEncounter[i];
-                if (enemy.IsDead)
-                {
-                    continue;
-                }
-                if (enemy.ApplyDamage(damage))
-                {
-                    CleanUpDefeatedEnemy(enemy);
-                }
-                break;
+                return;
+            }
+            var enemy = _currentEncounter[target];
+            if (enemy.ApplyDamage(damage))
+            {
+                CleanUpDefeatedEnemy(enemy);
             }
         }
 

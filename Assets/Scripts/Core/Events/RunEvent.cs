@@ -14,7 +14,21 @@ namespace Contigu.Core
         AddJoker,          // a Joker seed joins the bag
         RemoveSeeds,       // Amount seeds leave the bag (the bag never goes under its minimum size)
         NextRoundSeeds,    // Amount more (or fewer) seeds in the NEXT round's budget
-        NextRoundEnemyHp   // the next round's enemies have Amount percent more (or less) HP
+        NextRoundEnemyHp,  // the next round's enemies have Amount percent more (or less) HP
+        RoundMultBurst,    // +Amount Mult on each of the next ScoringConstants.BoostBurstSeeds seeds of this round
+        RoundMultRooted,   // +Amount Mult on every seed for the rest of this round
+        RoundSeeds,        // Amount more seeds this round
+        ExtraShuffles,     // Amount more Shuffles for the run
+        GrantTool,         // a random garden tool joins the belt (when a slot is free)
+        NextRoundMult      // +Amount Mult on every seed of the NEXT round
+    }
+
+    /// <summary>What kind of card this is: a story event (every few rounds, in the shop), a pact (end of a round, before the shop) or a boost (in a round, when a pest falls).</summary>
+    public enum EventKind
+    {
+        Event,
+        Pact,
+        Boost
     }
 
     /// <summary>One thing an outcome does.</summary>
@@ -41,7 +55,13 @@ namespace Contigu.Core
                 case EventEffectKind.AddJoker: return "a random Joker seed joins your bag";
                 case EventEffectKind.RemoveSeeds: return "lose " + Amount + " random" + (Amount == 1 ? " seed" : " seeds") + " from your bag";
                 case EventEffectKind.NextRoundSeeds: return Amount >= 0 ? "next round: +" + Amount + (Amount == 1 ? " seed" : " seeds") : "next round: " + Amount + (Amount == -1 ? " seed" : " seeds");
-                default: return Amount >= 0 ? "next round: enemies have " + Amount + "% more HP" : "next round: enemies have " + (-Amount) + "% less HP";
+                case EventEffectKind.NextRoundEnemyHp: return Amount >= 0 ? "next round: enemies have " + Amount + "% more HP" : "next round: enemies have " + (-Amount) + "% less HP";
+                case EventEffectKind.RoundMultBurst: return "+" + Amount + " Mult on your next " + ScoringConstants.BoostBurstSeeds + " seeds";
+                case EventEffectKind.RoundMultRooted: return "+" + Amount + " Mult on every seed for the rest of the round";
+                case EventEffectKind.RoundSeeds: return Amount >= 0 ? "+" + Amount + (Amount == 1 ? " seed" : " seeds") + " this round" : Amount + (Amount == -1 ? " seed" : " seeds") + " this round";
+                case EventEffectKind.ExtraShuffles: return "+" + Amount + (Amount == 1 ? " Shuffle" : " Shuffles");
+                case EventEffectKind.GrantTool: return "a random garden tool";
+                default: return "next round: +" + Amount + " Mult on every seed";
             }
         }
     }
@@ -145,6 +165,8 @@ namespace Contigu.Core
         public readonly string Story;
         /// <summary>The last option is always the free "walk on", which may still carry a small side effect.</summary>
         public readonly EventOption[] Options;
+        /// <summary>A story event by default; pacts and boosts are built by <see cref="PactCatalog"/> / <see cref="BoostCatalog"/>.</summary>
+        public EventKind Kind { get; internal set; }
 
         public EventDefinition(int id, string title, string story, params EventOption[] options)
         {

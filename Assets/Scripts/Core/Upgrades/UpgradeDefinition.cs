@@ -351,6 +351,10 @@ namespace Contigu.Core
             UpgradeId.FertilizerPack, UpgradePool.Workshop, "Fertilizer Pack",
             "Reveals 3 fertilizers. Keep 1 for free.", false, UpgradeRarity.Common);
 
+        public static readonly UpgradeDefinition ToolPack = new UpgradeDefinition(
+            UpgradeId.ToolPack, UpgradePool.Workshop, "Tool Pack",
+            "Reveals 3 garden tools. Keep 1 for free (your belt holds 2).", false, UpgradeRarity.Common);
+
         public static readonly UpgradeDefinition MasteryPack = new UpgradeDefinition(
             UpgradeId.MasteryPack, UpgradePool.Workshop, "Mastery Pack",
             "Reveals 3 masteries (a seed shape or color and its levels). Pick 1.", false, UpgradeRarity.Common);
@@ -388,6 +392,7 @@ namespace Contigu.Core
                 case UpgradeId.Transplant: return Transplant;
                 case UpgradeId.WildPack: return WildPack;
                 case UpgradeId.FertilizerPack: return FertilizerPack;
+                case UpgradeId.ToolPack: return ToolPack;
                 case UpgradeId.MasteryPack: return MasteryPack;
                 case UpgradeId.Compost: return Compost;
                 case UpgradeId.Forge: return Forge;
@@ -395,7 +400,7 @@ namespace Contigu.Core
             }
         }
 
-        public static readonly UpgradeDefinition[] WorkshopPacks = { SeedPack, SproutPack, FertilizerPack, MasteryPack, Transplant };
+        public static readonly UpgradeDefinition[] WorkshopPacks = { SeedPack, SproutPack, FertilizerPack, MasteryPack, Transplant, ToolPack };
 
         public static readonly UpgradeDefinition KinTile = new UpgradeDefinition(
             UpgradeId.KinTile, UpgradePool.Grid, "Kin Sprout",

@@ -845,7 +845,7 @@ namespace Contigu.Core
 
         public int CurrentBudget
         {
-            get { return Mathf.Max(1, _challenge.BudgetFor(CurrentRoundIndex) + EventSeedsDeltaFor(CurrentRoundIndex)); }
+            get { return Mathf.Max(1, _challenge.BudgetFor(CurrentRoundIndex) + EventSeedsDeltaFor(CurrentRoundIndex) + _boostSeeds); }
         }
 
         /// <summary>Every BossRoundInterval-th round (4, 8, 12) (every RunConfig.BossRoundInterval).</summary>
@@ -896,6 +896,7 @@ namespace Contigu.Core
             Grid.ResetForNewRound();
             _blightedModifiers.Clear();
             _currentEncounter = BuildEncounter(CurrentRoundIndex);
+            ResetRoundChoices();
             ApplyWeatherRoundStart();
             if (HasActiveEncounter)
             {
@@ -980,6 +981,10 @@ namespace Contigu.Core
             if (State != RunState.InProgress)
             {
                 return new PlacementOutcome(PlacementResult.Failure("Run is not in progress"), State, RoundScore, TotalScore, PiecesRemainingThisRound);
+            }
+            if (HasPendingBoost)
+            {
+                return new PlacementOutcome(PlacementResult.Failure("Choose a boost first"), State, RoundScore, TotalScore, PiecesRemainingThisRound);
             }
 
             if (handIndex < 0 || handIndex >= Deck.Hand.Count || !Deck.Hand[handIndex].HasValue)
@@ -1125,6 +1130,7 @@ namespace Contigu.Core
             ApplyHandSlotModifierBonus(handIndex, placement);
             ApplyDeckStateModifierBonuses(placement);
             ApplyWeatherPlacementBonus(placement, placementColor);
+            ApplyRoundChoiceMult(placement, new Vector2Int(x, y));
             if (BossCursedColor.HasValue)
             {
                 ApplyCursedColorScoreRule(placement, BossCursedColor.Value);
@@ -1160,6 +1166,7 @@ namespace Contigu.Core
             // ModifierLueurBonus is a second, independent source of Lueur, on top
             // of the line-clearing LueurEarned above.
             Lueur += placement.LueurEarned + placement.ModifierLueurBonus;
+            int aliveBeforeDamage = HasActiveEncounter ? CountAliveEnemies() : 0;
             if (HasActiveEncounter)
             {
                 // Wilt Sprout: on a turn where one scores, nothing heals or grows (a negative score would heal the front enemy).
@@ -1205,6 +1212,7 @@ namespace Contigu.Core
             var weatherMovedTiles = ApplyHurricaneTick();
 
             EvaluateRoundEnd();
+            OfferBoostIfAPestFell(aliveBeforeDamage);
 
             if (State == RunState.InProgress && Deck.IsHandFullyEmpty())
             {

@@ -47,6 +47,10 @@ namespace Contigu.Core
         public int EventSeedsDelta;
         public int EventHpRound = -1;
         public int EventHpPercent = 100;
+        // Garden tools on the belt (ids of GardenTool) and a pact's +Mult for a coming round.
+        public List<int> Tools = new List<int>();
+        public int PactMultRound = -1;
+        public int PactMultAmount;
         public List<WeatherId> Weather = new List<WeatherId>();
         public List<PieceColor> WeatherColors = new List<PieceColor>();
         public bool WeatherDisabled;
@@ -106,6 +110,8 @@ namespace Contigu.Core
             Line(sb, "seenevents", Join(SeenEvents, id => id.ToString(CultureInfo.InvariantCulture)));
             Line(sb, "eventseeds", EventSeedsRound.ToString(CultureInfo.InvariantCulture) + ":" + EventSeedsDelta.ToString(CultureInfo.InvariantCulture));
             Line(sb, "eventhp", EventHpRound.ToString(CultureInfo.InvariantCulture) + ":" + EventHpPercent.ToString(CultureInfo.InvariantCulture));
+            Line(sb, "tools", Join(Tools, t => t.ToString(CultureInfo.InvariantCulture)));
+            Line(sb, "pactmult", PactMultRound.ToString(CultureInfo.InvariantCulture) + ":" + PactMultAmount.ToString(CultureInfo.InvariantCulture));
             Line(sb, "inshop", InShop ? 1 : 0);
             Line(sb, "blister", Join(ShopBlister, SlotToText, ";"));
             Line(sb, "workshop", Join(ShopWorkshop, SlotToText, ";"));
@@ -202,6 +208,12 @@ namespace Contigu.Core
                 {
                     var eh = values["eventhp"].Split(':');
                     if (eh.Length == 2) { s.EventHpRound = ParseInt(eh[0]); s.EventHpPercent = ParseInt(eh[1]); }
+                }
+                foreach (var v in Split(values, "tools", ',')) { s.Tools.Add(ParseInt(v)); }
+                if (values.ContainsKey("pactmult"))
+                {
+                    var pm = values["pactmult"].Split(':');
+                    if (pm.Length == 2) { s.PactMultRound = ParseInt(pm[0]); s.PactMultAmount = ParseInt(pm[1]); }
                 }
                 s.InShop = values.ContainsKey("inshop") && Int(values, "inshop") == 1;
                 foreach (var v in Split(values, "blister", ';')) { s.ShopBlister.Add(SlotFromText(v)); }

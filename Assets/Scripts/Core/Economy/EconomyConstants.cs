@@ -62,6 +62,7 @@ namespace Contigu.Core
         public const int SeedPackPrice = 4;
         public const int SproutPackPrice = 5;
         public const int FertilizerPackPrice = 6;
+        public const int ToolPackPrice = 3;
         public const int MasteryPackPrice = 4;
         public const int CompostBasePrice = 3;
         public const int CompostPriceIncreasePerUse = 2;

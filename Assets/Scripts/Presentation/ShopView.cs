@@ -1258,9 +1258,10 @@ namespace Contigu.Presentation
             bool isService = def.Id == UpgradeId.Compost || def.Id == UpgradeId.Forge || def.Id == UpgradeId.Transplant;
 
             int price = run.GetUpgradeSlotPrice(index);
+            bool beltFull = def.Id == UpgradeId.ToolPack && !run.HasFreeToolSlot;
             bool bagTooSmall = def.Id == UpgradeId.Compost && run.Deck.DeckCount <= DeckManager.MinDeckSize;
             bool nothingToMove = def.Id == UpgradeId.Transplant && !run.HasTransplantableUpgrade();
-            bool blocked = bagTooSmall || nothingToMove;
+            bool blocked = beltFull || bagTooSmall || nothingToMove;
             var item = CreateShelfItem(_upgradeCardsContainer, "UpgSlot_" + index, _itemSize,
                 !slot.Purchased && !blocked && run.PendingUpgrade == null, run.Lueur >= price, () => OnUpgradeBuyClicked(index), out var artRoot);
 
@@ -1273,11 +1274,11 @@ namespace Contigu.Presentation
             // Hover: the whole description.
             var hover = item.gameObject.AddComponent<HoverTooltip>();
             string body = def.Description;
-            string why = bagTooSmall ? Loc.T("shop.minBagWhy") : nothingToMove ? "No seed of your bag carries a tile upgrade yet." : null;
+            string why = beltFull ? "Your tool belt is full (use a tool first)." : bagTooSmall ? Loc.T("shop.minBagWhy") : nothingToMove ? "No seed of your bag carries a tile upgrade yet." : null;
             hover.Init(_tooltip, def.Name, DescriptionTextFormatter.Colorize(body, 14),
                 ShopReason(Loc.T(isService ? "shop.workshopService" : "shop.workshopPack"), why, slot.Purchased ? 0 : price - run.Lueur), UITheme.TextMuted);
 
-            string label = slot.Purchased ? Loc.T("shop.sold") : bagTooSmall ? Loc.T("shop.minBag") : nothingToMove ? Loc.T("shop.unavailable") : price.ToString();
+            string label = slot.Purchased ? Loc.T("shop.sold") : beltFull ? Loc.T("shop.unavailable") : bagTooSmall ? Loc.T("shop.minBag") : nothingToMove ? Loc.T("shop.unavailable") : price.ToString();
             BuildPriceBadge(item, label, run.Lueur >= price || slot.Purchased || blocked, !slot.Purchased && !blocked);
         }
 

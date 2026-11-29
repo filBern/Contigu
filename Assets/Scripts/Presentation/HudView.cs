@@ -69,6 +69,10 @@ namespace Contigu.Presentation
         private readonly List<Image> _enemyIconImages = new List<Image>();
         private readonly List<Text> _enemyIconLabels = new List<Text>();
         private readonly List<EnemyIconView> _enemyIconViews = new List<EnemyIconView>();
+        private readonly List<Image> _enemyTargetMarks = new List<Image>();
+
+        /// <summary>Raised with the slot index when the player taps a pest's portrait: that pest becomes the target of the damage.</summary>
+        public event System.Action<int> EnemyClicked;
         // Shield overlay per enemy slot (Reclaimer's first-hit shield, see EnemyInstance.HasShield); _shieldHeld keeps it on screen
         // after the model already spent it, until the presentation layer breaks it (BreakShield).
         private readonly List<Image> _enemyShieldImages = new List<Image>();
@@ -399,6 +403,18 @@ namespace Contigu.Presentation
                 // Plain background panel behind the sprite — no outline (see README for why one was tried and
                 // dropped: even moved here off the sprite itself, the player still read it as an unwanted box
                 // around each portrait).
+                // The target mark: a golden hand-drawn card behind the pest the damage goes to (hidden on the others).
+                var targetMark = UIFactory.CreateSlicedImage(slot, "EnemyTarget" + i, UISprites.CardBackground);
+                targetMark.color = UITheme.ButtonSelected;
+                targetMark.raycastTarget = false;
+                targetMark.rectTransform.anchorMin = new Vector2(0.5f, 1f);
+                targetMark.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+                targetMark.rectTransform.pivot = new Vector2(0.5f, 1f);
+                targetMark.rectTransform.anchoredPosition = new Vector2(0f, -(EnemyIconTopPadding - 6f));
+                targetMark.rectTransform.sizeDelta = new Vector2(EnemyIconSize + 14f, EnemyIconSize + 12f);
+                targetMark.gameObject.SetActive(false);
+                _enemyTargetMarks.Add(targetMark);
+
                 var iconBackground = UIFactory.CreatePanel(slot, "EnemyIconBackground" + i, new Color(1f, 1f, 1f, 0f));
                 iconBackground.raycastTarget = false;
                 iconBackground.rectTransform.anchorMin = new Vector2(0.5f, 1f);
@@ -415,6 +431,8 @@ namespace Contigu.Presentation
 
                 // Hover tooltip with this enemy's On-Shuffle effect — Init'd fresh each SetEncounter call below.
                 var iconView = icon.gameObject.AddComponent<EnemyIconView>();
+                int slotIndex = i;
+                iconView.Clicked += () => { if (EnemyClicked != null) { EnemyClicked(slotIndex); } };
 
                 var shieldImage = UIFactory.CreatePanel(iconBackground.transform, "EnemyShield" + i, Color.white);
                 shieldImage.raycastTarget = false;
@@ -496,6 +514,15 @@ namespace Contigu.Presentation
             get { return _piecesAnchor != null ? _piecesAnchor : _piecesLabel.rectTransform; }
         }
 
+        /// <summary>Marks the pest the damage goes to (-1 for none).</summary>
+        public void SetTarget(int index)
+        {
+            for (int i = 0; i < _enemyTargetMarks.Count; i++)
+            {
+                _enemyTargetMarks[i].gameObject.SetActive(i == index && i < _enemySlots.Count && _enemySlots[i].activeSelf);
+            }
+        }
+
         public void Refresh(RunManager run)
         {
             SetRound(run.CurrentRoundNumber, run.IsEndless ? 0 : run.Challenge.RoundCount);
@@ -505,6 +532,7 @@ namespace Contigu.Presentation
             if (run.HasActiveEncounter)
             {
                 SetEncounter(run.CurrentEncounter);
+                SetTarget(run.EffectiveTargetIndex);
             }
             else
             {

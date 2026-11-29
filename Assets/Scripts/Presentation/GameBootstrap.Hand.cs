@@ -12,6 +12,10 @@ namespace Contigu.Presentation
     {
         private void OnHandSlotSelected(int handIndex)
         {
+            if (TryUseToolOnHandSlot(handIndex))
+            {
+                return;
+            }
             var slot = _run.Deck.Hand[handIndex];
             if (!slot.HasValue)
             {

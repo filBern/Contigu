@@ -52,6 +52,10 @@ namespace Contigu.RunSim
 
         /// <summary>--events: "something happens" every third round, answered at random.</summary>
         public static bool WithEvents;
+        /// <summary>--choices: events, pacts and boosts are on, and the bot answers them (at random) and aims with <see cref="TargetPolicy"/>.</summary>
+        public static bool WithChoices;
+        /// <summary>--target front|smart|random: which pest the bot hits. "smart" goes for the pest with a trick first (lowest HP among them), the plain Basic last.</summary>
+        public static string TargetPolicy = "front";
 
         /// <summary>
         /// Item scores from the balance study (mean rounds gained, keyed "fertilizer:Id" / "sprout:Id"). When set, the shop is played by the
@@ -108,7 +112,8 @@ namespace Contigu.RunSim
         public RunResult PlayRun(int seed)
         {
             var run = new RunManager(new SystemRandomProvider(seed), _challenge);
-            run.EventsEnabled = WithEvents;
+            run.EventsEnabled = WithEvents || WithChoices;
+            run.BoostsEnabled = WithChoices;
             if (Calibrating) { run.AttachUnlocks(new UnlockState(everythingAvailable: true)); LastTracker = run.Unlocks; }
             else if (Unlocks != null) { run.AttachUnlocks(Unlocks); }
             if (Setup != null) { Setup(run); }
@@ -161,6 +166,7 @@ namespace Contigu.RunSim
                     continue;
                 }
 
+                RoundChoicesTurn(run);
                 if (!TryPlaceBest(run, out int lueurBefore))
                 {
                     if (run.ShufflesRemaining > 0 && run.ShuffleHand())
@@ -371,6 +377,39 @@ namespace Contigu.RunSim
             return n;
         }
 
+        // ---------------------------------------------------------------- choices inside a round
+
+        /// <summary>Answers a boost card (at random), aims the damage by <see cref="TargetPolicy"/> and plants the Scarecrow when pests are alive.</summary>
+        private void RoundChoicesTurn(RunManager run)
+        {
+            if (run.HasPendingBoost)
+            {
+                var open = new List<int>();
+                for (int o = 0; o < run.PendingEvent.Options.Length; o++) { if (run.IsEventOptionAvailable(o)) { open.Add(o); } }
+                if (open.Count > 0) { run.ResolveEvent(open[_rng.Next(open.Count)]); }
+            }
+            if (!run.HasActiveEncounter) { return; }
+            if (run.Tools.Contains(GardenTool.Scarecrow)) { run.UseScarecrow(); }
+            if (TargetPolicy == "front") { return; }
+            var enc = run.CurrentEncounter;
+            var alive = new List<int>();
+            for (int i = 0; i < enc.Count; i++) { if (!enc[i].IsDead) { alive.Add(i); } }
+            if (alive.Count < 2) { return; }
+            if (TargetPolicy == "random")
+            {
+                run.SetTargetEnemy(alive[_rng.Next(alive.Count)]);
+                return;
+            }
+            int best = -1;
+            for (int k = 0; k < alive.Count; k++)
+            {
+                int i = alive[k];
+                if (enc[i].Definition.Id == EnemyId.Basic) { continue; }
+                if (best < 0 || enc[i].CurrentHp < enc[best].CurrentHp) { best = i; }
+            }
+            run.SetTargetEnemy(best >= 0 ? best : alive[0]);
+        }
+
         // ---------------------------------------------------------------- shopping
 
         /// <summary>Spends Pollen, resolves every pending choice, leaves the shop. False if a choice could not be resolved.</summary>
@@ -480,7 +519,7 @@ namespace Contigu.RunSim
             for (int i = 0; i < upgrades.Count; i++)
             {
                 // The bot never composts: thinning the bag is a deliberate human choice it cannot judge.
-                if (upgrades[i] != null && !_workshopBought.Contains(i) && upgrades[i].HiddenUpgrade.Id != UpgradeId.Compost)
+                if (upgrades[i] != null && !_workshopBought.Contains(i) && upgrades[i].HiddenUpgrade.Id != UpgradeId.Compost && upgrades[i].HiddenUpgrade.Id != UpgradeId.ToolPack)
                 {
                     options.Add((false, 1000 + i, run.GetUpgradeSlotPrice(i)));
                 }
@@ -563,6 +602,11 @@ namespace Contigu.RunSim
                         }
                     }
                     ok = run.PendingPackUpgrades.Count > 0 && run.ResolvePackUpgradeChoice(upgradePick);
+                    if (!ok) { ok = run.SkipPack(); }
+                }
+                else if (pending.Id == UpgradeId.ToolPack)
+                {
+                    ok = run.PendingPackTools.Count > 0 && run.ResolvePackToolChoice(_rng.Next(run.PendingPackTools.Count));
                     if (!ok) { ok = run.SkipPack(); }
                 }
                 else if (pending.Id == UpgradeId.Transplant)

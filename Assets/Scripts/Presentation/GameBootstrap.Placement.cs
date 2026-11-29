@@ -21,6 +21,15 @@ namespace Contigu.Presentation
                 return;
             }
 
+            if (TryUseToolOnCell(x, y))
+            {
+                return;
+            }
+            if (_run.HasPendingBoost)
+            {
+                return;
+            }
+
             int handIndex = _handView.SelectedIndex;
             if (handIndex < 0 || handIndex >= _run.Deck.Hand.Count || !_run.Deck.Hand[handIndex].HasValue)
             {
@@ -1076,6 +1085,8 @@ namespace Contigu.Presentation
                 RefreshShuffleButton();
                 _modifierPanelView.SetInteractable(true);
                 HandleStateTransition(outcome.StateAfter);
+                RefreshToolBelt();
+                ShowPendingBoost();
             }
         }
 

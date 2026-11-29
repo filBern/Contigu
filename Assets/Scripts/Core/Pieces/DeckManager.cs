@@ -232,6 +232,21 @@ namespace Contigu.Core
             }
         }
 
+        /// <summary>Watering Can: puts the seed in hand slot <paramref name="handIndex"/> back at the bottom of the draw pile and deals a new one in its place (with a fresh rotation).</summary>
+        public void RedrawHandSlot(int handIndex)
+        {
+            if (handIndex < 0 || handIndex >= _hand.Count || !_hand[handIndex].HasValue)
+            {
+                return;
+            }
+            _drawPile.Insert(0, _hand[handIndex].Value);
+            EnsureDrawPileHasEnough(1);
+            int last = _drawPile.Count - 1;
+            _hand[handIndex] = _drawPile[last];
+            _drawPile.RemoveAt(last);
+            _handRotations[handIndex] = RandomRotation();
+        }
+
         /// <summary>True once every hand slot is empty — the trigger for PlayFromHand's automatic refill, and for RunManager's own deferred-refill check.</summary>
         public bool IsHandFullyEmpty()
         {

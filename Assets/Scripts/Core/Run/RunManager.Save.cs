@@ -84,6 +84,9 @@ namespace Contigu.Core
             s.LastPurchasedModifier = _lastPurchasedModifierId;
             s.PendingEventId = PendingEvent != null ? PendingEvent.Id : -1;
             s.SeenEvents.AddRange(_seenEvents);
+            foreach (var tool in _tools) { s.Tools.Add((int)tool); }
+            s.PactMultRound = _pactMultRound;
+            s.PactMultAmount = _pactMultAmount;
             s.EventSeedsRound = _eventSeedsRound;
             s.EventSeedsDelta = _eventSeedsDelta;
             s.EventHpRound = _eventHpRound;
@@ -172,6 +175,13 @@ namespace Contigu.Core
             _lastPurchasedModifierId = s.LastPurchasedModifier;
             _seenEvents.Clear();
             _seenEvents.AddRange(s.SeenEvents);
+            _tools.Clear();
+            foreach (int t in s.Tools)
+            {
+                if (t >= 0 && t < GardenToolCatalog.All.Length && _tools.Count < GardenToolCatalog.Slots) { _tools.Add((GardenTool)t); }
+            }
+            _pactMultRound = s.PactMultRound;
+            _pactMultAmount = s.PactMultAmount;
             _eventSeedsRound = s.EventSeedsRound;
             _eventSeedsDelta = s.EventSeedsDelta;
             _eventHpRound = s.EventHpRound;

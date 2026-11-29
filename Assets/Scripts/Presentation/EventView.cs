@@ -85,7 +85,7 @@ namespace Contigu.Presentation
         {
             Clear();
             var e = _run.PendingEvent;
-            AddText("Kicker", "Something happens...", 20, UITheme.TextMuted, 6f, 34f);
+            AddText("Kicker", e.Kind == EventKind.Pact ? "The round is won... one more thing before the shop" : e.Kind == EventKind.Boost ? "A pest has fallen..." : "Something happens...", 20, UITheme.TextMuted, 6f, 34f);
             AddText("Title", e.Title, 40, UITheme.Ink, 40f, 60f);
             AddText("Story", e.Story, 24, UITheme.TextPrimary, 108f, 86f);
 

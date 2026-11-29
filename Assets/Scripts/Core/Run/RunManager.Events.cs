@@ -37,8 +37,14 @@ namespace Contigu.Core
                 return;
             }
             bool lastRound = !IsEndless && CurrentRoundIndex >= _challenge.RoundCount - 1;
-            if (lastRound || (CurrentRoundIndex + 1) % RunConfig.EventRoundInterval != 0)
+            if (lastRound)
             {
+                return;
+            }
+            if ((CurrentRoundIndex + 1) % RunConfig.EventRoundInterval != 0)
+            {
+                // The rounds between two events end on a pact instead: one card before every shop.
+                PendingEvent = PactCatalog.BuildOffer(_rng);
                 return;
             }
             PendingEvent = EventCatalog.Pick(_rng, _seenEvents);
@@ -64,6 +70,9 @@ namespace Contigu.Core
                         break;
                     case EventEffectKind.RemoveSeeds:
                         if (Deck.DeckCount - effect.Amount < DeckManager.MinDeckSize) { return false; }
+                        break;
+                    case EventEffectKind.GrantTool:
+                        if (!HasFreeToolSlot) { return false; }
                         break;
                 }
             }
@@ -149,7 +158,9 @@ namespace Contigu.Core
         /// <summary>Resolves the pending event with the chosen option: draws one outcome by weight among those that can happen, applies it and keeps what happened in <see cref="LastEventResult"/>. False when nothing was pending or the option is unavailable.</summary>
         public bool ResolveEvent(int optionIndex)
         {
-            if (State != RunState.AwaitingShop || PendingEvent == null || !IsEventOptionAvailable(optionIndex))
+            // A story event or a pact is answered in the shop; a boost in the middle of a round.
+            bool stateOk = PendingEvent != null && (PendingEvent.Kind == EventKind.Boost ? State == RunState.InProgress : State == RunState.AwaitingShop);
+            if (!stateOk || !IsEventOptionAvailable(optionIndex))
             {
                 return false;
             }
@@ -227,10 +238,33 @@ namespace Contigu.Core
                     _eventSeedsRound = CurrentRoundIndex + 1;
                     _eventSeedsDelta = effect.Amount;
                     return effect.Amount >= 0 ? "Next round: " + effect.Amount + (effect.Amount == 1 ? " more seed." : " more seeds.") : "Next round: " + (-effect.Amount) + (effect.Amount == -1 ? " fewer seed." : " fewer seeds.");
-                default:
+                case EventEffectKind.NextRoundEnemyHp:
                     _eventHpRound = CurrentRoundIndex + 1;
                     _eventHpFactor = Mathf.Max(0.1f, 1f + effect.Amount / 100f);
                     return effect.Amount >= 0 ? "Next round: enemies are " + effect.Amount + "% tougher." : "Next round: enemies are " + (-effect.Amount) + "% weaker.";
+                case EventEffectKind.RoundMultBurst:
+                    _boostMultBurstLeft = ScoringConstants.BoostBurstSeeds;
+                    _boostMultBurstAmount = effect.Amount;
+                    return "+" + effect.Amount + " Mult on your next " + ScoringConstants.BoostBurstSeeds + " seeds.";
+                case EventEffectKind.RoundMultRooted:
+                    _boostRootedMult += effect.Amount;
+                    return "+" + effect.Amount + " Mult on every seed for the rest of the round.";
+                case EventEffectKind.RoundSeeds:
+                    _boostSeeds += effect.Amount;
+                    PiecesRemainingThisRound = Mathf.Max(0, PiecesRemainingThisRound + effect.Amount);
+                    return effect.Amount >= 0 ? "+" + effect.Amount + (effect.Amount == 1 ? " seed this round." : " seeds this round.") : effect.Amount + (effect.Amount == -1 ? " seed this round." : " seeds this round.");
+                case EventEffectKind.ExtraShuffles:
+                    ShufflesRemaining = Mathf.Max(0, ShufflesRemaining + effect.Amount);
+                    return "+" + effect.Amount + (effect.Amount == 1 ? " Shuffle." : " Shuffles.");
+                case EventEffectKind.GrantTool:
+                {
+                    var tool = GrantRandomTool();
+                    return tool.HasValue ? "You gain the " + GardenToolCatalog.Name(tool.Value) + "." : "Your tool belt is full.";
+                }
+                default:
+                    _pactMultRound = CurrentRoundIndex + 1;
+                    _pactMultAmount = effect.Amount;
+                    return "Next round: +" + effect.Amount + " Mult on every seed.";
             }
         }
 

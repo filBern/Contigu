@@ -194,6 +194,10 @@ namespace Contigu.Core
             {
                 return false;
             }
+            if (candidate.Id == UpgradeId.ToolPack && !HasFreeToolSlot)
+            {
+                return false;
+            }
             if (candidate.Id == UpgradeId.PrismTile && PieceColorUtility.BaseColors.Count < ScoringConstants.PrismMinColors)
             {
                 // Needs 3 different colors around it: impossible with only 2 seed colors (Orchard).
@@ -278,6 +282,7 @@ namespace Contigu.Core
                 case UpgradeId.Transplant: basePrice = EconomyConstants.TransplantPrice; break;
                 case UpgradeId.WildPack: basePrice = EconomyConstants.WildPackPrice; break;
                 case UpgradeId.FertilizerPack: basePrice = EconomyConstants.FertilizerPackPrice; break;
+                case UpgradeId.ToolPack: basePrice = EconomyConstants.ToolPackPrice; break;
                 case UpgradeId.MasteryPack: basePrice = EconomyConstants.MasteryPackPrice; break;
                 case UpgradeId.Compost: basePrice = EconomyConstants.CompostBasePrice + _compostsBought * EconomyConstants.CompostPriceIncreasePerUse; break;
                 case UpgradeId.Forge: basePrice = EconomyConstants.ForgePrice; break;

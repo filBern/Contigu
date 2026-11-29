@@ -148,6 +148,9 @@ namespace Contigu.Core
         SeedsackTile,
         HeirloomTile,
         AnchorTile,
-        LateBloomTile
+        LateBloomTile,
+
+        /// <summary>Workshop: reveals 3 garden tools, keep 1 (appended: ids are saved).</summary>
+        ToolPack
     }
 }

@@ -27,6 +27,10 @@ namespace Contigu.Core
                     PendingUpgrade = upgrade;
                     PendingPackModifiers = RollPackModifiers(EconomyConstants.PackChoiceCount, preview: false);
                     return true;
+                case UpgradeId.ToolPack:
+                    PendingUpgrade = upgrade;
+                    PendingPackTools = RollPackTools();
+                    return true;
                 case UpgradeId.MasteryPack:
                     PendingUpgrade = upgrade;
                     PendingMasteryOptions = RollPackMasteryOptions(EconomyConstants.PackChoiceCount);
@@ -267,13 +271,14 @@ namespace Contigu.Core
         /// <summary>Walks away from a Sprout or Fertilizer Pack without taking anything (the Pollen is not refunded).</summary>
         public bool SkipPack()
         {
-            if (PendingUpgrade == null || (PendingUpgrade.Id != UpgradeId.SproutPack && PendingUpgrade.Id != UpgradeId.FertilizerPack && PendingUpgrade.Id != UpgradeId.Forge))
+            if (PendingUpgrade == null || (PendingUpgrade.Id != UpgradeId.SproutPack && PendingUpgrade.Id != UpgradeId.FertilizerPack && PendingUpgrade.Id != UpgradeId.ToolPack && PendingUpgrade.Id != UpgradeId.Forge))
             {
                 return false;
             }
             PendingUpgrade = null;
             PendingPackUpgrades = System.Array.Empty<UpgradeDefinition>();
             PendingPackModifiers = System.Array.Empty<ModifierId>();
+            PendingPackTools = System.Array.Empty<GardenTool>();
             return true;
         }
 
@@ -300,6 +305,7 @@ namespace Contigu.Core
             PendingUpgradePieceCandidates = System.Array.Empty<PieceToken>();
             PendingPackUpgrades = System.Array.Empty<UpgradeDefinition>();
             PendingPackModifiers = System.Array.Empty<ModifierId>();
+            PendingPackTools = System.Array.Empty<GardenTool>();
             PendingMasteryOptions = System.Array.Empty<MasteryOption>();
             return true;
         }

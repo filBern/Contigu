@@ -715,7 +715,8 @@ namespace Contigu.Presentation
         {
             _isPlayingPlacementSequence = false;
             _run = run;
-            _run.EventsEnabled = true;   // "something happens" every third round
+            _run.EventsEnabled = true;   // a story every third round, a pact on the others
+            _run.BoostsEnabled = true;   // a boost card when a pest falls
             _run.AttachUnlocks(_unlockState);
             _runUnlocks.Clear();
             CollectNewUnlocks();
@@ -750,6 +751,7 @@ namespace Contigu.Presentation
                 _modifierPanelView.Refresh(_run.ActiveModifiers);
             }
             UpdateAmbientLife();
+            RefreshToolBelt();
         }
 
         /// <summary>Feeds the ambient garden: this round's weather, and how much of the round is won (more butterflies the closer to victory).</summary>

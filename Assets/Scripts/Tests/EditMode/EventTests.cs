@@ -33,7 +33,9 @@ namespace Contigu.Tests
             for (int round = 1; round <= 5; round++)
             {
                 run.DebugForceRoundComplete();
-                Assert.AreEqual(round % RunConfig.EventRoundInterval == 0, run.PendingEvent != null, "round " + round);
+                // Every shop opens on a card: a story event every third round, a pact on the others.
+                Assert.IsNotNull(run.PendingEvent, "round " + round);
+                Assert.AreEqual(round % RunConfig.EventRoundInterval == 0 ? EventKind.Event : EventKind.Pact, run.PendingEvent.Kind, "round " + round);
                 if (run.PendingEvent != null)
                 {
                     Assert.IsFalse(run.LeaveShop(), "the shop is locked until the event is resolved");

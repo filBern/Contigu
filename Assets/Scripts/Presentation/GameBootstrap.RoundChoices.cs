@@ -1,0 +1,218 @@
+using System.Collections.Generic;
+using Contigu.Core;
+using Contigu.Data;
+using UnityEngine;
+
+namespace Contigu.Presentation
+{
+    /// <summary>Choices inside a round: tapping a pest to aim the damage, the garden-tool belt, and the boost card offered when a pest falls.</summary>
+    public sealed partial class GameBootstrap
+    {
+        private ToolBeltView _toolBeltView;
+        // The belt slot being used (-1 for none) and, for the Trowel, the tile already picked up.
+        private int _activeToolSlot = -1;
+        private Vector2Int? _trowelFrom;
+
+        private void BuildToolBelt(Transform mainRoot)
+        {
+            _toolBeltView = gameObject.AddComponent<ToolBeltView>();
+            _toolBeltView.Build(mainRoot);
+            _toolBeltView.ToolClicked += OnToolClicked;
+            _hudView.EnemyClicked += OnEnemyClicked;
+        }
+
+        private void RefreshToolBelt()
+        {
+            if (_toolBeltView != null && _run != null) { _toolBeltView.Refresh(_run, _activeToolSlot); }
+        }
+
+        // ---- Which pest to hit ----
+
+        private void OnEnemyClicked(int index)
+        {
+            if (_run == null || _isPlayingPlacementSequence || _run.State != RunState.InProgress || _run.HasPendingBoost)
+            {
+                return;
+            }
+            if (!_run.SetTargetEnemy(index))
+            {
+                return;
+            }
+            SfxManager.Play(SfxId.PickUpPiece);
+            _hudView.SetTarget(_run.EffectiveTargetIndex);
+            SetStatusText("Aiming at " + _run.CurrentEncounter[index].Definition.Name + ": your next seeds hurt it.");
+        }
+
+        // ---- Garden tools ----
+
+        private void CancelTool()
+        {
+            _activeToolSlot = -1;
+            _trowelFrom = null;
+            RefreshToolBelt();
+        }
+
+        private void OnToolClicked(int slot)
+        {
+            if (_run == null || _isPlayingPlacementSequence || slot < 0 || slot >= _run.Tools.Count)
+            {
+                return;
+            }
+            if (!_run.CanUseTools)
+            {
+                SetStatusText("Answer the garden's card first.");
+                return;
+            }
+            if (_activeToolSlot == slot)
+            {
+                CancelTool();
+                SetStatusText("Tool put back.");
+                return;
+            }
+            _trowelFrom = null;
+            var tool = _run.Tools[slot];
+            switch (tool)
+            {
+                case GardenTool.Scarecrow:
+                    if (_run.UseScarecrow())
+                    {
+                        SfxManager.Play(SfxId.Overlay);
+                        _hudView.PulseWeather();
+                        SetStatusText("The scarecrow stands guard: the pests skip their next Shuffle trick.");
+                    }
+                    CancelTool();
+                    RefreshAll(false);
+                    return;
+                case GardenTool.Shears:
+                    SetStatusText(MobileSetup.IsTouchDevice ? "Shears: tap a planted tile to cut it out." : "Shears: click a planted tile to cut it out.");
+                    break;
+                case GardenTool.Trowel:
+                    SetStatusText(MobileSetup.IsTouchDevice ? "Trowel: tap the tile to move." : "Trowel: click the tile to move.");
+                    break;
+                default:
+                    SetStatusText(MobileSetup.IsTouchDevice ? "Watering Can: tap the seed you want to swap." : "Watering Can: click the seed you want to swap.");
+                    break;
+            }
+            _handView.ClearSelection();
+            _gridView.SetSelectedShape(null);
+            _activeToolSlot = slot;
+            RefreshToolBelt();
+            SfxManager.Play(SfxId.PickUpPiece);
+        }
+
+        /// <summary>A grid tap while a tool is in hand: returns true when the tap was used by the tool (so no seed is planted).</summary>
+        private bool TryUseToolOnCell(int x, int y)
+        {
+            if (_activeToolSlot < 0 || _run == null)
+            {
+                return false;
+            }
+            if (_activeToolSlot >= _run.Tools.Count)
+            {
+                CancelTool();
+                return false;
+            }
+            var tool = _run.Tools[_activeToolSlot];
+            var pos = new Vector2Int(x, y);
+            if (tool == GardenTool.Shears)
+            {
+                var color = _run.Grid.GetCell(pos).FilledColor;
+                if (_run.UseShears(pos))
+                {
+                    _gridView.RefreshCells(new List<Vector2Int> { pos });
+                    _gridView.PlayClearBurst(x, y, UITheme.Danger);
+                    SfxManager.Play(SfxId.Crumble);
+                    SetStatusText("Snip! The tile is gone.");
+                    CancelTool();
+                    RefreshAll(false);
+                }
+                else
+                {
+                    SetStatusText("That tile cannot be cut (empty, locked or a Bastion).");
+                }
+                return true;
+            }
+            if (tool == GardenTool.Trowel)
+            {
+                if (!_trowelFrom.HasValue)
+                {
+                    if (_run.Grid.CanCutTile(pos) && !_run.Grid.GetCell(pos).IsFrozen)
+                    {
+                        _trowelFrom = pos;
+                        _gridView.PulseCell(x, y);
+                        SetStatusText(MobileSetup.IsTouchDevice ? "Trowel: now tap the empty plot to move it to." : "Trowel: now click the empty plot to move it to.");
+                    }
+                    else
+                    {
+                        SetStatusText("Pick a planted tile (not locked) to move.");
+                    }
+                    return true;
+                }
+                var from = _trowelFrom.Value;
+                if (_run.UseTrowel(from, pos))
+                {
+                    _gridView.RefreshCells(new List<Vector2Int> { from, pos });
+                    _gridView.PulseCell(x, y);
+                    SfxManager.Play(SfxId.ValidDrop);
+                    SetStatusText("The tile is replanted.");
+                    CancelTool();
+                    RefreshAll(false);
+                }
+                else
+                {
+                    _trowelFrom = null;
+                    SetStatusText("It needs an empty, unlocked plot. Pick the tile again.");
+                }
+                return true;
+            }
+            // Watering Can: a plot tap does nothing (the seed is chosen in the hand).
+            SetStatusText("Watering Can: pick one of your seeds.");
+            return true;
+        }
+
+        /// <summary>A hand-slot selection while the Watering Can is in hand: returns true when it was used (so the seed is not picked up).</summary>
+        private bool TryUseToolOnHandSlot(int handIndex)
+        {
+            if (_activeToolSlot < 0 || _run == null || _activeToolSlot >= _run.Tools.Count || _run.Tools[_activeToolSlot] != GardenTool.WateringCan)
+            {
+                return false;
+            }
+            if (_run.UseWateringCan(handIndex))
+            {
+                SfxManager.Play(SfxId.Shuffle);
+                CancelTool();
+                _handView.ClearSelection();
+                _gridView.SetSelectedShape(null);
+                _handView.Refresh();
+                RefreshAll(false);
+                SetStatusText("Fresh water: a new seed sprouts in that slot.");
+            }
+            else
+            {
+                CancelTool();
+                _handView.ClearSelection();
+                SetStatusText("That slot cannot be watered right now.");
+            }
+            return true;
+        }
+
+        // ---- A boost when a pest falls ----
+
+        /// <summary>Called when a placement sequence ends: if a boost card is waiting, shows it. The garden stays frozen until it is chosen.</summary>
+        private void ShowPendingBoost()
+        {
+            if (_run == null || !_run.HasPendingBoost || _eventView.IsVisible)
+            {
+                return;
+            }
+            _handView.SetInteractable(false);
+            _eventView.Show(_run, () =>
+            {
+                _handView.SetInteractable(true);
+                RefreshAll();
+                RefreshToolBelt();
+                SetStatusText("A boost is yours for the rest of the round.");
+            });
+        }
+    }
+}

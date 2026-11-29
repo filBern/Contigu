@@ -68,6 +68,7 @@ namespace Contigu.Core
 
         public static EventDefinition Get(int id)
         {
+            if (PactCatalog.IsPactId(id)) { return PactCatalog.Build(id); }
             foreach (var e in All)
             {
                 if (e.Id == id) { return e; }

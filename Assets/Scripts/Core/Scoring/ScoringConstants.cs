@@ -514,5 +514,13 @@ namespace Contigu.Core
         }
         public const int CompoundPollenPercent = 10;
         public const int PrunerBonusPerTile = 8;
+
+        // ---- Choices inside a round (a boost when a pest falls, garden tools) and between rounds (pacts)
+        public const int BoostBurstMult = 4;
+        public const int BoostBurstSeeds = 4;
+        public const int BoostRootedMult = 1;
+        public const int BoostSeeds = 3;
+        public const int BoostPollen = 6;
+        public const int BoostShuffles = 1;
     }
 }

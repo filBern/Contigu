@@ -13,7 +13,7 @@ namespace Contigu.Presentation
     /// is called fresh every time <see cref="HudView.SetEncounter"/>
     /// refreshes this slot.
     /// </summary>
-    public sealed class EnemyIconView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    public sealed class EnemyIconView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
     {
         private TooltipView _tooltip;
         private string _name;
@@ -42,6 +42,17 @@ namespace Contigu.Presentation
             _description = description;
             _lore = lore;
             _footer = footer;
+        }
+
+        /// <summary>Raised when the portrait is tapped: the player chooses this pest as the one the damage goes to.</summary>
+        public event System.Action Clicked;
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (Clicked != null)
+            {
+                Clicked();
+            }
         }
 
         public void OnPointerEnter(PointerEventData eventData)

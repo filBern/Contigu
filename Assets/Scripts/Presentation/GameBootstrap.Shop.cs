@@ -144,6 +144,10 @@ namespace Contigu.Presentation
             {
                 ShowPackOfModifiers(revealedUpgrade);
             }
+            else if (pending.Id == UpgradeId.ToolPack)
+            {
+                ShowPackOfTools(revealedUpgrade);
+            }
             else if (pending.Id == UpgradeId.Transplant)
             {
                 ShowTransplantSources(pending);
@@ -391,6 +395,25 @@ namespace Contigu.Presentation
             ShowShelfChoice(ShelfStage.ForWorkshop(pack), Loc.T(full ? "choice.fertilizerPackFullHint" : "choice.fertilizerPackHint", EconomyConstants.MaxActiveModifiers), entries, true, OnPackOptionChosen);
         }
 
+        /// <summary>Tool Pack: three garden tools stand on the shelf; the chosen one goes on the belt (which holds <see cref="GardenToolCatalog.Slots"/>).</summary>
+        private void ShowPackOfTools(UpgradeDefinition pack)
+        {
+            var entries = new List<ChoiceEntry>();
+            foreach (var tool in _run.PendingPackTools)
+            {
+                var sprite = Resources.Load<Sprite>("Icons/Tools/" + tool);
+                entries.Add(new ChoiceEntry
+                {
+                    BuildVisual = (host, size) => BuildSpriteVisual(host, sprite),
+                    Name = GardenToolCatalog.Name(tool),
+                    Body = GardenToolCatalog.Description(tool),
+                    Subtitle = "Garden tool - one use",
+                    FillCell = true
+                });
+            }
+            ShowShelfChoice(ShelfStage.ForWorkshop(pack), "Pick one tool for your belt", entries, true, OnPackOptionChosen);
+        }
+
         private static void BuildSpriteVisual(RectTransform host, Sprite sprite)
         {
             var image = UIFactory.CreatePanel(host, "Icon", Color.white);
@@ -549,6 +572,18 @@ namespace Contigu.Presentation
                 // Every slot is full: the pack stays open, the player sells a fertilizer (left panel) and chooses again.
                 SetStatusText("Your garden holds " + EconomyConstants.MaxActiveModifiers + " fertilizers: sell one first, then choose.");
                 ShowPackOfModifiers(_run.PendingUpgrade);
+                return;
+            }
+            if (packId == UpgradeId.ToolPack)
+            {
+                if (_run.ResolvePackToolChoice(index))
+                {
+                    SfxManager.Play(SfxId.Buy);
+                    SetStatusText("A new tool joins your belt.");
+                }
+                _shopView.SetSelectionMode(false);
+                RefreshAll();
+                _shopView.Refresh(_run);
                 return;
             }
             var chosenId = _run.PendingPackModifiers[index];
