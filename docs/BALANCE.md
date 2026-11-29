@@ -62,18 +62,24 @@ relancer `generate_icons.py` et re-rendre le PNG dans `Assets/Resources/Icons/Fe
 
 Chaque challenge a ses propres leviers dans `ChallengeCatalog` : `EnemyHpMultiplier`, `PieceBudgetBonus` (graines en plus à chaque round) et `QuotaMultiplier` (inutilisé : tous les challenges combattent des ennemis).
 
-Valeurs actuelles (`ChallengeCatalog`) ; les victoires sont celles du planner profondeur 2, 400 parties, graine 1 (ligne « Équilibre » de `CLAUDE.md`). Les chiffres des passes qui suivent (bot glouton, PV d'alors) sont historiques : seul le tableau ci-dessus est l'état actuel.
+Valeurs actuelles (`ChallengeCatalog`) ; les victoires sont celles du planner profondeur 2, 400 parties, graine 1 (ligne « Équilibre » de `CLAUDE.md`, mesurées le 2026-11-29 avec `--choices`). Les chiffres des passes qui suivent (bot glouton, PV d'alors) sont historiques : seul le tableau ci-dessus est l'état actuel.
 
 | Challenge | `EnemyHpMultiplier` | `LateHpMultiplier` (dès le round 4) | Graines en plus | Autre | Victoires du planner |
 |---|---|---|---|---|---|
-| Spring | ×1,62 | ×1,5 | +6 | | 15 % |
-| Winter | ×2,6 | ×1,7 | +10 | sac réduit (13 graines), budgets serrés | 12,5 % |
-| Summer | ×1,4 | ×1,9 | +6 | météo ×1,5 | 7 % |
-| Autumn | ×1,7 | ×1,65 | +12 | fane après 4 rounds, +10 Pollen | 16 % |
-| Orchard | ×4,8 | ×1,7 | +6 | 2 couleurs | 8 % |
-| Greenhouse | ×1,25 | ×1,45 | +10 | grille 5×5 | 6,75 % |
+| Spring | ×1,62 | ×1,6 | +6 | | 14 % |
+| Winter | ×2,6 | ×2,0 | +10 | sac réduit (13 graines), budgets serrés | 14 % |
+| Summer | ×1,4 | ×1,9 | +6 | météo ×1,5 | 7,5 % |
+| Autumn | ×1,7 | ×2,2 | +12 | fane après 4 rounds, +10 Pollen | 19 % |
+| Orchard | ×4,8 | ×1,82 | +6 | 2 couleurs | 10 % |
+| Greenhouse | ×1,25 | ×2,0 | +10 | grille 5×5 | 6 % |
 
 PV d'un ennemi au round r = PV du catalogue × croissance de l'Acte 2 × `EnemyHpMultiplier` × `LateHpMultiplier` (r ≥ 4) × `EarlyRoundHpFactors[r-1]` (round 1 : ×0,5). Budget de graines au round r ≥ 2 = `PieceBudgets[r-1]` + graines en plus (ex. Spring : 38 au round 2, 36 au round 4 ; base 32 et 30). Le round 1 est toujours à 20 graines (19 au niveau 4).
+
+**Choix en manche (2026-11-29).** Le jeu a maintenant des cartes de pacte (avant la boutique), de boost (quand un nuisible tombe) et d'événement, des outils de jardin et une cible choisie (voir `GDD.md` §4b). Dans le simulateur, tout cela est coupé par défaut (le bot ne reçoit aucune carte, comme avant) :
+- `--choices` : événements, pactes et boosts actifs, le bot y répond au hasard ;
+- `--target front|smart|random` (avec `--choices` : le bot vise le premier nuisible, le plus faible des nuisibles à effet, ou au hasard ; défaut `front`).
+- Limites : le bot ne sait ni acheter ni utiliser les outils (sauf le Scarecrow) et ne vise pas intelligemment ; un humain tirera davantage des choix, surtout de la cible. À re-mesurer avec de vrais joueurs.
+- Biais connu : le **Tool Pack prend une des deux places de packs du Workshop** et le bot ne l'utilise pas, ce qui baisse à lui seul Spring de 15,3 % à 10,5 % sans `--choices`. `LateHpMultiplier` a été relevé pour compenser les victoires que les choix ajoutent (ancien → actuel : Spring 1,5 → 1,6, Winter 1,7 → 2,0, Autumn 1,65 → 2,2, Orchard 1,7 → 1,82, Greenhouse 1,45 → 2,0, Summer inchangé 1,9).
 
 (Historique) Attention : le bot est bien plus faible qu'un humain (il perd surtout faute de graines, pas de PV), donc ces réglages rendent les challenges nettement plus faciles pour un joueur réel. Autumn est le cas extrême : le bot ne sait pas reconstruire ses fertilizers, il faut un PV ×0,3 pour qu'il gagne 5 % ; à resserrer dès qu'on a des parties humaines.
 - Tous les challenges affrontent les mêmes 12 rounds d'ennemis (`ChallengeDefinition.UsesEncounters`, vrai partout). Winter (ex-Marathon, rounds à quota sans ennemis) a été converti ; les tests qui ont besoin d'un round sans ennemi utilisent `TestChallenges.QuotaOnlyMarathon`.

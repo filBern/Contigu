@@ -126,6 +126,7 @@ Les identifiants de code sont en français (historique) ; les noms affichés son
 | `DuplicatePiece` | Propagate a Cutting | Bank |
 | `JokerPiece` | Wild Seed | Bank (plus proposé au shop : les Jokers viennent du Seed Pack et du Wild Pack) |
 | `WildPack` | Wild Pack | Workshop |
+| `ToolPack` | Tool Pack | Workshop (3 Pollen : 3 outils, on en garde 1) |
 | `RecolorPiece` | Rebloom a Seed | Bank |
 | `RandomModifier` | Alchemical Boon | Modifier |
 | `RandomPiece` | Fresh Sprout | Bank |
@@ -166,6 +167,16 @@ Les identifiants de code sont en français (historique) ; les noms affichés son
 | `PermanentBonusSquare` | Permanent Bonus Square | Grid |
 | `PieceMastery` | Seed Mastery | Mastery |
 | `ColorMastery` | Color Mastery | Mastery |
+
+## Choix en manche
+
+| Code | Affiché | Note |
+|---|---|---|
+| `GardenTool` | Garden tool | ceinturon de 2 (`GardenToolCatalog.Slots`) : `Shears` Shears, `Trowel` Trowel, `WateringCan` Watering Can, `Scarecrow` Scarecrow |
+| `BoostCatalog` (`EventKind` boost) | Boost | carte de 3 quand un nuisible tombe : Sunburst, Rooted, Windfall, Second Wind, Pollen Burst, Toolbox |
+| `PactCatalog` | Pact | carte avant la boutique : Deep Roots, Lean Season, Quick Sale, Fertile Bargain, Thin Soil, Extra Hands, Hard Bargain, + Decline |
+| `UpgradeId.ToolPack` | Tool Pack | pack du Workshop |
+| `RunManager.SetTargetEnemy` / `EffectiveTargetIndex` | Target (le nuisible visé) | carte dorée derrière le nuisible ; RunSim `--target front\|smart\|random` |
 
 ## Ennemis
 
