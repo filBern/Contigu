@@ -10110,3 +10110,6 @@ Retour de l'auteur : les outils n'avaient pas de tooltip. Chaque carte du ceintu
 
 ## 2026-11-29 — Marque de cible : un réticule dessiné au lieu d'une carte jaune
 Retour de l'auteur : la carte dorée derrière le nuisible visé ne se lisait pas comme une cible. Remplacée par un **réticule** dessiné à la main (anneau d'encre, quatre pointes rouges, petits traits), en trois dessins qui tremblent comme le reste (`Design/Notebook/generate_target.py` → `Icons/TargetMark`, `_1`, `_2`, `SpriteFlipbook` dossier « Icons », mouvement réduit respecté). Il entoure le portrait, un peu plus grand que lui. Non vérifié dans Unity (taille et rognage dans la bande du haut à juger).
+
+## 2026-11-29 — Plus de récapitulatif rouge du Mult
+Retour de l'auteur : le texte rouge posé sur le score après chaque pose (« Root Density +0.4 · Waxing +2 »…) ne sert à rien et recouvre la carte du score. Le récapitulatif (`multExplanation`, ajouté le 2026-11-17 pour expliquer d'où vient le Mult) est retiré. Chaque fertilizer garde son petit « +N » / « xN » au-dessus de son propre badge. Non vérifié dans Unity.
