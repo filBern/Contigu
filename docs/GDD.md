@@ -28,14 +28,14 @@ Plateformes : iPad / tablette (cible principale, tactile), navigateur WebGL, des
 ## 4. Score et dégâts
 
 - Chaque pose produit un total de **points (chips) × Mult**. Les groupes de même couleur connectés rapportent un bonus par case ; les lignes récoltées, les plots dorées et les tile upgrades ajoutent des points ; les fertilizers ajoutent surtout du **Mult** (additif, ou multiplicatif ×2, ×3…). Les points se convertissent en Mult à raison de 12 points pour 1 Mult quand un effet est exprimé en Mult.
-- Le score de la pose est infligé comme **dégâts** au nuisible **visé** : toucher un nuisible dans la bande du haut le désigne (carte dorée derrière lui) ; sans cible, ou quand la cible meurt, c'est le premier vivant (« de devant »). Les surplus passent au suivant selon les effets. Un score négatif soigne la cible choisie.
+- Le score de la pose est infligé comme **dégâts** au nuisible **visé** : toucher un nuisible dans la bande du haut le désigne (carte dorée derrière lui, réticule rouge dessiné à la main autour de lui) ; sans cible, ou quand la cible meurt, c'est le premier vivant (« de devant »). Les surplus passent au suivant selon les effets. Un score négatif soigne la cible choisie.
 - **Mastery** : chaque forme et chaque couleur a un niveau qui renforce les graines correspondantes ; les upgrades et packs de Mastery les font monter.
 
 ## 4b. Outils de jardin et boosts (choix en manche)
 
-- **Outils de jardin** : un ceinturon de **2 emplacements**, outils à usage unique, utilisables en manche avant de poser une graine (pas pendant qu'une carte attend une réponse) : *Shears* (coupe une tuile, sans score ; ni tuile verrouillée ni Bastion), *Trowel* (déplace une tuile vers un plot vide), *Watering Can* (change une graine de la main), *Scarecrow* (les nuisibles sautent leur prochain Shuffle). Obtenus par le **Tool Pack** du Workshop ou le boost Toolbox ; sauvegardés.
+- **Outils de jardin** : un ceinturon de **2 emplacements**, outils à usage unique, utilisables en manche avant de poser une graine (pas pendant qu'une carte attend une réponse) : *Shears* (coupe une tuile, sans score ; ni tuile verrouillée ni Bastion), *Trowel* (déplace une tuile vers un plot vide), *Watering Can* (change une graine de la main), *Scarecrow* (les nuisibles sautent leur prochain Shuffle). Obtenus par le **Tool Pack** du Workshop ou le boost Toolbox ; sauvegardés. Le Watering Can et la Trowel sont animés (vol depuis le ceinturon ; gouttes et échange, ou arc de la tuile vers son nouveau plot) ; l'infobulle de chaque outil dit ce qu'il fait (appui sur l'outil).
 - **Boosts** : quand un nuisible tombe et que la manche continue, carte de 3 parmi Sunburst (+4 Mult sur les 4 prochaines graines), Rooted (+1 Mult sur toutes les graines de la manche), Windfall (+3 graines), Second Wind (+1 Shuffle), Pollen Burst (+6 Pollen), Toolbox (un outil, si le ceinturon a de la place). Que des avantages ; pas de pose tant que la carte attend.
-- **Pactes** : effets fixes, sans hasard, sur la manche suivante (Deep Roots, Lean Season, Quick Sale, Fertile Bargain, Thin Soil, Extra Hands, Hard Bargain ; graines, Mult, Pollen, Shuffles contre des PV d'ennemis en plus ou en moins).
+- **Pactes** : 22 pactes, effets fixes, sans hasard, sur la manche suivante (graines, Mult, Pollen, Shuffles, outils, météo contre des PV d'ennemis en plus ou en moins) ; la liste complète est dans le wiki (page « Choices in a round »).
 - Les cartes (pacte, boost, événement) passent par le même écran de carte ; elles sont actives dans le jeu, désactivées par défaut dans les tests et le simulateur.
 
 ## 5. Ennemis, météo, challenges
@@ -63,7 +63,7 @@ Plateformes : iPad / tablette (cible principale, tactile), navigateur WebGL, des
     - *Forge* : 3 tile upgrades au choix, puis 3 graines à enchanter parmi 8.
 - Chaque achat de la visite renchérit les autres de 50 %. Les objets du Workshop restent achetables mais plus chers à chaque fois. Les choix (packs, Forge, Compost) se font sur les mêmes étagères que la boutique, avec leurs animations (vol vers l'enclume, effritement du Compost, vol du fertilizer vers son emplacement, célébration d'une mastery).
 - **Première manche raccourcie** : toujours 20 graines (`FirstRoundBudget`, quel que soit le challenge ou le niveau), ennemis à moitié PV, et une prime de 30 Pollen à la fin (« First round bonus », `FirstRoundPollenBonus`) en plus de 1 Pollen par graine inutilisée.
-- **Événements « Something happens »** : après chaque 3e manche réussie (3, 6, 9…), jamais après la dernière manche hors Endless, la boutique s'ouvre sur une carte d'événement (à la place du pacte des autres manches) (8 cartes, 3 options chacune, issues parfois tirées au sort : Pollen, fertilizer gagné, perdu ou amélioré, graines du sac, Joker, effet sur la manche suivante). La boutique reste verrouillée tant que la carte n'est pas résolue ; une option inabordable est grisée.
+- **Événements « Something happens »** : après chaque 3e manche réussie (3, 6, 9…), jamais après la dernière manche hors Endless, la boutique s'ouvre sur une carte d'événement (à la place du pacte des autres manches) (24 cartes, 3 options chacune, issues parfois tirées au sort : Pollen, fertilizer gagné, perdu ou amélioré, graines du sac, Joker, effet sur la manche suivante). La boutique reste verrouillée tant que la carte n'est pas résolue ; une option inabordable est grisée.
 - **Skip** : abandonner un achat en cours fait perdre le Pollen dépensé.
 
 ## 7. Méta et sauvegarde
@@ -74,7 +74,7 @@ Plateformes : iPad / tablette (cible principale, tactile), navigateur WebGL, des
 
 ## 8. Interface et sensations
 
-- Colonne de gauche : score (points × Mult), panneau Fertilizers, Seed Bag, Menu, sur une planche de bois ; colonne de droite : la main, sur la même planche ; au centre la grille. En haut, la bande des ennemis et la météo.
+- Colonne de gauche : score (points × Mult), panneau Fertilizers, Seed Bag, Menu, sur une planche de bois ; colonne de droite : la main, sur la même planche ; au centre la grille. En haut, la bande des ennemis et la météo. En haut à droite, pendant la manche, une petite carte (`ActiveEffectsView`) donne le pacte ou l'événement en cours, ses effets sur la manche et les boosts pris depuis ; cachée quand rien n'agit. La carte du score n'affiche plus de récapitulatif rouge du Mult.
 - **Tactile** : un doigt, une pièce sélectionnée puis posée par glisser ; infobulles ouvertes par un appui (et refermées par un appui ailleurs) ; aucun effet de survol ; cibles d'au moins 56 unités.
 - **Retours** : popups de score, animations de récolte, de déracinement, d'effritement, de vol des fertilizers ; sons ; mouvement réduit désactive les animations décoratives.
 - **Vie au repos** : décor animé, créatures et particules propres à chaque challenge, scintillements sur le plateau, un reflet qui traverse le jardin après 8 secondes sans pose, Sprig (la mascotte) au menu principal et dans le tutoriel.

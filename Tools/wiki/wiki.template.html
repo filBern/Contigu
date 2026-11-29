@@ -543,8 +543,8 @@ P.interface=function(){
 
 P.equilibrage=function(){
   var h='<div class="crumb">Production</div><h1>Balance</h1><p class="lead">The numbers are measured with a simulator that plays thousands of games, not guessed.</p>';
-  h+='<h2>Planner wins (Nov. 26, 2026)</h2><p>Depth-2 planner, 400 games, seed 1. The noise at 100 games is ±4 points: we measure with 400.</p><div class="bars">';
-  [['Spring',15],['Winter',12.5],['Summer',7],['Autumn',16],['Orchard',8],['Greenhouse',6.75]].forEach(function(r){h+='<div class="bar"><span>'+r[0]+'</span><i><u style="width:'+Math.min(100,r[1]*4)+'%"></u></i><b>'+r[1]+'%</b></div>'});
+  h+='<h2>Planner wins (Nov. 29, 2026)</h2><p>Depth-2 planner, 400 games, seed 1, with choices on (the bot answers events, pacts and boosts at random). The noise at 100 games is ±4 points: we measure with 400.</p><div class="bars">';
+  [['Spring',13],['Winter',13],['Summer',7.3],['Autumn',16],['Orchard',8.8],['Greenhouse',6.8]].forEach(function(r){h+='<div class="bar"><span>'+r[0]+'</span><i><u style="width:'+Math.min(100,r[1]*4)+'%"></u></i><b>'+r[1]+'%</b></div>'});
   h+='</div><p>The tuning lever is <code>LateHpMultiplier</code> (enemy HP from round 4 on).</p>';
   h+='<h2>Spring, round by round</h2><p>Share of games that reach round N and clear it (planner, 400 games).</p><div class="bars">';
   [['Round 1',100],['Round 2',74],['Round 3',90],['Round 4',64],['Round 5',84],['Round 6',83]].forEach(function(r){h+='<div class="bar"><span>'+r[0]+'</span><i><u style="width:'+r[1]+'%"></u></i><b>'+r[1]+'%</b></div>'});
