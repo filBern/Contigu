@@ -10129,3 +10129,4 @@ Demande de l'auteur : un endroit pour voir quel pacte ou événement est en cour
 
 ## 2026-11-29 — LateHpMultiplier recalé pour les catalogues élargis
 Avec 24 événements et 22 pactes (certains très généreux pour le bot qui répond au hasard : Slow Burn, Sharpened Tools…), les victoires montaient (Spring 17 %, Winter 16,5 %, Summer 11,3 %, Orchard 11,5 %, Greenhouse 5,0 %, Autumn 16 %). `LateHpMultiplier` : Spring 1,6 → **1,8**, Winter 2,0 → **2,4**, Summer 1,9 → **2,1**, Orchard 1,82 → **2,0**, Greenhouse 2,0 → **1,85**, Autumn 2,2 (inchangé). Mesure de contrôle dans `CLAUDE.md`.
+- Mesure de contrôle (planner, 400 parties, graine 1, `--choices`) : **Spring 13,0 %, Winter 13,0 %, Summer 7,3 %, Autumn 16,0 %, Orchard 8,8 %, Greenhouse 6,8 %** : toutes sur leur cible.
