@@ -1,0 +1,78 @@
+name: Weekly merge
+
+# Every Monday 05:00 UTC, one hour before the weekly WebGL build (webgl-pages.yml, 06:00 UTC): merges the development branch into the default branch, so
+# the build of the week contains the work of the week. The merge is only pushed when the merged result passes the headless checks (icon tags, EditMode
+# tests, simulator smoke run). A conflict or a failing test stops the job with the reason, and the default branch stays as it was.
+#
+# Setup, once: (1) this file must be on the default branch (a scheduled workflow only runs from there); (2) Settings > Secrets and variables > Actions >
+# Variables > New repository variable "WEEKLY_MERGE_SOURCE" = the name of the development branch to merge (it can also be typed when running by hand);
+# (3) if the default branch is protected, allow GitHub Actions to push to it (or to bypass the rule).
+on:
+  schedule:
+    - cron: "0 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      source_branch:
+        description: Branch to merge into the default branch (empty: the WEEKLY_MERGE_SOURCE variable)
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    name: Merge the development branch
+    runs-on: ubuntu-latest
+    env:
+      SOURCE: ${{ inputs.source_branch || vars.WEEKLY_MERGE_SOURCE }}
+      TARGET: ${{ github.event.repository.default_branch }}
+    steps:
+      - name: Check the setup
+        run: |
+          if [ -z "$SOURCE" ]; then echo "No branch to merge: set the repository variable WEEKLY_MERGE_SOURCE (or type the branch when running by hand)."; exit 1; fi
+          echo "Merging origin/$SOURCE into $TARGET"
+
+      - name: Checkout the default branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          lfs: true
+
+      - name: Merge
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$SOURCE"
+          if git merge-base --is-ancestor "origin/$SOURCE" HEAD; then echo "Nothing new in $SOURCE: $TARGET already has it."; echo "NOTHING=1" >> "$GITHUB_ENV"; exit 0; fi
+          if ! git merge --no-ff "origin/$SOURCE" -m "Weekly merge of $SOURCE into $TARGET"; then
+            echo "Merge conflict: nothing was pushed. Resolve it by merging $TARGET into $SOURCE by hand."
+            git merge --abort || true
+            exit 1
+          fi
+
+      - uses: actions/setup-dotnet@v4
+        if: env.NOTHING != '1'
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Fertilizer icon tags match their descriptions
+        if: env.NOTHING != '1'
+        run: python3 Tools/check_icon_tags.py
+
+      - name: EditMode tests (headless)
+        if: env.NOTHING != '1'
+        run: dotnet test Tools/Headless/Tests/Contigu.Tests.Headless.csproj --blame-hang-timeout 60s
+
+      - name: Simulator smoke run (500 runs, fails on any exception)
+        if: env.NOTHING != '1'
+        run: dotnet run --project Tools/Headless/RunSim/Contigu.RunSim.csproj -c Release -- --runs 500 --fail-on-error
+
+      - name: Push the merge
+        if: env.NOTHING != '1'
+        run: git push origin "HEAD:$TARGET"
