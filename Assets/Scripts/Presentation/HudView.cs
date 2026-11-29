@@ -403,15 +403,17 @@ namespace Contigu.Presentation
                 // Plain background panel behind the sprite — no outline (see README for why one was tried and
                 // dropped: even moved here off the sprite itself, the player still read it as an unwanted box
                 // around each portrait).
-                // The target mark: a golden hand-drawn card behind the pest the damage goes to (hidden on the others).
-                var targetMark = UIFactory.CreateSlicedImage(slot, "EnemyTarget" + i, UISprites.CardBackground);
-                targetMark.color = UITheme.ButtonSelected;
+                // The target mark: a hand-drawn reticle (ring and four red arrow heads, 3 boiling-line drawings) around the pest the damage goes to (hidden on the others).
+                var targetMark = UIFactory.CreatePanel(slot, "EnemyTarget" + i, Color.white);
+                targetMark.sprite = Resources.Load<Sprite>("Icons/TargetMark");
+                targetMark.preserveAspect = true;
                 targetMark.raycastTarget = false;
+                SpriteFlipbook.Attach(targetMark, "Icons");
                 targetMark.rectTransform.anchorMin = new Vector2(0.5f, 1f);
                 targetMark.rectTransform.anchorMax = new Vector2(0.5f, 1f);
-                targetMark.rectTransform.pivot = new Vector2(0.5f, 1f);
-                targetMark.rectTransform.anchoredPosition = new Vector2(0f, -(EnemyIconTopPadding - 6f));
-                targetMark.rectTransform.sizeDelta = new Vector2(EnemyIconSize + 14f, EnemyIconSize + 12f);
+                targetMark.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                targetMark.rectTransform.anchoredPosition = new Vector2(0f, -(EnemyIconTopPadding + EnemyIconSize * 0.5f));
+                targetMark.rectTransform.sizeDelta = new Vector2(EnemyIconSize + 44f, EnemyIconSize + 44f);
                 targetMark.gameObject.SetActive(false);
                 _enemyTargetMarks.Add(targetMark);
 

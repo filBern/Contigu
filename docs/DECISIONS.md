@@ -10107,3 +10107,6 @@ Capture de l'auteur : le ceinturon d'outils, posé en bas au centre, recouvrait 
 
 ## 2026-11-29 — Tooltip des outils de jardin
 Retour de l'auteur : les outils n'avaient pas de tooltip. Chaque carte du ceinturon porte un `HoverTooltip` (nom, effet, « Garden tool - one use »). Au survol sur ordinateur ; **au tactile**, armer un outil épingle son tooltip (« Tap the tool again to put it back ») jusqu'à ce qu'on l'utilise ou le range. Le **Scarecrow** s'utilise maintenant au **second** tap (le premier arme et montre l'effet), pour qu'on puisse le lire avant de le gaspiller. Le conseil de Sprig dit où trouver le ceinturon. Non vérifié dans Unity.
+
+## 2026-11-29 — Marque de cible : un réticule dessiné au lieu d'une carte jaune
+Retour de l'auteur : la carte dorée derrière le nuisible visé ne se lisait pas comme une cible. Remplacée par un **réticule** dessiné à la main (anneau d'encre, quatre pointes rouges, petits traits), en trois dessins qui tremblent comme le reste (`Design/Notebook/generate_target.py` → `Icons/TargetMark`, `_1`, `_2`, `SpriteFlipbook` dossier « Icons », mouvement réduit respecté). Il entoure le portrait, un peu plus grand que lui. Non vérifié dans Unity (taille et rognage dans la bande du haut à juger).
