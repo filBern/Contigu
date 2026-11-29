@@ -51,6 +51,8 @@ namespace Contigu.Core
         public List<int> Tools = new List<int>();
         public int PactMultRound = -1;
         public int PactMultAmount;
+        public int EffectSourceRound = -1;
+        public string EffectSourceLabel = "";
         public List<WeatherId> Weather = new List<WeatherId>();
         public List<PieceColor> WeatherColors = new List<PieceColor>();
         public bool WeatherDisabled;
@@ -112,6 +114,7 @@ namespace Contigu.Core
             Line(sb, "eventhp", EventHpRound.ToString(CultureInfo.InvariantCulture) + ":" + EventHpPercent.ToString(CultureInfo.InvariantCulture));
             Line(sb, "tools", Join(Tools, t => t.ToString(CultureInfo.InvariantCulture)));
             Line(sb, "pactmult", PactMultRound.ToString(CultureInfo.InvariantCulture) + ":" + PactMultAmount.ToString(CultureInfo.InvariantCulture));
+            Line(sb, "effectsrc", EffectSourceRound.ToString(CultureInfo.InvariantCulture) + ":" + (EffectSourceLabel ?? "").Replace('\n', ' '));
             Line(sb, "inshop", InShop ? 1 : 0);
             Line(sb, "blister", Join(ShopBlister, SlotToText, ";"));
             Line(sb, "workshop", Join(ShopWorkshop, SlotToText, ";"));
@@ -214,6 +217,12 @@ namespace Contigu.Core
                 {
                     var pm = values["pactmult"].Split(':');
                     if (pm.Length == 2) { s.PactMultRound = ParseInt(pm[0]); s.PactMultAmount = ParseInt(pm[1]); }
+                }
+                if (values.ContainsKey("effectsrc"))
+                {
+                    string v = values["effectsrc"];
+                    int colon = v.IndexOf(':');
+                    if (colon > 0) { s.EffectSourceRound = ParseInt(v.Substring(0, colon)); s.EffectSourceLabel = v.Substring(colon + 1); }
                 }
                 s.InShop = values.ContainsKey("inshop") && Int(values, "inshop") == 1;
                 foreach (var v in Split(values, "blister", ';')) { s.ShopBlister.Add(SlotFromText(v)); }

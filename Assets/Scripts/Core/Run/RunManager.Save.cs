@@ -85,6 +85,8 @@ namespace Contigu.Core
             s.PendingEventId = PendingEvent != null ? PendingEvent.Id : -1;
             s.SeenEvents.AddRange(_seenEvents);
             foreach (var tool in _tools) { s.Tools.Add((int)tool); }
+            s.EffectSourceRound = _effectSourceRound;
+            s.EffectSourceLabel = _effectSourceLabel ?? "";
             s.PactMultRound = _pactMultRound;
             s.PactMultAmount = _pactMultAmount;
             s.EventSeedsRound = _eventSeedsRound;
@@ -180,6 +182,8 @@ namespace Contigu.Core
             {
                 if (t >= 0 && t < GardenToolCatalog.All.Length && _tools.Count < GardenToolCatalog.Slots) { _tools.Add((GardenTool)t); }
             }
+            _effectSourceRound = s.EffectSourceRound;
+            _effectSourceLabel = s.EffectSourceLabel;
             _pactMultRound = s.PactMultRound;
             _pactMultAmount = s.PactMultAmount;
             _eventSeedsRound = s.EventSeedsRound;

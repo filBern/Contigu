@@ -20,6 +20,9 @@ namespace Contigu.Core
 
         private readonly List<int> _seenEvents = new List<int>();
         // Effects on the NEXT round, keyed by that round's index so they expire by themselves (and survive Save and quit through the snapshot).
+        // Which card the effects of the coming round came from (its name, shown while they are active), keyed by that round.
+        private int _effectSourceRound = -1;
+        private string _effectSourceLabel;
         private int _eventSeedsRound = -1;
         private int _eventSeedsDelta;
         private int _eventHpRound = -1;
@@ -181,9 +184,16 @@ namespace Contigu.Core
             }
             var result = new List<string>();
             _eventLostModifiers.Clear();
+            bool shapesNextRound = false;
             foreach (var effect in chosen.Effects)
             {
                 result.Add(ApplyEventEffect(effect));
+                shapesNextRound |= effect.Kind == EventEffectKind.NextRoundSeeds || effect.Kind == EventEffectKind.NextRoundEnemyHp || effect.Kind == EventEffectKind.NextRoundMult;
+            }
+            if (shapesNextRound && PendingEvent.Kind != EventKind.Boost)
+            {
+                _effectSourceRound = CurrentRoundIndex + 1;
+                _effectSourceLabel = PendingEvent.Kind == EventKind.Pact ? PendingEvent.Options[optionIndex].Label : PendingEvent.Title;
             }
             _eventLostModifiers.Clear();
             if (result.Count == 0)
@@ -276,6 +286,33 @@ namespace Contigu.Core
                     _pactMultRound = CurrentRoundIndex + 1;
                     _pactMultAmount = effect.Amount;
                     return "Next round: +" + effect.Amount + " Mult on every seed.";
+            }
+        }
+
+        /// <summary>
+        /// What is shaping the current round, one short line each, for the corner of the screen: the card whose effects are on this round (pact or event)
+        /// then its effects, and the boosts taken during the round. Empty when nothing is.
+        /// </summary>
+        public IReadOnlyList<string> ActiveEffectLines
+        {
+            get
+            {
+                var lines = new List<string>();
+                if (State != RunState.InProgress) { return lines; }
+                int seeds = EventSeedsDeltaFor(CurrentRoundIndex);
+                float hp = EventHpFactorFor(CurrentRoundIndex);
+                bool pactMult = CurrentRoundIndex == _pactMultRound && _pactMultAmount != 0;
+                if (CurrentRoundIndex == _effectSourceRound && (seeds != 0 || Mathf.Abs(hp - 1f) > 0.001f || pactMult))
+                {
+                    lines.Add(_effectSourceLabel ?? "The garden's deal");
+                    if (seeds != 0) { lines.Add((seeds > 0 ? "+" : "") + seeds + (Mathf.Abs(seeds) == 1 ? " seed" : " seeds")); }
+                    if (Mathf.Abs(hp - 1f) > 0.001f) { int pct = Mathf.RoundToInt((hp - 1f) * 100f); lines.Add("Enemies " + (pct > 0 ? "+" : "") + pct + "% HP"); }
+                    if (pactMult) { lines.Add("+" + _pactMultAmount + " Mult on every seed"); }
+                }
+                if (_boostMultBurstLeft > 0) { lines.Add("Sunburst: +" + _boostMultBurstAmount + " Mult, " + _boostMultBurstLeft + (_boostMultBurstLeft == 1 ? " seed left" : " seeds left")); }
+                if (_boostRootedMult > 0) { lines.Add("Rooted: +" + _boostRootedMult + " Mult on every seed"); }
+                if (_boostSeeds > 0) { lines.Add("Windfall: +" + _boostSeeds + (_boostSeeds == 1 ? " seed" : " seeds")); }
+                return lines;
             }
         }
 

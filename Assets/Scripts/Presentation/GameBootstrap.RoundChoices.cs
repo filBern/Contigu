@@ -9,6 +9,7 @@ namespace Contigu.Presentation
     public sealed partial class GameBootstrap
     {
         private ToolBeltView _toolBeltView;
+        private ActiveEffectsView _activeEffectsView;
         // The belt slot being used (-1 for none) and, for the Trowel, the tile already picked up.
         private int _activeToolSlot = -1;
         private Vector2Int? _trowelFrom;
@@ -18,6 +19,8 @@ namespace Contigu.Presentation
             _toolBeltView = gameObject.AddComponent<ToolBeltView>();
             _toolBeltView.Build(mainRoot, _tooltipView);
             _toolBeltView.ToolClicked += OnToolClicked;
+            _activeEffectsView = gameObject.AddComponent<ActiveEffectsView>();
+            _activeEffectsView.Build(mainRoot);
             _hudView.EnemyClicked += OnEnemyClicked;
         }
 
@@ -25,6 +28,7 @@ namespace Contigu.Presentation
         {
             if (_toolBeltView == null || _run == null) { return; }
             _toolBeltView.Refresh(_run, _activeToolSlot);
+            if (_activeEffectsView != null) { _activeEffectsView.Refresh(_run); }
             if (_run.State == RunState.InProgress && _run.Tools.Count > 0 && GamePrefs.ConsumeFirstTime(ToolTipPrefsKey))
             {
                 _sprigView.Say("A garden tool! Tap it at the right of the garden to read what it does and use it before you plant a seed: cut a tile, move one, swap a seed or scare the pests. Each one works once.", SprigMood.Cheer, 9f);
