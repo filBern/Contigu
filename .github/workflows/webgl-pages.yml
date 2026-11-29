@@ -1,14 +1,16 @@
 name: WebGL to GitHub Pages
 
-# Manual: builds the WebGL player as players get it (release build, without the QA bridge) on GitHub's Unity runner and publishes it on GitHub Pages,
+# Weekly (Monday 06:00 UTC, on the default branch) and on demand: builds the WebGL player as players get it (release build, without the QA bridge) on GitHub's Unity runner and publishes it on GitHub Pages,
 # so the game can be played from a stable HTTPS link (Safari on the iPad: Share > Add to Home Screen, see docs/IPAD.md).
 # One-time setup in the repo: Settings > Pages > Source = "GitHub Actions". Then run it from the Actions tab (Run workflow).
 # Needs the same Unity secrets as the other workflows (UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD). GitHub Pages on a private repo needs a paid plan.
 on:
+  schedule:
+    - cron: "0 6 * * 1"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # the weekly build is attached to a GitHub Release
   pages: write
   id-token: write
 
@@ -18,8 +20,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The scheduled run only builds when something was pushed in the last 7 days (Unity minutes are not free); a manual run always builds.
+  changes:
+    name: Anything new this week?
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decide
+        id: decide
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          n=$(git log --since="7 days ago" --oneline | wc -l)
+          echo "commits in the last 7 days: $n"
+          if [ "$n" -gt 0 ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
+
   build:
     name: WebGL release build
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -67,9 +90,25 @@ jobs:
         with:
           path: build/WebGL
 
+      # A copy of every weekly build stays on GitHub, as a zip on a Release named after the date (the Pages site only ever holds the latest one).
+      - name: Zip the build
+        run: |
+          cd build/WebGL
+          zip -qr ../../lastbloom-webgl.zip .
+      - name: Attach it to a Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: webgl-${{ github.run_number }}
+          name: WebGL build ${{ github.run_number }} (${{ github.sha }})
+          body: Release WebGL build of ${{ github.sha }}. Unzip it and serve the folder over HTTPS, or play the latest one on the Pages site.
+          files: lastbloom-webgl.zip
+          target_commitish: ${{ github.sha }}
+          prerelease: true
+
   deploy:
     name: Deploy to GitHub Pages
     needs: build
+    if: needs.build.result == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

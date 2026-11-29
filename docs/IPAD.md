@@ -5,7 +5,7 @@
 2. Player Settings → Publishing Settings → Compression Format : **Disabled** (simple à héberger).
 3. Build dans un dossier à la racine du projet (ex. `WebBuild`, ignoré par git, jamais dans `Assets`).
 4. Héberger le dossier en HTTPS (GitHub Pages, itch.io en « SharedArrayBuffer off », Netlify, etc.).
-4 bis. **GitHub Pages par workflow** : Settings → Pages → Source = « GitHub Actions » (une fois), puis Actions → « WebGL to GitHub Pages » → Run workflow. Le workflow (`.github/workflows/webgl-pages.yml`, `Assets/Editor/ReleaseWebGLBuild.cs`) construit sur le runner Unity un build de production (sans `CONTIGU_DEBUG`, donc sans pont de QA) et le publie à `https://<compte>.github.io/<dépôt>/`. Pages sur un dépôt privé demande un compte payant.
+4 bis. **GitHub Pages par workflow** : Settings → Pages → Source = « GitHub Actions » (une fois), puis Actions → « WebGL to GitHub Pages » → Run workflow. Le workflow (`.github/workflows/webgl-pages.yml`, `Assets/Editor/ReleaseWebGLBuild.cs`) construit sur le runner Unity un build de production (sans `CONTIGU_DEBUG`, donc sans pont de QA) et le publie à `https://<compte>.github.io/<dépôt>/`. Pages sur un dépôt privé demande un compte payant. Le workflow tourne aussi **chaque lundi à 6 h UTC** (sur la branche par défaut, seulement s'il y a eu un commit dans les 7 derniers jours) : il met à jour le site et joint le build en zip à une Release (« WebGL build N »).
 5. Sur l'iPad : ouvrir l'URL dans Safari → Partager → **Sur l'écran d'accueil** : plein écran, sans barre Safari.
 6. Le premier toucher active le son (règle iOS).
 
