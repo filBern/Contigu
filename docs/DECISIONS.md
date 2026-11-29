@@ -10101,3 +10101,6 @@ Demande de l'auteur : plus de choix **à l'intérieur des manches** (pas seuleme
 
 ## 2026-11-29 — Le bouton Menu de la boutique s'efface derrière une carte
 Capture de l'auteur : sur la carte du pacte (et des événements), le bouton Menu de la boutique (canvas au-dessus de tout, `sortingOrder` 100) restait affiché par-dessus la carte et recouvrait le bouton Decline. `ShopView.MenuHiddenWhen` couvre maintenant aussi `EventView.IsVisible` (comme pour l'écran du Seed Bag) : le bouton se replie tant qu'une carte est ouverte et revient ensuite. Non vérifié dans Unity.
+
+## 2026-11-29 — Ceinturon d'outils : dans la marge droite
+Capture de l'auteur : le ceinturon d'outils, posé en bas au centre, recouvrait la dernière rangée de la grille. Il passe en **colonne verticale dans la marge libre du bord droit**, à mi-hauteur (à côté de la colonne de la main) : `ToolBeltView` ancré à droite, cartes de 84 empilées, nom sous chacune. Non vérifié dans Unity (la marge doit rester libre sur les autres formats d'écran).

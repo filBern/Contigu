@@ -26,18 +26,19 @@ namespace Contigu.Presentation
         public void Build(Transform parent)
         {
             _root = UIFactory.CreateUIObject("ToolBelt", parent);
-            _root.anchorMin = _root.anchorMax = new Vector2(0.5f, 0f);
-            _root.pivot = new Vector2(0.5f, 0f);
-            _root.anchoredPosition = new Vector2(0f, 10f);
-            float width = CardSize * GardenToolCatalog.Slots + Gap * (GardenToolCatalog.Slots - 1);
-            _root.sizeDelta = new Vector2(width, CardSize + 22f);
+            // A vertical belt in the free margin at the right edge, level with the hand column (the grid fills the middle, the columns the sides).
+            _root.anchorMin = _root.anchorMax = new Vector2(1f, 0.5f);
+            _root.pivot = new Vector2(1f, 0.5f);
+            _root.anchoredPosition = new Vector2(-8f, 0f);
+            float step = CardSize + 24f + Gap;
+            _root.sizeDelta = new Vector2(CardSize + 12f, step * GardenToolCatalog.Slots - Gap);
             for (int i = 0; i < GardenToolCatalog.Slots; i++)
             {
                 int idx = i;
                 var card = UIFactory.CreateSlicedImage(_root, "Tool" + i, UISprites.CardBackground);
-                card.rectTransform.anchorMin = card.rectTransform.anchorMax = new Vector2(0f, 1f);
-                card.rectTransform.pivot = new Vector2(0f, 1f);
-                card.rectTransform.anchoredPosition = new Vector2(i * (CardSize + Gap), 0f);
+                card.rectTransform.anchorMin = card.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+                card.rectTransform.pivot = new Vector2(0.5f, 1f);
+                card.rectTransform.anchoredPosition = new Vector2(0f, -i * step);
                 card.rectTransform.sizeDelta = new Vector2(CardSize, CardSize);
                 UIFactory.AddDropShadow(card, 3f);
                 var button = card.gameObject.AddComponent<Button>();
@@ -52,10 +53,10 @@ namespace Contigu.Presentation
                 var label = UIFactory.CreateText(_root, "Label" + i, "", 14, UITheme.TextOnBackground, TextAnchor.UpperCenter);
                 label.raycastTarget = false;
                 label.horizontalOverflow = HorizontalWrapMode.Overflow;
-                label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0f, 1f);
+                label.rectTransform.anchorMin = label.rectTransform.anchorMax = new Vector2(0.5f, 1f);
                 label.rectTransform.pivot = new Vector2(0.5f, 1f);
-                label.rectTransform.anchoredPosition = new Vector2(i * (CardSize + Gap) + CardSize * 0.5f, -(CardSize + 2f));
-                label.rectTransform.sizeDelta = new Vector2(CardSize + Gap, 20f);
+                label.rectTransform.anchoredPosition = new Vector2(0f, -(i * step + CardSize + 2f));
+                label.rectTransform.sizeDelta = new Vector2(CardSize + 12f, 22f);
                 _backgrounds[i] = card;
                 _icons[i] = icon;
                 _labels[i] = label;
