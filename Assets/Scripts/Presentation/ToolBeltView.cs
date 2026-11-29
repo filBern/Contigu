@@ -23,8 +23,12 @@ namespace Contigu.Presentation
         /// <summary>Raised with the belt slot the player tapped.</summary>
         public event Action<int> ToolClicked;
 
-        public void Build(Transform parent)
+        private TooltipView _tooltip;
+        private readonly HoverTooltip[] _hovers = new HoverTooltip[GardenToolCatalog.Slots];
+
+        public void Build(Transform parent, TooltipView tooltip)
         {
+            _tooltip = tooltip;
             _root = UIFactory.CreateUIObject("ToolBelt", parent);
             // A vertical belt in the free margin at the right edge, level with the hand column (the grid fills the middle, the columns the sides).
             _root.anchorMin = _root.anchorMax = new Vector2(1f, 0.5f);
@@ -44,6 +48,7 @@ namespace Contigu.Presentation
                 var button = card.gameObject.AddComponent<Button>();
                 button.targetGraphic = card;
                 button.onClick.AddListener(() => { if (ToolClicked != null) { ToolClicked(idx); } });
+                _hovers[i] = card.gameObject.AddComponent<HoverTooltip>();
                 var icon = UIFactory.CreatePanel(card.transform, "Icon", Color.white);
                 icon.raycastTarget = false;
                 icon.preserveAspect = true;
@@ -65,6 +70,17 @@ namespace Contigu.Presentation
             _root.gameObject.SetActive(false);
         }
 
+        /// <summary>Touch: keeps the tooltip of belt slot <paramref name="slot"/> up after the finger lifts (the tool is armed); <see cref="UnpinAll"/> takes it down.</summary>
+        public void PinTooltip(int slot, string footer)
+        {
+            if (slot >= 0 && slot < _hovers.Length && _hovers[slot] != null) { _hovers[slot].Pin(footer); }
+        }
+
+        public void UnpinAll()
+        {
+            for (int i = 0; i < _hovers.Length; i++) { if (_hovers[i] != null) { _hovers[i].Unpin(); } }
+        }
+
         /// <summary>Shows the belt of <paramref name="run"/> during a round; <paramref name="selected"/> is the slot being used (-1 for none).</summary>
         public void Refresh(RunManager run, int selected)
         {
@@ -81,6 +97,7 @@ namespace Contigu.Presentation
                 var tool = run.Tools[i];
                 _icons[i].sprite = Resources.Load<Sprite>("Icons/Tools/" + tool);
                 _labels[i].text = GardenToolCatalog.Name(tool);
+                _hovers[i].Init(_tooltip, GardenToolCatalog.Name(tool), GardenToolCatalog.Description(tool), "Garden tool - one use", UITheme.TextMuted);
                 _backgrounds[i].color = i == selected ? UITheme.ButtonSelected : Color.white;
                 _buttons[i].interactable = run.CanUseTools;
             }

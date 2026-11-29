@@ -10104,3 +10104,6 @@ Capture de l'auteur : sur la carte du pacte (et des événements), le bouton Men
 
 ## 2026-11-29 — Ceinturon d'outils : dans la marge droite
 Capture de l'auteur : le ceinturon d'outils, posé en bas au centre, recouvrait la dernière rangée de la grille. Il passe en **colonne verticale dans la marge libre du bord droit**, à mi-hauteur (à côté de la colonne de la main) : `ToolBeltView` ancré à droite, cartes de 84 empilées, nom sous chacune. Non vérifié dans Unity (la marge doit rester libre sur les autres formats d'écran).
+
+## 2026-11-29 — Tooltip des outils de jardin
+Retour de l'auteur : les outils n'avaient pas de tooltip. Chaque carte du ceinturon porte un `HoverTooltip` (nom, effet, « Garden tool - one use »). Au survol sur ordinateur ; **au tactile**, armer un outil épingle son tooltip (« Tap the tool again to put it back ») jusqu'à ce qu'on l'utilise ou le range. Le **Scarecrow** s'utilise maintenant au **second** tap (le premier arme et montre l'effet), pour qu'on puisse le lire avant de le gaspiller. Le conseil de Sprig dit où trouver le ceinturon. Non vérifié dans Unity.

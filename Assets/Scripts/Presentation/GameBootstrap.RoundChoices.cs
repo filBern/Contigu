@@ -16,7 +16,7 @@ namespace Contigu.Presentation
         private void BuildToolBelt(Transform mainRoot)
         {
             _toolBeltView = gameObject.AddComponent<ToolBeltView>();
-            _toolBeltView.Build(mainRoot);
+            _toolBeltView.Build(mainRoot, _tooltipView);
             _toolBeltView.ToolClicked += OnToolClicked;
             _hudView.EnemyClicked += OnEnemyClicked;
         }
@@ -27,7 +27,7 @@ namespace Contigu.Presentation
             _toolBeltView.Refresh(_run, _activeToolSlot);
             if (_run.State == RunState.InProgress && _run.Tools.Count > 0 && GamePrefs.ConsumeFirstTime(ToolTipPrefsKey))
             {
-                _sprigView.Say("A garden tool! Tap it under the garden to use it before you plant a seed: cut a tile, move one, swap a seed or scare the pests. Each one works once.", SprigMood.Cheer, 9f);
+                _sprigView.Say("A garden tool! Tap it at the right of the garden to read what it does and use it before you plant a seed: cut a tile, move one, swap a seed or scare the pests. Each one works once.", SprigMood.Cheer, 9f);
             }
         }
 
@@ -75,6 +75,7 @@ namespace Contigu.Presentation
 
         private void CancelTool()
         {
+            if (_toolBeltView != null) { _toolBeltView.UnpinAll(); }
             _activeToolSlot = -1;
             _trowelFrom = null;
             RefreshToolBelt();
@@ -93,15 +94,9 @@ namespace Contigu.Presentation
             }
             if (_activeToolSlot == slot)
             {
-                CancelTool();
-                SetStatusText("Tool put back.");
-                return;
-            }
-            _trowelFrom = null;
-            var tool = _run.Tools[slot];
-            switch (tool)
-            {
-                case GardenTool.Scarecrow:
+                // The Scarecrow acts on a second tap (the first one only reads what it does); every other tool is put back.
+                if (_run.Tools[slot] == GardenTool.Scarecrow)
+                {
                     if (_run.UseScarecrow())
                     {
                         SfxManager.Play(SfxId.Overlay);
@@ -115,6 +110,19 @@ namespace Contigu.Presentation
                     CancelTool();
                     RefreshAll(false);
                     return;
+                }
+                CancelTool();
+                SetStatusText("Tool put back.");
+                return;
+            }
+            if (_toolBeltView != null) { _toolBeltView.UnpinAll(); }
+            _trowelFrom = null;
+            var tool = _run.Tools[slot];
+            switch (tool)
+            {
+                case GardenTool.Scarecrow:
+                    SetStatusText(MobileSetup.IsTouchDevice ? "Scarecrow: tap it again to scare the pests." : "Scarecrow: click it again to scare the pests.");
+                    break;
                 case GardenTool.Shears:
                     SetStatusText(MobileSetup.IsTouchDevice ? "Shears: tap a planted tile to cut it out." : "Shears: click a planted tile to cut it out.");
                     break;
@@ -130,6 +138,8 @@ namespace Contigu.Presentation
             _activeToolSlot = slot;
             RefreshToolBelt();
             SfxManager.Play(SfxId.PickUpPiece);
+            // On a touch screen there is no hover: the tooltip stays up while the tool is armed.
+            if (MobileSetup.IsTouchDevice && _toolBeltView != null) { _toolBeltView.PinTooltip(slot, "Tap the tool again to put it back"); }
         }
 
         /// <summary>A grid tap while a tool is in hand: returns true when the tap was used by the tool (so no seed is planted).</summary>
