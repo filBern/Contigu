@@ -46,6 +46,9 @@ namespace Contigu.Presentation
         private const string NegativeScoreTipPrefsKey = "SprigNegativeScoreTip";
         private const string ShopTipPrefsKey = "SprigShopTip";
         private const string EventTipPrefsKey = "SprigEventTip";
+        private const string TargetTipPrefsKey = "SprigTargetTip";
+        private const string ToolTipPrefsKey = "SprigToolTip";
+        private const string BoostTipPrefsKey = "SprigBoostTip";
         private Pledge _pledgesNotedBroken;
         // Juice: a big Combo (at least two stacked Combo modifiers) or a Boss-tier kill shakes the grid —
         // see the "COMBO xN" callout below and DrainComboIntoDamage/DrainSecondaryEnemyHits.

@@ -874,6 +874,7 @@ namespace Contigu.Presentation
                 _roundBannerView.Play(_run);
                 PlayRoundIntro();
                 ShowFirstEncounterIntros();
+                ShowTargetTipIfNeeded();
                 if (_run.CurrentWeather != WeatherId.Clear)
                 {
                     _hudView.PulseWeather();

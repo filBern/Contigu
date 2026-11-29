@@ -21,7 +21,7 @@ def atlas(name, items):
 A = {}
 A['fert'] = atlas('fert', [(f['id'], R + 'Icons/Fertilizers/%s.png' % f['id']) for f in d['fertilizers']])
 A['spr'] = atlas('spr', [(u['id'], R + 'Icons/Upgrades/%s.png' % u['id']) for u in d['upgrades']])
-misc = [('e:' + e['id'], R + 'Enemies/%s.png' % e['id']) for e in d['enemies']] + [('w:' + w['id'], R + 'Icons/Weather/%s.png' % w['id']) for w in d['weather']] + [('c:' + c['Name'], R + 'Icons/Challenges/%s.png' % c['Name']) for c in d['challenges']] + [('x:' + n, R + 'Icons/Workshop/%s.png' % n) for n in ['Anvil', 'Compost', 'FertilizerPack', 'MasteryPack', 'SeedPack', 'SproutPack']] + [('g:Pollen', R + 'Icons/Pollen.png'), ('g:Shield', R + 'Icons/Shield.png')]
+misc = [('e:' + e['id'], R + 'Enemies/%s.png' % e['id']) for e in d['enemies']] + [('w:' + w['id'], R + 'Icons/Weather/%s.png' % w['id']) for w in d['weather']] + [('c:' + c['Name'], R + 'Icons/Challenges/%s.png' % c['Name']) for c in d['challenges']] + [('x:' + n, R + 'Icons/Workshop/%s.png' % n) for n in ['Anvil', 'Compost', 'FertilizerPack', 'MasteryPack', 'SeedPack', 'SproutPack', 'ToolPack']] + [('t:' + t['id'], R + 'Icons/Tools/%s.png' % t['id']) for t in d['tools']] + [('g:Pollen', R + 'Icons/Pollen.png'), ('g:Shield', R + 'Icons/Shield.png')]
 A['misc'] = atlas('misc', misc)
 for name, src, w in [('logo', 'Title/LastBloom.png', 720), ('sprig', 'Characters/Sprig_Happy.png', 320), ('sprig_n', 'Characters/Sprig_Neutral.png', 160)]:
     t = Image.open(R + src).convert('RGBA'); t.thumbnail((w, w), Image.LANCZOS); t.save(os.path.join(IMG, name + '.webp'), 'WEBP', quality=88, method=6)

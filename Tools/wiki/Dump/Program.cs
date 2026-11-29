@@ -13,6 +13,9 @@ static class P {
     var we=new List<object>(); foreach(WeatherId id in Enum.GetValues(typeof(WeatherId))){ string n,d; try{ n=WeatherCatalog.GetName(id,"(color)"); d=WeatherCatalog.GetDescription(id,"(color)"); }catch{continue;} we.Add(new{ id=id.ToString(), mech=WeatherCatalog.Mechanic(id).ToString(), name=n, desc=d, weight=WeatherCatalog.GetWeight(id), harsh=WeatherCatalog.IsHarsh(id), rarity=WeatherCatalog.GetRarityLabel(id), color=WeatherCatalog.UsesColor(id)}); } root["weather"]=we;
     root["challenges"]=ChallengeCatalog.All.Select(c=>{ var d=Fields(c); d["n"]=(int)c.Id; var ros=new List<object>(); for(int r=0;r<c.RoundCount;r++){ ros.Add(new{ round=r+1, quota=c.QuotaFor(r), budget=c.BudgetFor(r), enemies=EncounterCatalog.GetEncounter(c,r).Select(x=>x.ToString()).ToList()}); } d["rounds"]=ros; return d; }).ToList();
     root["shapes"]=PieceShapeCatalog.AllIds.Select(i=>new{ id=i.ToString(), cells=PieceShapeCatalog.Get(i).Cells.Select(c=>new[]{c.x,c.y}).ToList()}).ToList();
+    root["tools"]=GardenToolCatalog.All.Select(t=>new{ id=t.ToString(), name=GardenToolCatalog.Name(t), desc=GardenToolCatalog.Description(t)}).ToList();
+    root["pacts"]=PactCatalog.Describe().Select(x=>new{ name=x.Name, req=x.RequiredPollen, text=x.Text}).ToList();
+    root["boosts"]=BoostCatalog.Describe().Select(x=>new{ name=x.Name, text=x.Text}).ToList();
     root["pledges"]=PledgeCatalog.All.Select(p=>new{ name=PledgeCatalog.Name(p), desc=PledgeCatalog.Description(p)}).ToList();
     root["events"]=EventCatalog.All.Select(e=>new{ id=e.Id, title=e.Title, story=e.Story, options=e.Options.Select(o=>new{ label=o.Label, req=o.RequiredPollen, outcomes=o.Outcomes.Select(oc=>new{ w=oc.Weight, fx=oc.Effects.Select(x=>x.Describe()).ToList()}).ToList()}).ToList()}).ToList();
     root["unlocks"]=UnlockCatalog.All.Select(u=>new{ kind=u.Kind.ToString(), id=u.Id, key=u.Key, text=u.Condition.Text, scope=u.Condition.Scope.ToString(), thr=u.Condition.Threshold }).ToList();

@@ -40,6 +40,12 @@ namespace Contigu.Presentation
         public static void DeleteAll() { Backend.DeleteAll(); }
         public static void Save() { Backend.Save(); }
 
+        /// <summary>True while <paramref name="key"/> has never been consumed (does not consume it).</summary>
+        public static bool IsFirstTime(string key)
+        {
+            return Backend.GetInt(key, 0) == 0;
+        }
+
         /// <summary>True the first time it is called for <paramref name="key"/> (and remembers that, saved immediately) — for one-time tips and tutorials.</summary>
         public static bool ConsumeFirstTime(string key)
         {

@@ -23,7 +23,35 @@ namespace Contigu.Presentation
 
         private void RefreshToolBelt()
         {
-            if (_toolBeltView != null && _run != null) { _toolBeltView.Refresh(_run, _activeToolSlot); }
+            if (_toolBeltView == null || _run == null) { return; }
+            _toolBeltView.Refresh(_run, _activeToolSlot);
+            if (_run.State == RunState.InProgress && _run.Tools.Count > 0 && GamePrefs.ConsumeFirstTime(ToolTipPrefsKey))
+            {
+                _sprigView.Say("A garden tool! Tap it under the garden to use it before you plant a seed: cut a tile, move one, swap a seed or scare the pests. Each one works once.", SprigMood.Cheer, 9f);
+            }
+        }
+
+        /// <summary>The first time a round has two pests alive, Sprig says they can be aimed at (once, never again).</summary>
+        private void ShowTargetTipIfNeeded()
+        {
+            if (_run == null || !_run.HasActiveEncounter || !GamePrefs.IsFirstTime(TargetTipPrefsKey))
+            {
+                return;
+            }
+            int alive = 0;
+            foreach (var enemy in _run.CurrentEncounter) { if (!enemy.IsDead) { alive++; } }
+            if (alive >= 2 && GamePrefs.ConsumeFirstTime(TargetTipPrefsKey))
+            {
+                StartCoroutine(TargetTipAfterDelay());
+            }
+        }
+
+        private System.Collections.IEnumerator TargetTipAfterDelay()
+        {
+            yield return new WaitForSecondsRealtime(4f);
+            _sprigView.Say(MobileSetup.IsTouchDevice
+                ? "You choose who takes the damage! Tap a pest in the top band to aim at it: take out the troublemakers first."
+                : "You choose who takes the damage! Click a pest in the top band to aim at it: take out the troublemakers first.", SprigMood.Neutral, 9f);
         }
 
         // ---- Which pest to hit ----
@@ -206,6 +234,10 @@ namespace Contigu.Presentation
                 return;
             }
             _handView.SetInteractable(false);
+            if (GamePrefs.ConsumeFirstTime(BoostTipPrefsKey))
+            {
+                _sprigView.Say("A pest has fallen! The garden gives something back: pick one boost for the rest of the round.", SprigMood.Cheer, 7f);
+            }
             _eventView.Show(_run, () =>
             {
                 _handView.SetInteractable(true);

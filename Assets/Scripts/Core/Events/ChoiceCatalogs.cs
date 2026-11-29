@@ -35,6 +35,17 @@ namespace Contigu.Core
 
         public static int Count { get { return Pacts.Length; } }
 
+        /// <summary>Every pact as it reads on the card (name, Pollen it needs, what it does): for the wiki and the docs.</summary>
+        public static IReadOnlyList<(string Name, int RequiredPollen, string Text)> Describe()
+        {
+            var list = new List<(string, int, string)>();
+            foreach (var pact in Pacts)
+            {
+                list.Add((pact.Name, pact.RequiredPollen, new EventOption(pact.Name, pact.RequiredPollen, new EventOutcome(1, pact.Effects)).Describe()));
+            }
+            return list;
+        }
+
         public static bool IsPactId(int eventId)
         {
             return eventId >= EventIdBase && eventId < 2000;
@@ -99,6 +110,17 @@ namespace Contigu.Core
             new Boost("Pollen Burst", new EventEffect(EventEffectKind.Pollen, ScoringConstants.BoostPollen)),
             new Boost("Toolbox", new EventEffect(EventEffectKind.GrantTool, 0)),
         };
+
+        /// <summary>Every boost as it reads on the card (name, what it does): for the wiki and the docs.</summary>
+        public static IReadOnlyList<(string Name, string Text)> Describe()
+        {
+            var list = new List<(string, string)>();
+            foreach (var boost in Boosts)
+            {
+                list.Add((boost.Name, new EventOption(boost.Name, 0, new EventOutcome(1, boost.Effect)).Describe()));
+            }
+            return list;
+        }
 
         /// <summary>Three different boosts at random (Toolbox only when a tool slot is free).</summary>
         public static EventDefinition BuildOffer(IRandomProvider rng, bool toolSlotFree)

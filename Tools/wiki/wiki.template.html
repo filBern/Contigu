@@ -233,7 +233,7 @@ var P={};
 var NAV=[
  ['Discover',[['accueil','Home'],['boucle','Game loop'],['plateau','Board and seeds'],['score','Score and damage'],['boutique','Shop and economy']]],
  ['Content',[['fertilizers','Fertilizers',D.fert.length],['sprouts','Tile upgrades',D.sprouts.length],['upgrades','Other upgrades and packs'],['ennemis','Enemies',D.enemies.length],['meteo','Weather',D.weather.length],['evenements','Events',D.events.length]]],
- ['Play',[['manches','Rounds and rosters'],['challenges','Challenges and difficulty'],['progression','Progression and unlocks']]],
+ ['Play',[['choix','Choices in a round'],['manches','Rounds and rosters'],['challenges','Challenges and difficulty'],['progression','Progression and unlocks']]],
  ['Production',[['interface','Interface and art direction'],['equilibrage','Balance'],['guide','Style guide'],['outils','Tools and conventions'],['glossaire','Glossary']]]
 ];
 var TITLES={};NAV.forEach(function(g){g[1].forEach(function(p){TITLES[p[0]]=p[1]})});
@@ -294,7 +294,7 @@ P.boutique=function(){
   h+=info('Key figures',[['Active fertilizers',E.MaxActiveModifiers],['Blister',E.ShopBlisterSlotCount+' slots'],['Workshop',E.ShopUpgradeSlotCount+' slots'],['Base Reroll',E.ShopRerollBasePrice+' Pollen'],['Price escalation',Math.round(E.ShopPriceEscalationPerPurchase*100)+'% / purchase']]);
   h+='<h2>The two shelves</h2><ul><li><b>Blister</b> ('+E.ShopBlisterSlotCount+' slots): fertilizers and tile upgrades for direct purchase. Only the Blister can be redrawn for Pollen (<b>Reroll</b>).</li><li><b>Workshop</b> ('+E.ShopUpgradeSlotCount+' slots): two packs or services drawn from five (Seed, Sprout, Fertilizer, Mastery, Transplant), plus the Compost and the Forge.</li></ul>';
   h+='<p>Each purchase during a visit raises the price of the others by <b>50%</b>. Workshop items stay purchasable but cost more each time. Abandoning a purchase in progress (<b>Skip</b>) forfeits the Pollen spent.</p>';
-  var price={SeedPack:E.SeedPackPrice,SproutPack:E.SproutPackPrice,FertilizerPack:E.FertilizerPackPrice,MasteryPack:E.MasteryPackPrice,Transplant:E.TransplantPrice,WildPack:E.WildPackPrice,Compost:E.CompostBasePrice,Forge:E.ForgePrice};
+  var price={SeedPack:E.SeedPackPrice,SproutPack:E.SproutPackPrice,FertilizerPack:E.FertilizerPackPrice,MasteryPack:E.MasteryPackPrice,Transplant:E.TransplantPrice,WildPack:E.WildPackPrice,ToolPack:E.ToolPackPrice,Compost:E.CompostBasePrice,Forge:E.ForgePrice};
   h+='<h2>Packs and services</h2>'+table(['Name','Price','Effect'],D.packs.map(function(p){return [pic(['misc|x:'+p.id,'spr|'+p.id],34)+' '+esc(p.name),price[p.id]!=null?price[p.id]:'?',esc(p.desc)]}),[1]);
   h+='<ul><li><b>Wild Pack</b> (rare: '+E.WildPackChancePercent+'% of visits, never two): 3 Wild Seeds, each with its own combat trait, and you keep 1. Price '+E.WildPackPrice+'.</li><li><b>Seed Pack</b>: each seed has a '+E.SeedPackWildSeedChancePercent+'% chance of being a Wild Seed (a Joker of random shape with an ordinary tile upgrade).</li><li><b>Compost</b>: removes a seed from the bag to thin it out. Starting price '+E.CompostBasePrice+', +'+E.CompostPriceIncreasePerUse+' per use within the visit, reset every round.</li><li><b>Forge</b>: '+E.ForgeChoiceCount+' tile upgrades to choose from, then '+E.ForgeChoiceCount+' seeds to enchant among '+E.ForgeSeedCandidateCount+'. Price '+E.ForgePrice+'.</li><li><b>Transplant</b>: moves a tile upgrade from one seed to another. Offered only if a seed carries a movable upgrade.</li></ul>';
   h+='<h2>Fertilizers: prices and rarities</h2><p>Rarity follows the base price: Common up to 5 Pollen, Uncommon 6 to 7, Rare 8 to 9, Legendary above that. You hold <b>'+E.MaxActiveModifiers+' at most</b> at a time, and you can sell and reorder them.</p>';
@@ -478,6 +478,18 @@ P.evenements=function(){
   return h;
 };
 
+
+P.choix=function(){
+  var h='<div class="crumb"><a href="#accueil">Wiki</a> › Play</div><h1>Choices in a round</h1><p class="lead">A round is not only where to plant a seed. You also choose who takes the damage, when to use a garden tool, which boost to take when a pest falls, and which bargain to strike before the shop.</p>';
+  h+='<h2>Aim at a pest</h2><p>The damage of every seed goes to the pest you chose. Tap a pest in the top band to aim at it (it gets a golden card behind it); by default the front pest takes the hit. When the chosen pest falls, the damage goes back to the front one.</p><ul><li>Take out the troublemakers first: Bramble and Deadroot lock plots, Blightspore and Plague blight tiles, Root Leech heals every time you harvest a line.</li><li>Or let a harmless Withered Stalk absorb the hits while you set up a big move on a pest you cannot yet afford to wake.</li><li>Negative scores heal the pest you aimed at.</li></ul>';
+  h+='<h2>Garden tools</h2><p>One-use tools carried on a belt that holds '+2+'. You get them from the Workshop\'s Tool Pack (reveals 3, keep 1) or from the Toolbox boost. Tap a tool under the garden, then use it on the garden or on your hand, before you plant a seed. A tool cannot be used while a card waits for an answer.</p><div class="cards">';
+  D.tools.forEach(function(t){h+='<article class="card"><div class="head">'+pic(['misc|t:'+t.id],56)+'<h3><span>'+esc(t.name)+'</span></h3></div><p>'+esc(t.desc)+'</p></article>'});
+  h+='</div><p>A full belt cannot take a third tool: the Tool Pack is not offered then.</p>';
+  h+='<h2>A boost when a pest falls</h2><p>When a pest falls and the round goes on, the garden offers three boosts. Pick one: it lasts for the rest of the round. Every option is a pure advantage, so the choice is which one the round needs most.</p>'+table(['Boost','Effect'],D.boosts.map(function(b){return [esc(b.name),esc(b.text)]}));
+  h+='<h2>A pact before the shop</h2><p>At the end of every round (except the last), the garden offers a bargain for the <b>next</b> round: three pacts drawn at random, or Decline. Every pact is fixed, with no luck: what you read is what you get. Every third round the story event takes this slot instead (see <a href="#evenements">Events</a>).</p>'+table(['Pact','Needs','Effect'],D.pacts.map(function(x){return [esc(x.name),x.req?x.req+' Pollen':'free',esc(x.text)]}));
+  h+=callout('Why','<p>Before, nearly every decision happened in the shop. These choices put one in every round: who to hit, when to spend a tool, what to take after a kill, and how much risk to bring into the next round.</p>','info');
+  return h;
+};
 P.manches=function(){
   var c=D.challenges[state.manches.ch];
   var h='<div class="crumb">Play</div><h1>Rounds and rosters</h1><p class="lead">The seed budget and the enemies of each round, for each challenge. Exact HP depends on the challenge, the round and the HP multiplier.</p>';

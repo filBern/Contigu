@@ -20,6 +20,7 @@ ch=[]
 for c in d['challenges']:
     ch.append(dict(n=c['n'],id=c['Id'],name=c['Name'],desc=c['Description'],rounds=c['RoundCount'],grid=c['GridSize'],colors=c['ActiveColorCount'],world=c['WorldEnemy'],swaps=c['EnemySwaps'],hp=c['EnemyHpMultiplier'],bonus=c['PieceBudgetBonus'],life=c['FertilizerLifespanRounds'],pollen=c['RoundEndPollenBonus'],wint=c['WeatherIntensity'],wprof=c['WeatherProfile'],shuf=c['ShuffleDelta'],late=c['LateHpMultiplier'],act1=c['ActOneHpMultiplier'],price=c['FertilizerPriceDelta'],unlock=un('C',c['n']),table=c['rounds']))
 out['challenges']=ch
+out['tools']=d['tools']; out['pacts']=d['pacts']; out['boosts']=d['boosts']
 out['pledges']=d['pledges']; out['events']=d['events']; out['shapes']=d['shapes']
 E=d['consts']['EconomyConstants']; S=d['consts']['ScoringConstants']; R=d['consts']['RunConfig']
 out['c']=dict(E=E,R={k:v for k,v in R.items()},S={k:S[k] for k in ['GroupBonusPerCell','GoldenCellBonus','LineClearBonusPerCell','GridClearMultiplier','PointsPerMult','EnemyHpGrowthPerRound','EnemyHpGrowthFirstRoundIndex','LateHpFirstRoundIndex','EarlyRoundHpFactors','MaxEnemiesPerRound','WorldEnemyRoundInterval','EnemyTickInterval','HurricaneInterval','HurricaneTilesMoved','LeechHealPerLineClear','FrostFrozenPlots','PollenShowerPollen','RainPollenPerSeed','SunshinePointsPerCell','DewPollenPerLine','GoldenHourPlots','HoarfrostMaxFrozenPlots','LocustPollenPerShuffle','EnemyHpGrowthPerRoundEndless']})
