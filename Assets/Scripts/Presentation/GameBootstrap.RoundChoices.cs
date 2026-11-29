@@ -191,14 +191,9 @@ namespace Contigu.Presentation
                     return true;
                 }
                 var from = _trowelFrom.Value;
-                if (_run.UseTrowel(from, pos))
+                if (_run.CanUseTools && _run.Grid.CanMoveTile(from, pos))
                 {
-                    _gridView.RefreshCells(new List<Vector2Int> { from, pos });
-                    _gridView.PulseCell(x, y);
-                    SfxManager.Play(SfxId.ValidDrop);
-                    SetStatusText("The tile is replanted.");
-                    CancelTool();
-                    RefreshAll(false);
+                    StartCoroutine(TrowelRoutine(from, pos));
                 }
                 else
                 {
@@ -261,6 +256,49 @@ namespace Contigu.Presentation
             else
             {
                 SetStatusText("That slot cannot be watered right now.");
+            }
+            _isPlayingPlacementSequence = false;
+            _handView.SetInteractable(true);
+            RefreshAll(false);
+        }
+
+        /// <summary>The Trowel's moment: it flies from the belt to the tile, scoops it, and the tile arcs over to its new plot (the Hurricane's flight), where it lands with a pulse.</summary>
+        private System.Collections.IEnumerator TrowelRoutine(Vector2Int from, Vector2Int to)
+        {
+            _isPlayingPlacementSequence = true;
+            _handView.SetInteractable(false);
+            var belt = _toolBeltView != null ? _toolBeltView.GetCardTransform(_activeToolSlot) : null;
+            var fromCell = _gridView.GetCellTransform(from.x, from.y);
+            PieceColor color = _run.Grid.GetCell(from).FilledColor ?? default(PieceColor);
+            bool animate = !MotionSettings.Reduced && belt != null && fromCell != null;
+            if (animate)
+            {
+                bool arrived = false;
+                var above = fromCell.position + new Vector3(0f, 55f, 0f) * _feedbackLayerScale();
+                _feedbackLayer.SpawnToolFlight(Resources.Load<Sprite>("Icons/Tools/Trowel"), belt.position, above, -20f, 0.38f, () => arrived = true);
+                while (!arrived) { yield return null; }
+                SfxManager.Play(SfxId.PickUpPiece);
+                yield return new WaitForSeconds(0.12f);
+            }
+            bool ok = _run.UseTrowel(from, to);
+            CancelTool();
+            if (ok)
+            {
+                if (animate)
+                {
+                    yield return _gridView.PlayTileFlights(new List<(Vector2Int From, Vector2Int To, PieceColor Color)> { (from, to, color) }, 0.55f);
+                }
+                else
+                {
+                    _gridView.RefreshCells(new List<Vector2Int> { from, to });
+                    _gridView.PulseCell(to.x, to.y);
+                }
+                SfxManager.Play(SfxId.ValidDrop);
+                SetStatusText("The tile is replanted.");
+            }
+            else
+            {
+                SetStatusText("The tile could not be moved.");
             }
             _isPlayingPlacementSequence = false;
             _handView.SetInteractable(true);

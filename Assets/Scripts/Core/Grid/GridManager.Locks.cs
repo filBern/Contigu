@@ -245,14 +245,21 @@ namespace Contigu.Core
         }
 
         /// <summary>Trowel: moves the planted tile from <paramref name="from"/> to the empty, unlocked, unfrozen plot <paramref name="to"/>, carrying everything it carries. False when it cannot.</summary>
-        public bool MoveTile(Vector2Int from, Vector2Int to)
+        public bool CanMoveTile(Vector2Int from, Vector2Int to)
         {
             var src = _cells[from.x, from.y];
             var dst = _cells[to.x, to.y];
-            if (from == to || !src.IsFilled || src.IsLocked || src.IsBastion || dst.IsFilled || dst.IsLocked || dst.IsFrozen)
+            return from != to && src.IsFilled && !src.IsLocked && !src.IsBastion && !dst.IsFilled && !dst.IsLocked && !dst.IsFrozen;
+        }
+
+        public bool MoveTile(Vector2Int from, Vector2Int to)
+        {
+            if (!CanMoveTile(from, to))
             {
                 return false;
             }
+            var src = _cells[from.x, from.y];
+            var dst = _cells[to.x, to.y];
             bool srcOwnGolden = src.IsGolden && !src.IsWeatherGolden;
             bool dstWeatherGolden = dst.IsWeatherGolden;
             CopyFill(src, dst);
