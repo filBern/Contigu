@@ -74,6 +74,9 @@ namespace Contigu.Core
                     case EventEffectKind.GrantTool:
                         if (!HasFreeToolSlot) { return false; }
                         break;
+                    case EventEffectKind.ExtraShuffles:
+                        if (ShufflesRemaining + effect.Amount < 0) { return false; }
+                        break;
                 }
             }
             return true;

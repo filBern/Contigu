@@ -191,7 +191,7 @@ namespace Contigu.Tests
         [Test]
         public void FertileBargain_CostsHalfOfWhatYouHold_AndThinSoilTakesFiveSeeds()
         {
-            int code = PactCatalog.EventIdBase + 4 * 256 + 5 * 16 + 1;   // Fertile Bargain, Thin Soil, Deep Roots
+            int code = PactCatalog.IdFor(4, 5, 1);   // Fertile Bargain, Thin Soil, Deep Roots
             var run = NewRun();
             run.EventsEnabled = true;
             run.DebugForceRoundComplete();
@@ -227,7 +227,7 @@ namespace Contigu.Tests
                     for (int c = 1; c <= PactCatalog.Count; c++)
                     {
                         if (a == b || b == c || a == c) { continue; }
-                        int id = PactCatalog.EventIdBase + a * 256 + b * 16 + c;
+                        int id = PactCatalog.IdFor(a, b, c);
                         Assert.IsTrue(PactCatalog.IsPactId(id), "id " + id);
                         var card = EventCatalog.Get(id);
                         Assert.IsNotNull(card, "pacts " + a + "," + b + "," + c);
@@ -281,7 +281,7 @@ namespace Contigu.Tests
         [Test]
         public void FertileBargain_ShowsItsRealCostOnTheCard()
         {
-            int code = PactCatalog.EventIdBase + 4 * 256 + 5 * 16 + 1;
+            int code = PactCatalog.IdFor(4, 5, 1);
             var run = NewRun();
             run.EventsEnabled = true;
             run.DebugForceRoundComplete();

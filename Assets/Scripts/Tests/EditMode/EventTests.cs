@@ -304,5 +304,56 @@ namespace Contigu.Tests
             Assert.DoesNotThrow(() => resumed = RunManager.Restore(RunSnapshot.FromText(snapshot.ToText()), new SystemRandomProvider(2)));
             Assert.IsNotNull(resumed);
         }
+
+        [Test]
+        public void TheCatalogsAreWideEnoughToStayFresh_AndEveryEventOptionResolvesWithoutError()
+        {
+            Assert.GreaterOrEqual(EventCatalog.All.Length, 24, "story events");
+            Assert.GreaterOrEqual(PactCatalog.Count, 21, "pacts");
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                foreach (var e in EventCatalog.All)
+                {
+                    for (int o = 0; o < e.Options.Length; o++)
+                    {
+                        var run = NewRun(seed);
+                        run.DebugForceRoundComplete();
+                        run.DebugGrantLueur(seed % 3 == 0 ? 0 : 30);
+                        if (seed % 2 == 0) { run.DebugGrantModifier(ModifierId.Macon); }
+                        run.DebugSetPendingEvent(e.Id);
+                        if (run.IsEventOptionAvailable(o))
+                        {
+                            Assert.IsTrue(run.ResolveEvent(o), e.Title + "/" + e.Options[o].Label);
+                            Assert.GreaterOrEqual(run.Lueur, 0);
+                            Assert.GreaterOrEqual(run.Deck.DeckCount, DeckManager.MinDeckSize);
+                        }
+                    }
+                }
+            }
+        }
+
+        [Test]
+        public void EveryPactOptionResolvesWithoutError_WhateverTheRunHolds()
+        {
+            for (int p = 1; p <= PactCatalog.Count; p++)
+            {
+                for (int seed = 1; seed <= 6; seed++)
+                {
+                    var run = NewRun(seed);
+                    run.DebugForceRoundComplete();
+                    run.DebugGrantLueur(seed % 2 == 0 ? 0 : 40);
+                    if (seed > 3) { run.DebugGrantModifier(ModifierId.Macon); }
+                    run.DebugSetPendingEvent(PactCatalog.IdFor(p, p % PactCatalog.Count + 1, (p + 1) % PactCatalog.Count + 1 == p ? 1 : (p + 1) % PactCatalog.Count + 1));
+                    if (run.PendingEvent == null) { continue; }
+                    if (run.IsEventOptionAvailable(0))
+                    {
+                        Assert.IsTrue(run.ResolveEvent(0), "pact " + p);
+                        Assert.GreaterOrEqual(run.Lueur, 0);
+                        Assert.GreaterOrEqual(run.ShufflesRemaining, 0);
+                        Assert.GreaterOrEqual(run.Deck.DeckCount, DeckManager.MinDeckSize);
+                    }
+                }
+            }
+        }
     }
 }
