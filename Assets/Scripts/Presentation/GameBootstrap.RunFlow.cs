@@ -669,12 +669,6 @@ namespace Contigu.Presentation
             }
         }
 
-        /// <summary>The picker's "Continue": resumes the saved run at the start of the round it was saved in.</summary>
-        private void OnContinueRequested()
-        {
-            ResumeSavedRun(animate: true);
-        }
-
         /// <summary>Resumes the saved run; <paramref name="animate"/> plays the page turn (not when arriving from the menu's Continue, which has no transition).</summary>
         private void ResumeSavedRun(bool animate)
         {

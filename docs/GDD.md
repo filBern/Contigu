@@ -70,7 +70,7 @@ Plateformes : iPad / tablette (cible principale, tactile), navigateur WebGL, des
 
 - **Fin de manche et de run** : un résumé s'affiche entre la manche et la boutique ; l'écran de fin liste les records de la run (plus grosse pose, Mult maximal, plus gros groupe, lignes récoltées, fertilizer le plus déclenché…).
 - **Collection** : fertilizers, upgrades, ennemis, météos, graines découvertes ; une barre de progression.
-- **Sauvegarde** : « Save & quit » écrit la run telle qu'elle était au début de la manche (ou à l'ouverture de la boutique) ; « Continue saved run » la reprend. Une nouvelle partie demande confirmation avant d'écraser la sauvegarde. Les anciens identifiants retirés (par exemple les Glow de couleur) sont convertis à la reprise.
+- **Sauvegarde** : « Save & quit » écrit la run telle qu'elle était au début de la manche (ou à l'ouverture de la boutique) ; « Continue » du menu principal la reprend (le sélecteur de challenge n'a plus de bouton de reprise). Une nouvelle partie demande confirmation avant d'écraser la sauvegarde. Les anciens identifiants retirés (par exemple les Glow de couleur) sont convertis à la reprise.
 
 ## 8. Interface et sensations
 

@@ -39,14 +39,12 @@ namespace Contigu.Presentation
         public event Action<ChallengeDefinition> ChallengeChosen;
 
         /// <summary>The "Continue" button: resume the saved run.</summary>
-        public event Action ContinueRequested;
 
         /// <summary>The "Collection" button: open the collection of discoveries.</summary>
         public event Action CollectionRequested;
 
         /// <summary>The "Back" button (top right): leave the challenge picker for the main menu.</summary>
         public event Action BackRequested;
-        private Button _continueButton;
 
         private RectTransform _root;
         private CanvasGroup _canvasGroup;
@@ -340,22 +338,6 @@ namespace Contigu.Presentation
             _playButtonLabel = _playButton.GetComponentInChildren<Text>();
             _playButton.onClick.AddListener(OnPlayClicked);
 
-            // Under the card: resume the run saved by Save and quit (or the start of the last round), shown only when there is one.
-            _continueButton = UIFactory.CreateButton(_root, "Continue", "Continue saved run", UISprites.Garden("Gold") ?? UISprites.ChooseButtonBackground, 22);
-            var continueRect = _continueButton.GetComponent<RectTransform>();
-            continueRect.anchorMin = new Vector2(0.5f, 0f);
-            continueRect.anchorMax = new Vector2(0.5f, 0f);
-            continueRect.pivot = new Vector2(0.5f, 0f);
-            continueRect.anchoredPosition = new Vector2(0f, 26f);
-            continueRect.sizeDelta = new Vector2(CardWidth, MobileSetup.TouchMin(64f));
-            var continueLabel = _continueButton.GetComponentInChildren<Text>();
-            continueLabel.resizeTextForBestFit = true;
-            continueLabel.resizeTextMinSize = 14;
-            continueLabel.resizeTextMaxSize = UITheme.Scaled(22);
-            _continueButton.gameObject.AddComponent<AttentionPulse>();
-            _continueButton.onClick.AddListener(() => { if (ContinueRequested != null) { ContinueRequested(); } });
-            _continueButton.gameObject.SetActive(false);
-
             var collectionButton = UIFactory.CreateButton(_root, "Collection", "Collection", UISprites.Garden("Green") ?? UISprites.ChooseButtonBackground, 22);
             var collectionRect = collectionButton.GetComponent<RectTransform>();
             collectionRect.anchorMin = new Vector2(0f, 1f);
@@ -443,25 +425,6 @@ namespace Contigu.Presentation
             ChallengeChosen?.Invoke(ChallengeCatalog.All[_currentIndex].AtLevel(_selectedLevel));
         }
 
-        /// <summary>
-        /// With a saved run, "Continue saved run" is the main button (big, gold, gently swelling) and starting over steps back: the card's button turns green,
-        /// smaller, "New run". Without one, Play keeps the main spot.
-        /// </summary>
-        private void ApplySaveEmphasis()
-        {
-            bool hasSave = RunSaveStore.Exists;
-            var playImage = _playButton.GetComponent<Image>();
-            var playRect = _playButton.GetComponent<RectTransform>();
-            var gold = UISprites.Garden("Gold") ?? UISprites.ChooseButtonBackground;
-            var green = UISprites.Garden("Green") ?? UISprites.ChooseButtonBackground;
-            if (playImage != null) { playImage.sprite = hasSave ? green : gold; }
-            playRect.sizeDelta = new Vector2(hasSave ? CardWidth - 140f : CardWidth - 60f, hasSave ? 44f : 56f);
-            _playButtonLabel.fontSize = UITheme.Scaled(hasSave ? 20 : 26);
-            _playButtonLabel.resizeTextMaxSize = _playButtonLabel.fontSize;
-            _playButtonLabel.color = UITheme.Ink;
-            if (_playButton.interactable && !_playArmed) { _playButtonLabel.text = hasSave ? "New run" : "Play"; }
-        }
-
         /// <summary>Opens the picker; <paramref name="instant"/> skips the fade-in (arriving from the main menu, where nothing should transition).</summary>
         public void Show(MetaStats metaStats, bool instant = false)
         {
@@ -474,8 +437,6 @@ namespace Contigu.Presentation
             if (_pledgeTitle != null) { _pledgeTitle.text = PledgeHeading; }
             // Pledges are a reward for having won the default challenge once.
             if (_pledgeGroup != null) { _pledgeGroup.gameObject.SetActive(metaStats != null && metaStats.ClassicVictory); }
-            _continueButton.gameObject.SetActive(RunSaveStore.Exists);
-            ApplySaveEmphasis();
             _root.gameObject.SetActive(true);
             if (_fadeCoroutine != null)
             {

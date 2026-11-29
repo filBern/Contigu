@@ -737,7 +737,6 @@ namespace Contigu.Presentation
             _endScreenView.RestartRequested += OnRestartRequested;
             _endScreenView.EndlessRequested += OnEndlessRequested;
             _challengeSelectView.ChallengeChosen += OnChallengeChosen;
-            _challengeSelectView.ContinueRequested += OnContinueRequested;
             _challengeSelectView.CollectionRequested += () => { _collectionView.Unlocks = _unlockState; _collectionView.Show(); };
             _challengeSelectView.UnlockAllRequested += OnUnlockAllChallengesRequested;
             _challengeSelectView.BackRequested += OnMainMenuRequested;
