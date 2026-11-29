@@ -10098,3 +10098,6 @@ Demande de l'auteur : plus de choix **à l'intérieur des manches** (pas seuleme
 - **Textes et interface** : Extra Hands dit « for the rest of the run » ; Fertile Bargain affiche son coût réel (« Pay 10 Pollen (half of your 20) ») ; la 3e option d'une carte de boost n'est plus dessinée comme l'option gratuite ; les cartes à 4 options (pacte) rétrécissent leurs boutons pour tenir dans la carte ; le Scarecrow dit quand il n'y a rien à effrayer.
 - **Laissé** : Late Bloom (compte par plot) contourné par Shears/Trowel, Watering Can qui redonne parfois la même graine quand la pioche est vide, un outil armé qui « mange » le tap suivant (voulu), indication permanente de la cible (le conseil de Sprig suffit pour l'instant).
 - `dotnet test` : 699 réussis (4 tests ajoutés). Fuzz `--check --choices` propre.
+
+## 2026-11-29 — Le bouton Menu de la boutique s'efface derrière une carte
+Capture de l'auteur : sur la carte du pacte (et des événements), le bouton Menu de la boutique (canvas au-dessus de tout, `sortingOrder` 100) restait affiché par-dessus la carte et recouvrait le bouton Decline. `ShopView.MenuHiddenWhen` couvre maintenant aussi `EventView.IsVisible` (comme pour l'écran du Seed Bag) : le bouton se replie tant qu'une carte est ouverte et revient ensuite. Non vérifié dans Unity.

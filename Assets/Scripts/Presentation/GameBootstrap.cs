@@ -765,7 +765,7 @@ namespace Contigu.Presentation
             // Only the shop shows this one (its screens cover the board's own Menu button): the shop switches it on and off.
             menuButton.gameObject.SetActive(false);
             _shopView.SetShopMenuButton(menuButton.gameObject);
-            _shopView.MenuHiddenWhen = () => _deckView != null && _deckView.IsVisible;
+            _shopView.MenuHiddenWhen = () => (_deckView != null && _deckView.IsVisible) || (_eventView != null && _eventView.IsVisible);   // a card (event, pact) covers the shop: the Menu button steps aside
         }
 
         /// <summary>One dark wooden board behind the whole left column (score card, fertilizers, Seed bag, Menu) so the four pieces read as a single object, nailed at its corners.</summary>
