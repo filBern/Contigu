@@ -1,0 +1,80 @@
+name: WebGL to GitHub Pages
+
+# Manual: builds the WebGL player as players get it (release build, without the QA bridge) on GitHub's Unity runner and publishes it on GitHub Pages,
+# so the game can be played from a stable HTTPS link (Safari on the iPad: Share > Add to Home Screen, see docs/IPAD.md).
+# One-time setup in the repo: Settings > Pages > Source = "GitHub Actions". Then run it from the Actions tab (Run workflow).
+# Needs the same Unity secrets as the other workflows (UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD). GitHub Pages on a private repo needs a paid plan.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; a newer run replaces an older one that has not finished.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: WebGL release build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      # Player Settings carry the CONTIGU_DEBUG define for WebGL (the QA bridge for the test build): a published build must not have it.
+      - name: Remove the debug define for this build only
+        run: |
+          grep -n "WebGL: CONTIGU_DEBUG" ProjectSettings/ProjectSettings.asset
+          sed -i 's/^    WebGL: CONTIGU_DEBUG$/    WebGL: /' ProjectSettings/ProjectSettings.asset
+          if grep -q "CONTIGU_DEBUG" ProjectSettings/ProjectSettings.asset; then echo "CONTIGU_DEBUG is still defined"; exit 1; fi
+
+      - name: Cache Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-WebGL-Release-${{ runner.os }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-WebGL-Release-${{ runner.os }}-
+
+      - name: Build WebGL
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          unityVersion: 2022.3.62f3
+          targetPlatform: WebGL
+          buildMethod: Contigu.EditorTools.ReleaseWebGLBuild.Build
+          buildsPath: build
+          allowDirtyBuild: true
+
+      # The player is compressed by nobody (Player Settings: compression disabled), which is what GitHub Pages can serve.
+      - name: Check the build
+        run: |
+          ls -la build/WebGL
+          test -f build/WebGL/index.html
+          touch build/WebGL/.nojekyll
+
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/WebGL
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
