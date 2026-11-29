@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       source_branch:
-        description: Branch to merge into the default branch (empty: the WEEKLY_MERGE_SOURCE variable)
+        description: "Branch to merge into the default branch (empty = the WEEKLY_MERGE_SOURCE variable)"
         required: false
         type: string
 
