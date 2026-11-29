@@ -219,23 +219,57 @@ namespace Contigu.Presentation
             {
                 return false;
             }
-            if (_run.UseWateringCan(handIndex))
-            {
-                SfxManager.Play(SfxId.Shuffle);
-                CancelTool();
-                _handView.ClearSelection();
-                _gridView.SetSelectedShape(null);
-                _handView.Refresh();
-                RefreshAll(false);
-                SetStatusText("Fresh water: a new seed sprouts in that slot.");
-            }
-            else
+            if (!_run.CanUseTools || !_run.Deck.Hand[handIndex].HasValue || _run.IsHandSlotLocked(handIndex))
             {
                 CancelTool();
                 _handView.ClearSelection();
                 SetStatusText("That slot cannot be watered right now.");
+                return true;
             }
+            _handView.ClearSelection();
+            _gridView.SetSelectedShape(null);
+            StartCoroutine(WateringCanRoutine(handIndex));
             return true;
+        }
+
+        /// <summary>The Watering Can's moment: it flies from the belt to the slot, tilts and pours; the old seed is swapped in the middle of the pour, and the new one pops in.</summary>
+        private System.Collections.IEnumerator WateringCanRoutine(int handIndex)
+        {
+            _isPlayingPlacementSequence = true;
+            _handView.SetInteractable(false);
+            var slotRect = _handView.GetSlotPreviewTransform(handIndex);
+            var belt = _toolBeltView != null ? _toolBeltView.GetCardTransform(_activeToolSlot) : null;
+            if (!MotionSettings.Reduced && slotRect != null && belt != null)
+            {
+                bool arrived = false;
+                var above = slotRect.position + new Vector3(-30f, 70f, 0f) * _feedbackLayerScale();
+                _feedbackLayer.SpawnToolFlight(Resources.Load<Sprite>("Icons/Tools/WateringCan"), belt.position, above, 35f, 0.4f, () => arrived = true);
+                while (!arrived) { yield return null; }
+                _feedbackLayer.SpawnWaterDrops(slotRect.position, 12);
+                SfxManager.Play(SfxId.Overlay);
+                yield return new WaitForSeconds(0.32f);
+            }
+            bool ok = _run.UseWateringCan(handIndex);
+            CancelTool();
+            _handView.Refresh();
+            if (ok)
+            {
+                SfxManager.Play(SfxId.SlotPop);
+                _handView.PopSlot(handIndex);
+                SetStatusText("Fresh water: a new seed sprouts in that slot.");
+            }
+            else
+            {
+                SetStatusText("That slot cannot be watered right now.");
+            }
+            _isPlayingPlacementSequence = false;
+            _handView.SetInteractable(true);
+            RefreshAll(false);
+        }
+
+        private float _feedbackLayerScale()
+        {
+            return _mainRoot != null ? _mainRoot.lossyScale.x : 1f;
         }
 
         // ---- A boost when a pest falls ----

@@ -76,6 +76,12 @@ namespace Contigu.Presentation
             if (slot >= 0 && slot < _hovers.Length && _hovers[slot] != null) { _hovers[slot].Pin(footer); }
         }
 
+        /// <summary>The card of belt slot <paramref name="slot"/> (the place a used tool flies out from); null when there is none.</summary>
+        public RectTransform GetCardTransform(int slot)
+        {
+            return slot >= 0 && slot < _backgrounds.Length && _backgrounds[slot] != null ? _backgrounds[slot].rectTransform : null;
+        }
+
         public void UnpinAll()
         {
             for (int i = 0; i < _hovers.Length; i++) { if (_hovers[i] != null) { _hovers[i].Unpin(); } }

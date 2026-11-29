@@ -322,6 +322,96 @@ namespace Contigu.Presentation
             }
         }
 
+        /// <summary>
+        /// A tool's picture flies from <paramref name="from"/> to <paramref name="to"/> (world positions), tilting by <paramref name="tiltDegrees"/> on arrival
+        /// (the Watering Can pouring), holds a moment, then fades. <paramref name="onArrival"/> runs when it has arrived.
+        /// </summary>
+        public void SpawnToolFlight(Sprite sprite, Vector3 from, Vector3 to, float tiltDegrees, float duration, System.Action onArrival)
+        {
+            if (sprite == null)
+            {
+                if (onArrival != null) { onArrival(); }
+                return;
+            }
+            _root.SetAsLastSibling();
+            var img = UIFactory.CreatePanel(_root, "ToolFlight", Color.white);
+            img.raycastTarget = false;
+            img.sprite = sprite;
+            img.preserveAspect = true;
+            img.rectTransform.sizeDelta = new Vector2(96f, 96f);
+            img.rectTransform.position = from;
+            StartCoroutine(AnimateToolFlight(img, from, to, tiltDegrees, duration, onArrival));
+        }
+
+        private IEnumerator AnimateToolFlight(Image img, Vector3 from, Vector3 to, float tiltDegrees, float duration, System.Action onArrival)
+        {
+            float t = 0f;
+            while (t < duration)
+            {
+                if (img == null) { yield break; }
+                t += Time.deltaTime;
+                float p = Mathf.Clamp01(t / duration);
+                float e = 1f - (1f - p) * (1f - p);
+                img.rectTransform.position = Vector3.Lerp(from, to, e) + Vector3.up * Mathf.Sin(p * Mathf.PI) * 40f * _root.lossyScale.x;
+                img.rectTransform.localRotation = Quaternion.Euler(0f, 0f, tiltDegrees * e);
+                img.rectTransform.localScale = Vector3.one * Mathf.Lerp(0.8f, 1.1f, e);
+                yield return null;
+            }
+            if (onArrival != null) { onArrival(); }
+            float hold = 0f;
+            while (hold < 0.55f)
+            {
+                if (img == null) { yield break; }
+                hold += Time.deltaTime;
+                float f = Mathf.Clamp01((hold - 0.35f) / 0.2f);
+                img.color = new Color(1f, 1f, 1f, 1f - f);
+                // A little wobble while it pours.
+                img.rectTransform.localRotation = Quaternion.Euler(0f, 0f, tiltDegrees + Mathf.Sin(hold * 30f) * 4f);
+                yield return null;
+            }
+            if (img != null) { Destroy(img.gameObject); }
+        }
+
+        /// <summary>Drops of water falling onto <paramref name="worldPosition"/> (the Watering Can pouring on a hand slot).</summary>
+        public void SpawnWaterDrops(Vector3 worldPosition, int count)
+        {
+            _root.SetAsLastSibling();
+            float scale = _root.lossyScale.x;
+            for (int i = 0; i < count; i++)
+            {
+                var drop = UIFactory.CreatePanel(_root, "WaterDrop", new Color(0.50f, 0.80f, 0.97f, 1f));
+                drop.raycastTarget = false;
+                drop.rectTransform.sizeDelta = new Vector2(9f, 15f);
+                drop.rectTransform.position = worldPosition + new Vector3(Random.Range(-38f, 38f), Random.Range(70f, 120f), 0f) * scale;
+                StartCoroutine(AnimateWaterDrop(drop, Random.Range(0f, 0.3f), (100f + Random.Range(0f, 40f)) * scale));
+            }
+        }
+
+        private IEnumerator AnimateWaterDrop(Image drop, float delay, float fall)
+        {
+            if (drop != null) { drop.color = new Color(drop.color.r, drop.color.g, drop.color.b, 0f); }
+            float t = 0f;
+            while (t < delay)
+            {
+                if (drop == null) { yield break; }
+                t += Time.deltaTime;
+                yield return null;
+            }
+            const float Life = 0.42f;
+            Vector3 start = drop != null ? drop.rectTransform.position : Vector3.zero;
+            t = 0f;
+            while (t < Life)
+            {
+                if (drop == null) { yield break; }
+                t += Time.deltaTime;
+                float p = Mathf.Clamp01(t / Life);
+                drop.rectTransform.position = start + Vector3.down * fall * p * p;
+                drop.color = new Color(0.50f, 0.80f, 0.97f, p < 0.75f ? 1f : 1f - (p - 0.75f) / 0.25f);
+                yield return null;
+            }
+            if (drop != null) { Destroy(drop.gameObject); }
+        }
+
         private IEnumerator AnimateFloatingPetal(Image img, Vector3 velocity, float spin, float life)
         {
             float t = 0f;

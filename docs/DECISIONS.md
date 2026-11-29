@@ -10113,3 +10113,6 @@ Retour de l'auteur : la carte dorée derrière le nuisible visé ne se lisait pa
 
 ## 2026-11-29 — Plus de récapitulatif rouge du Mult
 Retour de l'auteur : le texte rouge posé sur le score après chaque pose (« Root Density +0.4 · Waxing +2 »…) ne sert à rien et recouvre la carte du score. Le récapitulatif (`multExplanation`, ajouté le 2026-11-17 pour expliquer d'où vient le Mult) est retiré. Chaque fertilizer garde son petit « +N » / « xN » au-dessus de son propre badge. Non vérifié dans Unity.
+
+## 2026-11-29 — Animation du Watering Can
+Retour de l'auteur : l'usage du Watering Can n'avait aucune animation (la graine changeait d'un coup). Séquence : l'arrosoir **s'envole du ceinturon** (`FeedbackLayer.SpawnToolFlight`, arc, incliné à 35°) jusqu'au-dessus de l'emplacement, il **verse** (gouttes d'eau qui tombent, `SpawnWaterDrops`), la graine est échangée au milieu du versement (`UseWateringCan` appelé à ce moment, pas avant), puis l'emplacement **rebondit** (`HandView.PopSlot`, son SlotPop). La main est bloquée pendant la séquence. Mouvement réduit : échange immédiat, sans vol. Non vérifié dans Unity (durées, position au-dessus de l'emplacement et taille de l'arrosoir à juger).

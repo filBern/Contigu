@@ -898,6 +898,31 @@ namespace Contigu.Presentation
         }
 
         /// <summary>Blocks and visually greys out hand selection while a placement's feedback sequence animates.</summary>
+        /// <summary>A seed just changed in slot <paramref name="index"/> (the Watering Can): the slot pops back with a little overshoot.</summary>
+        public void PopSlot(int index)
+        {
+            if (MotionSettings.Reduced || _slotBackgrounds == null || index < 0 || index >= _slotBackgrounds.Length || _slotBackgrounds[index] == null)
+            {
+                return;
+            }
+            StartCoroutine(PopSlotRoutine(_slotBackgrounds[index].rectTransform));
+        }
+
+        private IEnumerator PopSlotRoutine(RectTransform slot)
+        {
+            const float Pop = 0.35f;
+            float t = 0f;
+            while (t < Pop)
+            {
+                t += GameSpeed.AnimationDelta;
+                float p = Mathf.Clamp01(t / Pop);
+                float s = p < 0.6f ? Mathf.Lerp(0.6f, 1.15f, p / 0.6f) : Mathf.Lerp(1.15f, 1f, (p - 0.6f) / 0.4f);
+                if (slot != null) { slot.localScale = new Vector3(s, s, 1f); }
+                yield return null;
+            }
+            if (slot != null) { slot.localScale = Vector3.one; }
+        }
+
         /// <summary>A new round: the hand slots pop in one after the other, top to bottom.</summary>
         public void PlayRoundIntro()
         {
