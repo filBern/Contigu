@@ -798,6 +798,11 @@ namespace Contigu.Presentation
             ClosePinnedInfo();
             if (eventData != null && eventData.pointerId >= 0)
             {
+                // A garden tool in hand (Shears, Trowel) takes the tap first: it is how a finger uses it on a tile.
+                if (_owner != null && _owner.TryToolTap(X, Y))
+                {
+                    return;
+                }
                 // Touch: a tap only shows everything this tile carries (its plot, upgrade and blight), until a tap elsewhere.
                 // Pieces are placed by dragging them here (OnDrop), never by tapping.
                 if (ShowAllInfo())

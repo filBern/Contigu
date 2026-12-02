@@ -16,6 +16,11 @@ namespace Contigu.Presentation
             {
                 return;
             }
+            if (_activeToolSlot >= 0)
+            {
+                // Taking a seed while the Shears or the Trowel are in hand puts the tool back: a seed dropped on the garden must never cut a tile.
+                CancelTool();
+            }
             var slot = _run.Deck.Hand[handIndex];
             if (!slot.HasValue)
             {

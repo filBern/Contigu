@@ -239,8 +239,15 @@ namespace Contigu.Core
             {
                 return;
             }
-            _drawPile.Insert(0, _hand[handIndex].Value);
-            EnsureDrawPileHasEnough(1);
+            if (_drawPile.Count == 0)
+            {
+                // Nothing left to draw: a fresh shuffle of the bag first (the seed being swapped is part of it), never the same seed handed straight back.
+                ReshuffleDrawPile();
+            }
+            else
+            {
+                _drawPile.Insert(0, _hand[handIndex].Value);
+            }
             int last = _drawPile.Count - 1;
             _hand[handIndex] = _drawPile[last];
             _drawPile.RemoveAt(last);

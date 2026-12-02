@@ -574,6 +574,12 @@ namespace Contigu.Presentation
                     SfxManager.Play(SfxId.Buy);
                     SetStatusText("A new tool joins your belt.");
                 }
+                else
+                {
+                    SetStatusText("Your tool belt is full: use a tool first.");
+                    ShowPackOfTools(_run.PendingUpgrade);
+                    return;
+                }
                 _shopView.SetSelectionMode(false);
                 RefreshAll();
                 _shopView.Refresh(_run);

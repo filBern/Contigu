@@ -16,6 +16,14 @@ namespace Contigu.Presentation
     {
         public event Action<int, int> CellClicked;
 
+        /// <summary>Set by the owner: called with the plot of a touch tap, returns true when a garden tool in hand used the tap (so the plot's tooltip stays quiet).</summary>
+        public Func<int, int, bool> ToolTapHandler;
+
+        public bool TryToolTap(int x, int y)
+        {
+            return ToolTapHandler != null && ToolTapHandler(x, y);
+        }
+
         /// <summary>Fires whenever the hovered footprint's validity changes, including to false when hover leaves the grid — used by <see cref="HandView"/> to hide its drag ghost while a valid footprint tint is already shown.</summary>
         public event Action<bool> HoverValidityChanged;
 

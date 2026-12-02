@@ -348,7 +348,7 @@ namespace Contigu.Presentation
             float t = 0f;
             while (t < duration)
             {
-                if (img == null) { yield break; }
+                if (img == null) { if (onArrival != null) { onArrival(); } yield break; }
                 t += Time.deltaTime;
                 float p = Mathf.Clamp01(t / duration);
                 float e = 1f - (1f - p) * (1f - p);

@@ -19,6 +19,7 @@ namespace Contigu.Presentation
             _toolBeltView = gameObject.AddComponent<ToolBeltView>();
             _toolBeltView.Build(mainRoot, _tooltipView);
             _toolBeltView.ToolClicked += OnToolClicked;
+            _gridView.ToolTapHandler = (x, y) => _activeToolSlot >= 0 && !_isPlayingPlacementSequence && TryUseToolOnCell(x, y);
             _activeEffectsView = gameObject.AddComponent<ActiveEffectsView>();
             _activeEffectsView.Build(mainRoot);
             _hudView.EnemyClicked += OnEnemyClicked;
@@ -104,7 +105,6 @@ namespace Contigu.Presentation
                     if (_run.UseScarecrow())
                     {
                         SfxManager.Play(SfxId.Overlay);
-                        _hudView.PulseWeather();
                         SetStatusText("The scarecrow stands guard: the pests skip their next Shuffle trick.");
                     }
                     else
@@ -162,11 +162,10 @@ namespace Contigu.Presentation
             var pos = new Vector2Int(x, y);
             if (tool == GardenTool.Shears)
             {
-                var color = _run.Grid.GetCell(pos).FilledColor;
                 if (_run.UseShears(pos))
                 {
                     _gridView.RefreshCells(new List<Vector2Int> { pos });
-                    _gridView.PlayClearBurst(x, y, UITheme.Danger);
+                    if (!MotionSettings.Reduced) { _gridView.PlayClearBurst(x, y, UITheme.Danger); }
                     SfxManager.Play(SfxId.Crumble);
                     SetStatusText("Snip! The tile is gone.");
                     CancelTool();
@@ -185,7 +184,7 @@ namespace Contigu.Presentation
                     if (_run.Grid.CanCutTile(pos) && !_run.Grid.GetCell(pos).IsFrozen)
                     {
                         _trowelFrom = pos;
-                        _gridView.PulseCell(x, y);
+                        if (!MotionSettings.Reduced) { _gridView.PulseCell(x, y); }
                         SetStatusText(MobileSetup.IsTouchDevice ? "Trowel: now tap the empty plot to move it to." : "Trowel: now click the empty plot to move it to.");
                     }
                     else
@@ -234,6 +233,7 @@ namespace Contigu.Presentation
         /// <summary>The Watering Can's moment: it flies from the belt to the slot, tilts and pours; the old seed is swapped in the middle of the pour, and the new one pops in.</summary>
         private System.Collections.IEnumerator WateringCanRoutine(int handIndex)
         {
+            var run = _run;
             _isPlayingPlacementSequence = true;
             _handView.SetInteractable(false);
             var slotRect = _handView.GetSlotPreviewTransform(handIndex);
@@ -241,13 +241,16 @@ namespace Contigu.Presentation
             if (!MotionSettings.Reduced && slotRect != null && belt != null)
             {
                 bool arrived = false;
-                var above = slotRect.position + new Vector3(-30f, 70f, 0f) * _feedbackLayerScale();
+                var above = slotRect.position + new Vector3(-30f, 70f, 0f) * FeedbackLayerScale();
                 _feedbackLayer.SpawnToolFlight(Resources.Load<Sprite>("Icons/Tools/WateringCan"), belt.position, above, 35f, 0.4f, () => arrived = true);
-                while (!arrived) { yield return null; }
+                float waited = 0f;
+                while (!arrived && waited < 2f) { waited += Time.unscaledDeltaTime; yield return null; }
+                if (_run != run) { _isPlayingPlacementSequence = false; yield break; }
                 _feedbackLayer.SpawnWaterDrops(slotRect.position, 12);
                 SfxManager.Play(SfxId.Overlay);
                 yield return new WaitForSeconds(0.32f);
             }
+            if (_run != run) { _isPlayingPlacementSequence = false; yield break; }   // another run started meanwhile: leave it alone
             bool ok = _run.UseWateringCan(handIndex);
             CancelTool();
             _handView.Refresh();
@@ -269,6 +272,7 @@ namespace Contigu.Presentation
         /// <summary>The Trowel's moment: it flies from the belt to the tile, scoops it, and the tile arcs over to its new plot (the Hurricane's flight), where it lands with a pulse.</summary>
         private System.Collections.IEnumerator TrowelRoutine(Vector2Int from, Vector2Int to)
         {
+            var run = _run;
             _isPlayingPlacementSequence = true;
             _handView.SetInteractable(false);
             var belt = _toolBeltView != null ? _toolBeltView.GetCardTransform(_activeToolSlot) : null;
@@ -278,12 +282,14 @@ namespace Contigu.Presentation
             if (animate)
             {
                 bool arrived = false;
-                var above = fromCell.position + new Vector3(0f, 55f, 0f) * _feedbackLayerScale();
+                var above = fromCell.position + new Vector3(0f, 55f, 0f) * FeedbackLayerScale();
                 _feedbackLayer.SpawnToolFlight(Resources.Load<Sprite>("Icons/Tools/Trowel"), belt.position, above, -20f, 0.38f, () => arrived = true);
-                while (!arrived) { yield return null; }
+                float waited = 0f;
+                while (!arrived && waited < 2f) { waited += Time.unscaledDeltaTime; yield return null; }
                 SfxManager.Play(SfxId.PickUpPiece);
                 yield return new WaitForSeconds(0.12f);
             }
+            if (_run != run) { _isPlayingPlacementSequence = false; yield break; }
             bool ok = _run.UseTrowel(from, to);
             CancelTool();
             if (ok)
@@ -295,7 +301,6 @@ namespace Contigu.Presentation
                 else
                 {
                     _gridView.RefreshCells(new List<Vector2Int> { from, to });
-                    _gridView.PulseCell(to.x, to.y);
                 }
                 SfxManager.Play(SfxId.ValidDrop);
                 SetStatusText("The tile is replanted.");
@@ -309,7 +314,7 @@ namespace Contigu.Presentation
             RefreshAll(false);
         }
 
-        private float _feedbackLayerScale()
+        private float FeedbackLayerScale()
         {
             return _mainRoot != null ? _mainRoot.lossyScale.x : 1f;
         }

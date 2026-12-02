@@ -10142,3 +10142,10 @@ Demande de l'auteur : fusionner chaque semaine une heure avant l'upload du build
 
 ## 2026-12-02 — Agent `csharp-reviewer`
 Demande de l'auteur : un agent de revue de code C# spécialisé. `.claude/agents/csharp-reviewer.md` : relit un diff, un fichier ou une fonctionnalité contre les conventions du projet (Core pur, ids sauvegardés décodables à la reprise, mouvement réduit, tactile), les bugs de logique, les coroutines qui laissent un drapeau bloqué, les allocations dans les boucles chaudes, l'usage d'uGUI et de .NET, les tests manquants. Il exécute `dotnet test` et des programmes jetables pour prouver ses constats, classe par gravité avec `fichier:ligne`, et ne modifie pas le code. Complète `compile-checker` (compilation) et `qa-tester` (comportement du jeu).
+
+## 2026-12-02 — Corrections de la revue C# (outils, cibles, pactes)
+- Cisailles et Truelle utilisables au toucher (tap sur la case → `GridView.TryToolTap`) ; un outil armé est annulé quand on choisit une graine ; l'état des outils est remis à zéro à chaque partie.
+- Arrosoir avec pioche vide : le sac est remélangé. Truelle : le terrain doré (Glow) reste sous la tuile déplacée. Tool Pack avec ceinturon plein : message et réouverture.
+- Texte d'un effet « Shuffles » négatif corrigé (« lose 1 Shuffle ») ; raisons de blocage de GrantTool ; Bourreau lit « the pest you aim at ».
+- Animations : garde mouvement réduit, routines robustes à la fin de partie. Non vérifié dans Unity.
+- Tests : 707 (pacte forcé, décodage pacte par pacte, boosts comparés à un témoin, Cisailles verrouillé/Bastion, Épouvantail sans nuisible, Arrosoir pioche vide, Truelle + terrain doré).

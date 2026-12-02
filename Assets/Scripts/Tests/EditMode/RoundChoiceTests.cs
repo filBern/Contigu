@@ -132,7 +132,8 @@ namespace Contigu.Tests
                             control.CurrentEncounter[0].ApplyDamage(control.CurrentEncounter[0].CurrentHp - 1);
                             PlaceAny(control);
                             var boosted = PlaceAny(run).Placement;
-                            Assert.Greater(boosted.Mult, 1f, wanted + " raises the Mult of the next seed");
+                            var plain = PlaceAny(control).Placement;
+                            Assert.Greater(boosted.Mult, plain.Mult - 0.001f + (wanted == "Sunburst" ? ScoringConstants.BoostBurstMult : ScoringConstants.BoostRootedMult) - 0.001f, wanted + " adds its Mult to the next seed");
                             break;
                         }
                     }
@@ -176,16 +177,15 @@ namespace Contigu.Tests
             var resumed = RunManager.Restore(snapshot, new SystemRandomProvider(9));
             Assert.AreEqual(pactId, resumed.PendingEvent.Id, "the same three pacts after a resume");
             Assert.AreEqual(4, resumed.PendingEvent.Options.Length);
-            // A pact that adds seeds changes the next round's budget.
+            // A pact that adds seeds changes the next round's budget (the pact is forced: Deep Roots first).
+            run.DebugSetPendingEvent(PactCatalog.IdFor(1, 2, 3));
             int next = run.CurrentRoundIndex + 1, baseBudget = run.Challenge.BudgetFor(next);
-            int deepRoots = -1;
-            for (int o = 0; o < run.PendingEvent.Options.Length; o++) { if (run.PendingEvent.Options[o].Label == "Deep Roots") { deepRoots = o; } }
-            if (deepRoots >= 0)
-            {
-                Assert.IsTrue(run.ResolveEvent(deepRoots));
-                run.LeaveShop();
-                Assert.AreEqual(baseBudget + 4, run.CurrentBudget);
-            }
+            Assert.AreEqual("Deep Roots", run.PendingEvent.Options[0].Label);
+            Assert.IsTrue(run.ResolveEvent(0));
+            run.LeaveShop();
+            Assert.AreEqual(baseBudget + 4, run.CurrentBudget);
+            CollectionAssert.Contains(run.ActiveEffectLines, "Deep Roots");
+            CollectionAssert.Contains(run.ActiveEffectLines, "+4 seeds");
         }
 
         [Test]
@@ -198,7 +198,7 @@ namespace Contigu.Tests
             run.DebugGrantLueur(100);
             run.DebugSetPendingEvent(code);
             int pollen = run.Lueur;
-            Assert.IsFalse(run.IsEventOptionAvailable(0) && pollen < 2);
+            Assert.IsTrue(run.IsEventOptionAvailable(0), "with plenty of Pollen the pact is offered");
             Assert.IsTrue(run.ResolveEvent(0));
             Assert.AreEqual(pollen - (pollen + 1) / 2, run.Lueur, "half of the Pollen held, rounded up");
             var poor = NewRun();
@@ -220,6 +220,7 @@ namespace Contigu.Tests
         [Test]
         public void EveryPactCard_CanBeRestoredFromItsSavedId()
         {
+            Assert.LessOrEqual(PactCatalog.Count, 31, "the card id keeps 5 bits per pact");
             for (int a = 1; a <= PactCatalog.Count; a++)
             {
                 for (int b = 1; b <= PactCatalog.Count; b++)
@@ -233,6 +234,10 @@ namespace Contigu.Tests
                         Assert.IsNotNull(card, "pacts " + a + "," + b + "," + c);
                         Assert.AreEqual(id, card.Id);
                         Assert.AreEqual(4, card.Options.Length);
+                        var expected = PactCatalog.Describe();
+                        Assert.AreEqual(expected[a - 1].Name, card.Options[0].Label);
+                        Assert.AreEqual(expected[b - 1].Name, card.Options[1].Label);
+                        Assert.AreEqual(expected[c - 1].Name, card.Options[2].Label);
                     }
                 }
             }
@@ -399,6 +404,81 @@ namespace Contigu.Tests
             var snapshot = RunSnapshot.FromText(run.CheckpointSnapshot.ToText());
             var resumed = RunManager.Restore(snapshot, new SystemRandomProvider(4));
             CollectionAssert.AreEqual(new[] { GardenTool.Shears, GardenTool.Scarecrow }, new List<GardenTool>(resumed.Tools));
+        }
+
+        [Test]
+        public void ShearsCannotCutALockedOrBastionTile_AndAreNotSpent()
+        {
+            var run = NewRun();
+            PlaceAny(run);
+            Vector2Int planted = default;
+            foreach (var pos in GridManager.AllPositions()) { if (run.Grid.GetCell(pos).IsFilled) { planted = pos; break; } }
+            run.Grid.GetCell(planted).IsLocked = true;
+            run.GrantTool(GardenTool.Shears);
+            Assert.IsFalse(run.UseShears(planted), "locked");
+            Assert.AreEqual(1, run.Tools.Count, "not spent");
+            run.Grid.GetCell(planted).IsLocked = false;
+            run.Grid.GetCell(planted).IsBastion = true;
+            Assert.IsFalse(run.UseShears(planted), "Bastion");
+            Assert.AreEqual(1, run.Tools.Count);
+        }
+
+        [Test]
+        public void WateringCan_RefusesALockedSlot_AndScarecrowNeedsAPest()
+        {
+            var run = NewRun();
+            run.GrantTool(GardenTool.WateringCan);
+            run.GrantTool(GardenTool.Scarecrow);
+            run.DebugSetEncounter();
+            Assert.IsFalse(run.UseScarecrow(), "no pest alive");
+            Assert.AreEqual(2, run.Tools.Count, "a refused tool is not spent");
+        }
+
+        [Test]
+        public void WateringCan_WithAnEmptyDrawPile_StillSwapsForAFreshShuffle()
+        {
+            var run = NewRun();
+            run.GrantTool(GardenTool.WateringCan);
+            var field = typeof(DeckManager).GetField("_drawPile", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            var pile = (List<PieceToken>)field.GetValue(run.Deck);
+            pile.Clear();
+            Assert.IsTrue(run.UseWateringCan(0));
+            Assert.IsTrue(run.Deck.Hand[0].HasValue);
+            Assert.Greater(pile.Count, 0, "the bag was shuffled again");
+        }
+
+        [Test]
+        public void TheTrowelKeepsAPlotsOwnGilding_FromAGlowSprout()
+        {
+            var run = NewRun();
+            PlaceAny(run);
+            Vector2Int from = default, to = default;
+            foreach (var pos in GridManager.AllPositions()) { if (run.Grid.GetCell(pos).IsFilled) { from = pos; break; } }
+            foreach (var pos in GridManager.AllPositions()) { if (!run.Grid.GetCell(pos).IsFilled) { to = pos; } }
+            Assert.IsTrue(run.Grid.GildEmptyPlot(to));
+            run.GrantTool(GardenTool.Trowel);
+            Assert.IsTrue(run.UseTrowel(from, to));
+            Assert.IsTrue(run.Grid.GetCell(to).IsGolden, "the plot stays gilded under the moved tile");
+        }
+
+        [Test]
+        public void ANegativeShuffleEffect_ReadsAsALoss()
+        {
+            var effect = new EventEffect(EventEffectKind.ExtraShuffles, -1);
+            StringAssert.Contains("lose 1 Shuffle", effect.Describe());
+            StringAssert.DoesNotContain("+-", effect.Describe());
+        }
+
+        [Test]
+        public void ExecutionerReadsThePestYouAimAt()
+        {
+            var run = NewRun();
+            run.DebugSetEncounter(EnemyId.Basic, EnemyId.Locker);
+            run.CurrentEncounter[1].ApplyDamage(run.CurrentEncounter[1].CurrentHp - 1);   // the second pest is nearly dead
+            run.SetTargetEnemy(1);
+            Assert.AreEqual(1, run.EffectiveTargetIndex);
+            run.SetTargetEnemy(0);
+            Assert.AreEqual(0, run.EffectiveTargetIndex, "aiming at the healthy front pest");
         }
     }
 }

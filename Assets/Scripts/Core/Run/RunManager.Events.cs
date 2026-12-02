@@ -121,6 +121,8 @@ namespace Contigu.Core
                     case EventEffectKind.LoseFertilizer:
                     case EventEffectKind.LevelUpFertilizer: return "You hold no fertilizer.";
                     case EventEffectKind.GrantFertilizer: return "Your fertilizer slots are full.";
+                    case EventEffectKind.GrantTool: return "Your tool belt is full.";
+                    case EventEffectKind.ExtraShuffles: return "You do not have enough Shuffles.";
                     case EventEffectKind.RemoveSeeds: return "Your bag is already as small as it can be.";
                 }
             }
@@ -270,7 +272,7 @@ namespace Contigu.Core
                     return effect.Amount >= 0 ? "+" + effect.Amount + (effect.Amount == 1 ? " seed this round." : " seeds this round.") : effect.Amount + (effect.Amount == -1 ? " seed this round." : " seeds this round.");
                 case EventEffectKind.ExtraShuffles:
                     ShufflesRemaining = Mathf.Max(0, ShufflesRemaining + effect.Amount);
-                    return "+" + effect.Amount + (effect.Amount == 1 ? " Shuffle." : " Shuffles.");
+                    return effect.Amount >= 0 ? "+" + effect.Amount + (effect.Amount == 1 ? " Shuffle." : " Shuffles.") : "You lose " + (-effect.Amount) + (effect.Amount == -1 ? " Shuffle." : " Shuffles.");
                 case EventEffectKind.GrantTool:
                 {
                     var tool = GrantRandomTool();

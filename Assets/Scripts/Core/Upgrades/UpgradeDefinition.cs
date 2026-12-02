@@ -300,7 +300,7 @@ namespace Contigu.Core
 
         public static readonly UpgradeDefinition ExecutionerTile = new UpgradeDefinition(
             UpgradeId.ExecutionerTile, UpgradePool.Grid, "Executioner Sprout",
-            "+30 pts when the front enemy is down to a quarter of its HP or less.", false, UpgradeRarity.Rare);
+            "+30 pts when the pest you aim at is down to a quarter of its HP or less.", false, UpgradeRarity.Rare);
 
         public static readonly UpgradeDefinition SpilloverTile = new UpgradeDefinition(
             UpgradeId.SpilloverTile, UpgradePool.Grid, "Spillover Sprout",

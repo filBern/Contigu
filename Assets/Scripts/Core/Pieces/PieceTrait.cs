@@ -126,7 +126,7 @@ namespace Contigu.Core
         /// <summary>"Hunter Sprout" — +3 pts per enemy still alive.</summary>
         Hunter,
 
-        /// <summary>"Executioner Sprout" — +30 pts when the front enemy is down to a quarter of its HP or less.</summary>
+        /// <summary>"Executioner Sprout" — +30 pts when the pest you aim at is down to a quarter of its HP or less.</summary>
         Executioner,
 
         /// <summary>"Spillover Sprout" — +25 pts when its tile is harvested by a line.</summary>

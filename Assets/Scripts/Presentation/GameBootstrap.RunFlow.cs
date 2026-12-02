@@ -711,6 +711,8 @@ namespace Contigu.Presentation
         {
             _isPlayingPlacementSequence = false;
             _run = run;
+            _activeToolSlot = -1;
+            _trowelFrom = null;
             _run.EventsEnabled = true;   // a story every third round, a pact on the others
             _run.BoostsEnabled = true;   // a boost card when a pest falls
             _run.AttachUnlocks(_unlockState);

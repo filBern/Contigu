@@ -651,6 +651,8 @@ namespace Contigu.Presentation
             _roundSummaryView.Build(mainRoot, _tooltipView);
             _roundSummaryView.GrowthStepPlayed += OnGrowthStepPlayed;
             _roundSummaryView.GrowthFinished += OnGrowthFinished;
+            BuildToolBelt(mainRoot);   // before the screens that cover the garden (end screen, rules, picker): they stay above the belt
+
             _endScreenView = gameObject.AddComponent<EndScreenView>();
             _endScreenView.Build(mainRoot);
 
@@ -662,8 +664,6 @@ namespace Contigu.Presentation
 
             _settingsView = gameObject.AddComponent<SettingsView>();
             _settingsView.Build(mainRoot);
-
-            BuildToolBelt(mainRoot);
 
             _sprigView = gameObject.AddComponent<SprigView>();
             _sprigView.Build(mainRoot);

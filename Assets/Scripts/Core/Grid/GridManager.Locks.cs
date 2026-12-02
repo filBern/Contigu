@@ -261,10 +261,10 @@ namespace Contigu.Core
             var src = _cells[from.x, from.y];
             var dst = _cells[to.x, to.y];
             bool srcOwnGolden = src.IsGolden && !src.IsWeatherGolden;
-            bool dstWeatherGolden = dst.IsWeatherGolden;
+            bool dstGolden = dst.IsGolden;
             CopyFill(src, dst);
-            // A weather-golden plot stays golden where it is; only a tile's own golden stamp travels.
-            dst.IsGolden = dstWeatherGolden || srcOwnGolden;
+            // A plot that is golden (by the weather or a Glow Sprout) stays golden where it is; only a tile's own golden stamp travels.
+            dst.IsGolden = dstGolden || srcOwnGolden;
             src.ClearFill();
             return true;
         }
