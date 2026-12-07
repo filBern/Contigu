@@ -366,7 +366,6 @@ namespace Contigu.Presentation
                 RefreshAll();
                 _shopView.Refresh(_run);
                 _modifierPanelView.Refresh(_run.ActiveModifiers);
-                if (_run.LastEventResult.Count > 0) { _sprigView.Say(string.Join(" ", _run.LastEventResult), SprigMood.Happy, 5f); }   // what the card did, since there is no result screen
             });
         }
 

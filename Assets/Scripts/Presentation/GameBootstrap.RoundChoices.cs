@@ -339,7 +339,6 @@ namespace Contigu.Presentation
                 RefreshAll();
                 RefreshToolBelt();
                 SetStatusText("A boost is yours for the rest of the round.");
-                if (_run.LastEventResult.Count > 0) { _sprigView.Say(string.Join(" ", _run.LastEventResult), SprigMood.Cheer, 5f); }
             });
         }
     }
