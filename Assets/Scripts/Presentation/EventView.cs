@@ -7,8 +7,7 @@ namespace Contigu.Presentation
 {
     /// <summary>
     /// A card in the style of Reign: the situation above, one tall card in the middle that the player drags to the left or to the right; while it leans, the
-    /// side it leans to shows its words on the card and lights a dot over each thing it changes (green gains, red costs), with no luck; two buttons under the
-    /// card take a side for a finger that does not drag. Nothing hints which side is best. After the choice, what happened, then Continue. Used for the
+    /// side it leans to shows its words on the card (green gains, red costs, no luck). Nothing hints which side is best. After the choice, what happened, then Continue. Used for the
     /// story events (every third round), the pacts (end of a round) and the boosts (when a pest falls).
     /// </summary>
     public sealed class EventView : MonoBehaviour
@@ -85,41 +84,16 @@ namespace Contigu.Presentation
 
         private static readonly Color GainColor = new Color(0.10f, 0.42f, 0.22f);
         private static readonly Color CostColor = new Color(0.72f, 0.17f, 0.13f);
-        private const float CardWidth = 380f, CardHeight = 440f, CardTop = 204f;
-
-        // What a card can change, as the icons of the row at the top (like the four of Reign): each lights a dot while the card leans to a side that touches it.
-        private static readonly string[] CategoryNames = { "Pollen", "Seeds", "Pests", "Fertilizers", "Mult", "Tools" };
-        private static readonly string[] CategoryIcons = { "Icons/Pollen", "Icons/Workshop/SeedPack", "Enemies/Basic", "Icons/Workshop/FertilizerPack", "Icons/Growth/Stage_Bloom", "Icons/Workshop/ToolPack" };
+        private const float CardWidth = 400f, CardHeight = 500f, CardTop = 128f;
 
         private SwipeCard _swipe;
         private Text _hint;
         private Image _preview;
         private Text _previewLabel, _previewLines;
-        private Image[,] _dots;       // [category, 0 = gain, 1 = cost]
+        private CanvasGroup _previewGroup;
         private int _previewSide = -1;
 
         private static string Hex(Color c) { return ColorUtility.ToHtmlStringRGB(c); }
-
-        private static int CategoryOf(EventEffect effect)
-        {
-            switch (effect.Kind)
-            {
-                case EventEffectKind.Pollen:
-                case EventEffectKind.PollenHalf: return 0;
-                case EventEffectKind.NextRoundSeeds:
-                case EventEffectKind.RoundSeeds:
-                case EventEffectKind.RemoveSeeds:
-                case EventEffectKind.AddJoker: return 1;
-                case EventEffectKind.NextRoundEnemyHp: return 2;
-                case EventEffectKind.GrantFertilizer:
-                case EventEffectKind.LoseFertilizer:
-                case EventEffectKind.LevelUpFertilizer: return 3;
-                case EventEffectKind.RoundMultBurst:
-                case EventEffectKind.RoundMultRooted:
-                case EventEffectKind.NextRoundMult: return 4;
-                default: return 5;   // Shuffles, tools
-            }
-        }
 
         /// <summary>The side's effects as rich text: the pluses in green first, then the minuses in red (and the reason when the side cannot be taken now).</summary>
         private string SideText(int side)
@@ -158,35 +132,8 @@ namespace Contigu.Presentation
             var top = new Vector2(0.5f, 1f);
             AddText("Kicker", e.Kind == EventKind.Pact ? "The round is won... one more thing before the shop" : e.Kind == EventKind.Boost ? "A pest has fallen..." : "Something happens...", 20, UITheme.TextMuted, 2f, 30f);
 
-            // The row of what a card can change; a dot lights over each one the leaning side touches.
-            _dots = new Image[CategoryNames.Length, 2];
-            float step = 120f, x0 = -step * (CategoryNames.Length - 1) * 0.5f;
-            for (int c = 0; c < CategoryNames.Length; c++)
-            {
-                float cx = x0 + c * step;
-                var icon = UIFactory.CreatePanel(_card, "Category" + c, Color.white);
-                icon.sprite = Resources.Load<Sprite>(CategoryIcons[c]);
-                icon.preserveAspect = true;
-                icon.raycastTarget = false;
-                Place(icon, top, new Vector2(0.5f, 1f), new Vector2(cx, -48f), new Vector2(46f, 46f));
-                var caption = UIFactory.CreateText(_card, "CategoryName" + c, CategoryNames[c], 14, UITheme.TextMuted, TextAnchor.UpperCenter);
-                caption.raycastTarget = false;
-                caption.rectTransform.anchorMin = caption.rectTransform.anchorMax = top;
-                caption.rectTransform.pivot = new Vector2(0.5f, 1f);
-                caption.rectTransform.anchoredPosition = new Vector2(cx, -96f);
-                caption.rectTransform.sizeDelta = new Vector2(step, 20f);
-                for (int k = 0; k < 2; k++)
-                {
-                    var dot = UIFactory.CreatePanel(_card, "Dot" + c + "_" + k, k == 0 ? GainColor : CostColor);
-                    dot.raycastTarget = false;
-                    Place(dot, top, new Vector2(0.5f, 1f), new Vector2(cx + (k == 0 ? -12f : 12f), -34f), new Vector2(12f, 12f));
-                    dot.gameObject.SetActive(false);
-                    _dots[c, k] = dot;
-                }
-            }
-
             // The situation, above the card.
-            var story = AddText("Story", e.Story, 28, UITheme.TextPrimary, 126f, 74f);
+            var story = AddText("Story", e.Story, 28, UITheme.TextPrimary, 40f, 78f);
             story.rectTransform.sizeDelta = new Vector2(-260f, 74f);
 
             // The card to drag: the garden speaking (Sprig), and its name underneath.
@@ -213,7 +160,7 @@ namespace Contigu.Presentation
             nameplate.resizeTextMaxSize = nameplate.fontSize;
 
             // What the leaning side says, on the top of the card (it fades in as the card leans, like the words of Reign).
-            _preview = UIFactory.CreatePanel(card.transform, "Preview", new Color(UITheme.Background.r, UITheme.Background.g, UITheme.Background.b, 0f));
+            _preview = UIFactory.CreatePanel(card.transform, "Preview", new Color(UITheme.Background.r, UITheme.Background.g, UITheme.Background.b, 0.97f));
             _preview.raycastTarget = false;
             Place(_preview, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -8f), new Vector2(CardWidth - 16f, 172f));
             _previewLabel = UIFactory.CreateText(_preview.transform, "Label", "", 30, UITheme.Ink, TextAnchor.UpperCenter);
@@ -236,6 +183,8 @@ namespace Contigu.Presentation
             _previewLines.resizeTextForBestFit = true;
             _previewLines.resizeTextMinSize = 11;
             _previewLines.resizeTextMaxSize = _previewLines.fontSize;
+            _previewGroup = _preview.gameObject.AddComponent<CanvasGroup>();
+            _previewGroup.blocksRaycasts = false;
             SetPreviewAlpha(0f);
 
             _swipe = card.gameObject.AddComponent<SwipeCard>();
@@ -247,27 +196,6 @@ namespace Contigu.Presentation
 
             _hint = AddText("Hint", "Drag the card to the left or to the right.", 18, UITheme.TextMuted, CardTop + CardHeight + 6f, 28f);
 
-            // Under the card: the two sides by name, for a finger that does not drag (a tap takes the side).
-            float rowTop = CardTop + CardHeight + 40f;
-            for (int side = 0; side < 2; side++)
-            {
-                bool available = _run.IsEventOptionAvailable(side);
-                var button = UIFactory.CreateButton(_card, "Side" + side, "", UISprites.Garden("WoodLight") ?? UISprites.CardBackground, 14);
-                PlotButtonDecor.Suppress(button);
-                var rect = button.GetComponent<RectTransform>();
-                rect.anchorMin = rect.anchorMax = top;
-                rect.pivot = new Vector2(0.5f, 1f);
-                rect.anchoredPosition = new Vector2(side == 0 ? -230f : 230f, -rowTop);
-                rect.sizeDelta = new Vector2(400f, MobileSetup.TouchMin(60f));
-                button.interactable = available;
-                var label = button.GetComponentInChildren<Text>();
-                label.text = side == 0 ? "< " + e.Options[0].Label : e.Options[1].Label + " >";
-                label.fontSize = UITheme.Scaled(24);
-                label.resizeTextMaxSize = UITheme.Scaled(24);
-                int captured = side;
-                button.onClick.AddListener(() => { if (_swipe != null) { _swipe.Commit(captured == 0 ? -1 : 1); } });
-            }
-
             if (_run.NoEventSideAvailable)
             {
                 // Neither side can be taken (it asks for what the run does not have): the card may pass, so nothing is ever stuck on it.
@@ -277,7 +205,7 @@ namespace Contigu.Presentation
                 var pr = pass.GetComponent<RectTransform>();
                 pr.anchorMin = pr.anchorMax = top;
                 pr.pivot = new Vector2(0.5f, 1f);
-                pr.anchoredPosition = new Vector2(0f, -(rowTop + 70f));
+                pr.anchoredPosition = new Vector2(0f, -(CardTop + CardHeight + 44f));
                 pr.sizeDelta = new Vector2(280f, MobileSetup.TouchMin(60f));
                 pass.onClick.AddListener(() =>
                 {
@@ -299,13 +227,11 @@ namespace Contigu.Presentation
 
         private void SetPreviewAlpha(float a)
         {
-            if (_preview == null) { return; }
-            var bg = _preview.color; bg.a = 0.95f * a; _preview.color = bg;
-            var l = _previewLabel.color; l.a = a; _previewLabel.color = l;
-            var t = _previewLines.color; t.a = a; _previewLines.color = t;
+            // A CanvasGroup, not the text colors: the rich-text color tags of the lines carry their own opaque color.
+            if (_previewGroup != null) { _previewGroup.alpha = a; }
         }
 
-        /// <summary>The card leans (-1 left, +1 right, 0 at rest): the side it leans to speaks on the card and lights its dots.</summary>
+        /// <summary>The card leans (-1 left, +1 right, 0 at rest): the side it leans to speaks on the card.</summary>
         private void LeanTowards(float lean)
         {
             if (_preview == null || _run == null || _run.PendingEvent == null) { return; }
@@ -316,51 +242,9 @@ namespace Contigu.Presentation
                 _previewSide = side;
                 _previewLabel.text = _run.PendingEvent.Options[side].Label;
                 _previewLines.text = SideText(side);
-                SetDots(side);
             }
-            if (strength <= 0f) { _previewSide = -1; SetDots(-1); }
+            if (strength <= 0f) { _previewSide = -1; }
             SetPreviewAlpha(strength);
-        }
-
-        /// <summary>Lights, over the icons of what the side changes, a green dot for each gain and a red one for each cost (the bigger the dot, the bigger the change).</summary>
-        private void SetDots(int side)
-        {
-            if (_dots == null) { return; }
-            var size = new float[_dots.GetLength(0), 2];
-            if (side >= 0)
-            {
-                foreach (var effect in _run.PendingEvent.Options[side].Outcomes[0].Effects)
-                {
-                    int c = CategoryOf(effect), k = effect.IsGain ? 0 : 1;
-                    float big = Mathf.Abs(effect.Amount) >= BigChange(effect.Kind) ? 18f : 12f;
-                    size[c, k] = Mathf.Max(size[c, k], big);
-                }
-            }
-            for (int c = 0; c < _dots.GetLength(0); c++)
-            {
-                for (int k = 0; k < 2; k++)
-                {
-                    var dot = _dots[c, k];
-                    if (dot == null) { continue; }
-                    dot.gameObject.SetActive(size[c, k] > 0f);
-                    if (size[c, k] > 0f) { dot.rectTransform.sizeDelta = new Vector2(size[c, k], size[c, k]); }
-                }
-            }
-        }
-
-        private static int BigChange(EventEffectKind kind)
-        {
-            switch (kind)
-            {
-                case EventEffectKind.Pollen: return 10;
-                case EventEffectKind.NextRoundSeeds:
-                case EventEffectKind.RoundSeeds:
-                case EventEffectKind.RemoveSeeds: return 3;
-                case EventEffectKind.NextRoundEnemyHp: return 20;
-                case EventEffectKind.NextRoundMult:
-                case EventEffectKind.RoundMultBurst: return 3;
-                default: return 2;
-            }
         }
 
         private void Choose(int index)
@@ -372,7 +256,7 @@ namespace Contigu.Presentation
             SfxManager.Play(SfxId.LueurGain);
             _swipe = null;
             _preview = null;
-            _dots = null;
+            _previewGroup = null;
             _hint = null;
             Clear();
             AddText("Kicker", "And so...", 20, UITheme.TextMuted, 6f, 34f);
