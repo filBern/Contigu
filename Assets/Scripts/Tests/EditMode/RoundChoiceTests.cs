@@ -171,9 +171,11 @@ namespace Contigu.Tests
             var run = NewRun();
             run.EventsEnabled = true;
             run.DebugForceRoundComplete();
+            run.DebugSetPendingEvent(PactCatalog.IdFor(7, 9));   // pacts are no longer rolled at a round's end (one story event per round): forced here
             Assert.AreEqual(EventKind.Pact, run.PendingEvent.Kind);
             int pactId = run.PendingEvent.Id;
             var snapshot = RunSnapshot.FromText(run.CheckpointSnapshot.ToText());
+            snapshot.PendingEventId = pactId;   // the checkpoint was taken when the shop opened, before the pact was forced
             var resumed = RunManager.Restore(snapshot, new SystemRandomProvider(9));
             Assert.AreEqual(pactId, resumed.PendingEvent.Id, "the same two pacts after a resume");
             Assert.AreEqual(2, resumed.PendingEvent.Options.Length);

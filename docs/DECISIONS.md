@@ -10166,3 +10166,8 @@ Demande de l'auteur : un agent de revue de code C# spécialisé. `.claude/agents
 - Bulle de Sprig (2026-12-07) : dessinée au-dessus du bouton Menu (tri 101 > 100) et son texte rétrécit au lieu d'être coupé (« Next round: +2 Mult on every… »). Non vérifié dans Unity.
 - Plus de commentaire de Sprig après une carte (2026-12-07) : le retour est direct, sans texte de résultat.
 - **Images itch.io au style cahier (2026-12-07)** : `Design/Itch/build_itch.js` refait (papier réglé des saisons, encre, tuiles et Sprig-pot du jeu, plus de fond bleu nuit), nouvelle image `08b-screenshot-cards.png` (cartes à swiper). Régénérées dans `Design/Itch/out/` et copiées dans `upload/`. Toujours des illustrations : les 04 et 05 sont à remplacer par de vraies captures du build avant de rendre la page publique.
+
+## 2026-12-07 — Un événement par manche, plus de boost
+- `RunConfig.EventRoundInterval` passe de 3 à 1 : la carte « Something happens » (24 événements) clôt **chaque manche** sauf la dernière. Les pactes ne sont plus tirés (le code et les 22 pactes restent, joués seulement par `DebugSetPendingEvent`).
+- Les **boosts après un nuisible tué** sont retirés du jeu (`BoostsEnabled` reste faux en jeu et dans le simulateur ; le code et ses tests restent).
+- Équilibre à remesurer (11 cartes d'événement par partie au lieu de ~4 événements et 7 pactes). Non vérifié dans Unity.

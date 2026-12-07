@@ -113,7 +113,7 @@ namespace Contigu.RunSim
         {
             var run = new RunManager(new SystemRandomProvider(seed), _challenge);
             run.EventsEnabled = WithEvents || WithChoices;
-            run.BoostsEnabled = WithChoices;
+            run.BoostsEnabled = false;   // the game no longer offers boosts: one event ends every round
             if (Calibrating) { run.AttachUnlocks(new UnlockState(everythingAvailable: true)); LastTracker = run.Unlocks; }
             else if (Unlocks != null) { run.AttachUnlocks(Unlocks); }
             if (Setup != null) { Setup(run); }

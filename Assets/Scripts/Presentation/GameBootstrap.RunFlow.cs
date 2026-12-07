@@ -714,7 +714,7 @@ namespace Contigu.Presentation
             _activeToolSlot = -1;
             _trowelFrom = null;
             _run.EventsEnabled = true;   // a story every third round, a pact on the others
-            _run.BoostsEnabled = true;   // a boost card when a pest falls
+            _run.BoostsEnabled = false;   // no boost card when a pest falls any more (the feature stays in the Core); one story event ends every round instead
             _run.AttachUnlocks(_unlockState);
             _runUnlocks.Clear();
             CollectNewUnlocks();

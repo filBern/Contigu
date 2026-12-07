@@ -46,7 +46,7 @@ namespace Contigu.Core
             }
             if ((CurrentRoundIndex + 1) % RunConfig.EventRoundInterval != 0)
             {
-                // The rounds between two events end on a pact instead: one card before every shop.
+                // The rounds between two events end on a pact instead (only reachable when EventRoundInterval is above 1).
                 PendingEvent = PactCatalog.BuildOffer(_rng);
                 return;
             }

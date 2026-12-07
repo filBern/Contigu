@@ -14,8 +14,8 @@ namespace Contigu.Core
         public const int FirstRoundBudget = 20;
         /// <summary>Extra Pollen at the end of the first round: every unused seed pays 1 Pollen, so the smaller first budget would otherwise cost about this much over a run. (Static so the simulator can try other values.)</summary>
         public static int FirstRoundPollenBonus = 30;
-        /// <summary>An event ("something happens") opens the shop after every this-many-th cleared round (3, 6, 9...).</summary>
-        public const int EventRoundInterval = 3;
+        /// <summary>An event ("something happens") opens the shop after every this-many-th cleared round: 1 = after every round except the last (pacts, offered between events when this was 3, are no longer rolled).</summary>
+        public const int EventRoundInterval = 1;
 
         /// <summary>
         /// Boss round mechanic: every <see cref="BossLockPiecesInterval"/>
