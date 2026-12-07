@@ -20,7 +20,7 @@ Tout ce qui est dans `out/` est généré par `build_itch.js` à partir des asse
 
 ## Thème de la page (Edit game → Theme)
 
-- Background color `#12304a` · Text `#fff7e8` · Links `#ffe9a8` · Button `#4e9a45` · Button text `#ffffff`
+- Background color `#ecdfc3` · Text `#2a2420` · Links `#b8322a` · Button `#3f8f3a` · Button text `#fff7e8`
 - Layout : sidebar à droite ; embed en haut, description dessous.
 
 ## Réglages du projet

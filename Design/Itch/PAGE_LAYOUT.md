@@ -6,7 +6,7 @@ Le schéma `out/page-layout-guide.png` montre la page finie. Les numéros ci-des
 
 | N° | Bloc | Quoi mettre | Où (itch.io) |
 |---|---|---|---|
-| 1 | **Fond qui encadre le jeu** (à la place du banner) | `background-embed-1920x1080.png` : logo, Sprig, tuiles et nuisibles sur les côtés, colonne centrale sombre | Edit game → Theme → Background image (none, top center, fixed) ; banner laissé vide |
+| 1 | **Fond qui encadre le jeu** (à la place du banner) | `background-embed-1920x1080.png` : logo, Sprig, tuiles et nuisibles sur les côtés, colonne centrale claire (papier) | Edit game → Theme → Background image (none, top center, fixed) ; banner laissé vide |
 | 2 | **Le jeu** | Embed HTML5 (1280×800, plein écran au clic) | Uploads + Embed options |
 | 3 | **Colonne de droite** | Cover `cover-630x500@2x.png`, statut, plateformes, genre, tags | Cover image, Metadata, Tags |
 | 4 | **Accroche** (les 2 premières lignes sont ce qu'on lit avant de défiler) | Titre, devise, 2 phrases | Description |
@@ -78,7 +78,7 @@ Design, code and art: Félix Bernier. Fonts: Digitalt and Patrick Hand (SIL Open
 ## Dans les réglages (rappel)
 Short description : `A garden-puzzle roguelike: plant seeds, harvest lines, grow a build, outlast the pests.`
 Tags : `puzzle`, `roguelike`, `deckbuilder`, `block-puzzle`, `cute`, `casual`, `strategy`, `touch-friendly`, `singleplayer`, `short`.
-Thème : fond `#12304a`, texte `#fff7e8`, liens `#ffe9a8`, bouton `#4e9a45`. Voir `PAGE.md` pour le reste des réglages et la checklist.
+Thème : fond `#ecdfc3`, texte `#2a2420`, liens `#b8322a`, bouton `#3f8f3a` (texte `#fff7e8`). Voir `PAGE.md` pour le reste des réglages et la checklist.
 
 ## Devlog n°1 (à publier avec le premier build)
 ```markdown
