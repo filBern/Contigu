@@ -528,6 +528,13 @@ namespace Contigu.Presentation
 
         private bool _shopMenuWanted;
 
+        /// <summary>Takes the shop's Menu button away at once (it sits above every overlay, the page turn included, so it must go before the page comes down).</summary>
+        public void HideShopMenuNow()
+        {
+            _shopMenuWanted = false;
+            if (_shopMenuButton != null) { _shopMenuButton.SetActive(false); }
+        }
+
         /// <summary>While this returns true (the Seed bag screen is open) the shop's Menu button steps aside: it would sit on top of that screen.</summary>
         public Func<bool> MenuHiddenWhen;
         private float _boardPanelY;

@@ -871,6 +871,7 @@ namespace Contigu.Presentation
                 return;
             }
             SaveCheckpoint();
+            _shopView.HideShopMenuNow();   // the Menu button (sorting 100) would stay visible over the page turn
             // Turn the page (see PageTurn): the round is set up behind it, then revealed.
             PageTurn.Play(this, _mainRoot.GetComponentInParent<Canvas>().rootCanvas.transform, () =>
             {

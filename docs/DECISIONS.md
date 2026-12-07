@@ -10171,3 +10171,4 @@ Demande de l'auteur : un agent de revue de code C# spécialisé. `.claude/agents
 - `RunConfig.EventRoundInterval` passe de 3 à 1 : la carte « Something happens » (24 événements) clôt **chaque manche** sauf la dernière. Les pactes ne sont plus tirés (le code et les 22 pactes restent, joués seulement par `DebugSetPendingEvent`).
 - Les **boosts après un nuisible tué** sont retirés du jeu (`BoostsEnabled` reste faux en jeu et dans le simulateur ; le code et ses tests restent).
 - Équilibre à remesurer (11 cartes d'événement par partie au lieu de ~4 événements et 7 pactes). Non vérifié dans Unity.
+- Bouton Menu de la boutique (2026-12-07) : masqué dès qu'on quitte la boutique, avant l'animation de page (`ShopView.HideShopMenuNow`), car son tri (100) le laissait visible par-dessus. Non vérifié dans Unity.
