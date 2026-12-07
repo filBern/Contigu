@@ -99,6 +99,10 @@ namespace Contigu.Presentation
             text.rectTransform.offsetMin = new Vector2(22f, 14f);
             text.rectTransform.offsetMax = new Vector2(-18f, -14f);
             text.verticalOverflow = VerticalWrapMode.Truncate;
+            // A long line shrinks to fit the bubble instead of being cut off.
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 11;
+            text.resizeTextMaxSize = text.fontSize;
             return portrait;
         }
 
@@ -107,6 +111,10 @@ namespace Contigu.Presentation
             // Toast: small, never blocks clicks.
             _toastPortrait = BuildSpeaker(parent, "SprigToast", ToastPortraitSize, BubbleWidthToast, 16, out _toastText, out _toastRoot);
             _toastRoot.anchoredPosition = new Vector2(12f, 8f);
+            // Above the always-on-top Menu button (sorting 100): a comment of Sprig is never half hidden behind it.
+            var toastCanvas = _toastRoot.gameObject.AddComponent<Canvas>();
+            toastCanvas.overrideSorting = true;
+            toastCanvas.sortingOrder = 101;
             _toastGroup = _toastRoot.gameObject.AddComponent<CanvasGroup>();
             _toastRoot.gameObject.SetActive(false);
 
