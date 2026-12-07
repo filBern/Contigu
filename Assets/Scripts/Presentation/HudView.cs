@@ -408,7 +408,7 @@ namespace Contigu.Presentation
                 targetMark.sprite = Resources.Load<Sprite>("Icons/TargetMark");
                 targetMark.preserveAspect = true;
                 targetMark.raycastTarget = false;
-                SpriteFlipbook.Attach(targetMark, "Icons");
+                SpriteFlipbook.Attach(targetMark, "Icons", 1.33f); // the reticle boils 33 % faster than the other drawings
                 targetMark.rectTransform.anchorMin = new Vector2(0.5f, 1f);
                 targetMark.rectTransform.anchorMax = new Vector2(0.5f, 1f);
                 targetMark.rectTransform.pivot = new Vector2(0.5f, 0.5f);

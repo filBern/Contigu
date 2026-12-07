@@ -10149,3 +10149,6 @@ Demande de l'auteur : un agent de revue de code C# spécialisé. `.claude/agents
 - Texte d'un effet « Shuffles » négatif corrigé (« lose 1 Shuffle ») ; raisons de blocage de GrantTool ; Bourreau lit « the pest you aim at ».
 - Animations : garde mouvement réduit, routines robustes à la fin de partie. Non vérifié dans Unity.
 - Tests : 707 (pacte forcé, décodage pacte par pacte, boosts comparés à un témoin, Cisailles verrouillé/Bastion, Épouvantail sans nuisible, Arrosoir pioche vide, Truelle + terrain doré).
+
+## 2026-12-07 — Réticule de cible 33 % plus rapide
+- `SpriteFlipbook.Attach(..., speed)` : le réticule de cible boue à 1,33× (les autres dessins inchangés). Non vérifié dans Unity.

@@ -21,15 +21,17 @@ namespace Contigu.Presentation
         private Sprite _lastSet;
         private Sprite[] _frames;
         private float _phase;
+        private float _speed = 1f;
 
         /// <summary>Attaches the flipbook; <paramref name="folder"/> is the Resources folder holding the &lt;Name&gt;_1 / &lt;Name&gt;_2 siblings of the sprite (enemy portraits by default).</summary>
-        public static void Attach(Image image, string folder = "Enemies")
+        public static void Attach(Image image, string folder = "Enemies", float speed = 1f)
         {
             if (image != null && image.GetComponent<SpriteFlipbook>() == null)
             {
                 var flipbook = image.gameObject.AddComponent<SpriteFlipbook>();
                 flipbook._image = image;
                 flipbook._folder = folder;
+                flipbook._speed = speed > 0f ? speed : 1f;
             }
         }
 
@@ -72,7 +74,7 @@ namespace Contigu.Presentation
                 return;
             }
             // Never index out of range, whatever the clock or the frame count (a flipbook only ever decorates: worst case it stays on its first drawing).
-            int tick = Mathf.FloorToInt((Time.unscaledTime + _phase) / FrameSeconds);
+            int tick = Mathf.FloorToInt((Time.unscaledTime + _phase) * _speed / FrameSeconds);
             int step = MotionSettings.Reduced ? 0 : Order[((tick % Order.Length) + Order.Length) % Order.Length];
             if (step < 0 || step >= _frames.Length)
             {
