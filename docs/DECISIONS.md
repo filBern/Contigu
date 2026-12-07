@@ -10173,3 +10173,6 @@ Demande de l'auteur : un agent de revue de code C# spécialisé. `.claude/agents
 - Équilibre à remesurer (11 cartes d'événement par partie au lieu de ~4 événements et 7 pactes). Non vérifié dans Unity.
 - Bouton Menu de la boutique (2026-12-07) : masqué dès qu'on quitte la boutique, avant l'animation de page (`ShopView.HideShopMenuNow`), car son tri (100) le laissait visible par-dessus. Non vérifié dans Unity.
 - Mesure avec un événement par manche (planner prof. 2, 400 parties, graine 1, `--choices`) : Spring 12,5 %, Winter 8,5 %, Summer 6,3 %, Autumn 10,0 %, Orchard 6,5 %, Greenhouse 4,8 % (avant : 13 / 13 / 7,3 / 16 / 8,8 / 6,8). Winter et Autumn sortent du bruit (−4,5 et −6 points) : les boosts retirés valaient de la puissance, et le bot choisit les côtés au hasard. Pas de réglage fait.
+
+## 2026-12-07 — Le réticule attend la mort du ravageur ciblé
+Quand le ravageur visé meurt sur ce coup, le réticule reste sur lui jusqu'à la fin du décompte des points et du fondu de mort (`HudView.HoldTarget` / `ReleaseTarget`), puis passe au suivant. Libéré aussi dans le `finally` de la séquence de pose. Présentation seulement, non vérifié dans Unity.

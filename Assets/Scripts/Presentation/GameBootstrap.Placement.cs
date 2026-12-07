@@ -248,6 +248,10 @@ namespace Contigu.Presentation
             // pre-placement values until PlayPlacementSequence catches them
             // up in step with each popup — same hold-back for the targeted
             // enemy's HP, drained only once DrainComboIntoDamage runs.
+            if (damagedEnemyIndex >= 0 && enemyHpAfter <= 0)
+            {
+                _hudView.HoldTarget();
+            }
             _hudView.Refresh(_run);
             _hudView.SetLueur(lueurBefore);
             _hudView.SetScores(roundScoreBefore, _run.CurrentQuota);
@@ -1072,6 +1076,7 @@ namespace Contigu.Presentation
                 {
                     _gridView.RefreshCells(outcome.Placement.PlacedCells);
                 }
+                _hudView.ReleaseTarget(_run);
                 _isPlayingPlacementSequence = false;
                 _handView.SetInteractable(true);
                 RefreshShuffleButton();
@@ -1509,6 +1514,7 @@ namespace Contigu.Presentation
                 yield return PlayHitStop(EnemyCatalog.Get(identity).Role == EnemyRole.Boss ? 0.2f : 0.11f);
                 yield return new WaitForSeconds(0.25f);
                 yield return _hudView.FadeOutEnemySlot(enemyIndex, 0.3f);
+                _hudView.ReleaseTarget(_run);
             }
         }
 
