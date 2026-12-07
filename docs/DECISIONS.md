@@ -10176,3 +10176,6 @@ Demande de l'auteur : un agent de revue de code C# spécialisé. `.claude/agents
 
 ## 2026-12-07 — Le réticule attend la mort du ravageur ciblé
 Quand le ravageur visé meurt sur ce coup, le réticule reste sur lui jusqu'à la fin du décompte des points et du fondu de mort (`HudView.HoldTarget` / `ReleaseTarget`), puis passe au suivant. Libéré aussi dans le `finally` de la séquence de pose. Présentation seulement, non vérifié dans Unity.
+
+## 2026-12-07 — Animations de la carte d'événement
+Apparition : la page se fond et la carte tombe d'en haut avec un petit rebond (ease-out-back, 0,5 s) ; le swipe se déverrouille une fois posée. Sortie vers la boutique : le tour de page (`PageTurn`), la carte est retirée et la boutique mise à jour sous les gribouillis. Mouvement réduit : ni chute ni tour de page (affichage direct). Présentation seulement, non vérifié dans Unity.

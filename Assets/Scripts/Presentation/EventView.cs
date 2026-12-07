@@ -16,6 +16,8 @@ namespace Contigu.Presentation
         private RectTransform _card;
         private RunManager _run;
         private Action _onResolved;
+        private CanvasGroup _group;
+        private Coroutine _intro;
 
         public bool IsVisible
         {
@@ -30,6 +32,7 @@ namespace Contigu.Presentation
             _card = UIFactory.CreateUIObject("Card", _root);
             _card.anchorMin = _card.anchorMax = _card.pivot = new Vector2(0.5f, 0.5f);
             _card.sizeDelta = new Vector2(1100f, 780f);
+            _group = overlay.gameObject.AddComponent<CanvasGroup>();
             _root.gameObject.SetActive(false);
             return _root;
         }
@@ -41,7 +44,46 @@ namespace Contigu.Presentation
 
         public void Hide()
         {
+            if (_intro != null) { StopCoroutine(_intro); _intro = null; }
+            if (_group != null) { _group.alpha = 1f; }
+            if (_card != null) { _card.anchoredPosition = Vector2.zero; _card.localRotation = Quaternion.identity; }
             if (_root != null) { _root.gameObject.SetActive(false); }
+        }
+
+        /// <summary>Appearance: the page fades in while the card drops in from above and settles with a small bounce; the swipe unlocks once it has landed.</summary>
+        private System.Collections.IEnumerator Intro(bool unlockSwipe)
+        {
+            const float Fade = 0.22f, Drop = 0.5f;
+            float t = 0f;
+            _group.alpha = 0f;
+            while (t < Drop)
+            {
+                t += Time.unscaledDeltaTime;
+                _group.alpha = Mathf.Clamp01(t / Fade);
+                float p = Mathf.Clamp01(t / Drop);
+                float c1 = 1.70158f, c3 = c1 + 1f;
+                float eased = 1f + c3 * Mathf.Pow(p - 1f, 3f) + c1 * Mathf.Pow(p - 1f, 2f);   // ease-out-back
+                _card.anchoredPosition = new Vector2(0f, (1f - eased) * 700f);
+                _card.localRotation = Quaternion.Euler(0f, 0f, (1f - eased) * -6f);
+                yield return null;
+            }
+            _group.alpha = 1f;
+            _card.anchoredPosition = Vector2.zero;
+            _card.localRotation = Quaternion.identity;
+            if (unlockSwipe && _swipe != null) { _swipe.Interactable = true; }
+            _intro = null;
+        }
+
+        /// <summary>Leaving: the page turns (doodles pop over the screen), and the card goes away under it; the shop is revealed as the doodles pop back out.</summary>
+        private void Leave()
+        {
+            var canvas = _root != null ? _root.GetComponentInParent<Canvas>() : null;
+            PageTurn.Play(this, canvas != null ? canvas.rootCanvas.transform : null, () =>
+            {
+                Hide();
+                Clear();
+                if (_onResolved != null) { _onResolved(); }
+            });
         }
 
         /// <summary>Shows the run's pending event; <paramref name="onResolved"/> runs once the player has chosen and pressed Continue.</summary>
@@ -58,6 +100,13 @@ namespace Contigu.Presentation
             _root.gameObject.SetActive(true);
             _root.SetAsLastSibling();
             BuildChoices();
+            if (_group != null) { _group.alpha = 1f; }
+            if (!MotionSettings.Reduced && _swipe != null)
+            {
+                bool unlock = _swipe.Interactable;
+                _swipe.Interactable = false;
+                _intro = StartCoroutine(Intro(unlock));
+            }
         }
 
         private void Clear()
@@ -215,8 +264,7 @@ namespace Contigu.Presentation
                 {
                     if (_run != null && _run.DismissBlockedEvent())
                     {
-                        Hide();
-                        if (_onResolved != null) { _onResolved(); }
+                        Leave();
                     }
                 });
             }
@@ -282,9 +330,7 @@ namespace Contigu.Presentation
             _previewGroup = null;
             _hint = null;
             // No result screen: straight back to the shop (or the round); what happened is told by the caller's status line (LastEventResult).
-            Hide();
-            Clear();
-            if (_onResolved != null) { _onResolved(); }
+            Leave();
         }
     }
 }
