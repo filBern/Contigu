@@ -408,5 +408,23 @@ namespace Contigu.Tests
                 }
             }
         }
+
+        [Test]
+        public void EveryCardNamesAScene_AndTheStoryEventsAllHaveTheirOwn()
+        {
+            var seen = new HashSet<string>();
+            foreach (var e in EventCatalog.All)
+            {
+                Assert.IsFalse(string.IsNullOrEmpty(e.Art), e.Title);
+                Assert.IsTrue(seen.Add(e.Art), e.Title + ": its own scene");
+            }
+            for (int a = 1; a <= PactCatalog.Count; a++)
+            {
+                var card = PactCatalog.Build(PactCatalog.IdFor(a, a % PactCatalog.Count + 1));
+                StringAssert.StartsWith("Pact", card.Art);
+            }
+            var rng = new SystemRandomProvider(2);
+            for (int n = 0; n < 30; n++) { StringAssert.StartsWith("Boost", BoostCatalog.BuildOffer(rng, true).Art); }
+        }
     }
 }

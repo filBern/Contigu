@@ -193,6 +193,8 @@ namespace Contigu.Core
         public readonly EventOption[] Options;
         /// <summary>A story event by default; pacts and boosts are built by <see cref="PactCatalog"/> / <see cref="BoostCatalog"/>.</summary>
         public EventKind Kind { get; internal set; }
+        /// <summary>Name of the card's scene in Resources/Scenes (three drawings: Name, Name_1, Name_2); empty for none.</summary>
+        public string Art { get; internal set; } = "";
 
         public EventDefinition(int id, string title, string story, params EventOption[] options)
         {
@@ -200,6 +202,7 @@ namespace Contigu.Core
             Title = title;
             Story = story;
             Options = options;
+            Art = id >= 1 && id <= 99 ? "Event_" + id.ToString("00") : "";
         }
     }
 }

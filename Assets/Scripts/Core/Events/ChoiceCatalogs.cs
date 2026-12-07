@@ -112,6 +112,7 @@ namespace Contigu.Core
             }
             var card = new EventDefinition(eventId, "A bargain with the garden", Situations[(a + b) % Situations.Length], options.ToArray());
             card.Kind = EventKind.Pact;
+            card.Art = "Pact" + "ABCDE"[(a + b) % Situations.Length];
             return card;
         }
     }
@@ -174,6 +175,7 @@ namespace Contigu.Core
             }
             var card = new EventDefinition(EventIdBase, "The garden gives back", "A pest has fallen. The garden offers two gifts, each with a price. Take one for the rest of the round.", options.ToArray());
             card.Kind = EventKind.Boost;
+            card.Art = options.Count > 0 && options[0].Label == "Pollen Burst" ? "BoostC" : (options.Count > 0 && options[0].Label.Length % 2 == 0 ? "BoostA" : "BoostB");
             return card;
         }
     }
