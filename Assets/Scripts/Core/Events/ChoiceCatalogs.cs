@@ -3,9 +3,9 @@ using System.Collections.Generic;
 namespace Contigu.Core
 {
     /// <summary>
-    /// Pacts: at the end of a round (before the shop) the garden offers three bargains for the NEXT round, plus the free way out. Each pact is a fixed
-    /// list of effects (no luck): what you read is what you get. A pact card is an <see cref="EventDefinition"/> whose id encodes its three pacts
-    /// (so it is saved and restored like any pending event).
+    /// Pacts: at the end of a round (before the shop) the garden offers two bargains for the NEXT round, one to swipe left and one to swipe right (no way
+    /// out: a card always takes a side). Each pact is a fixed list of effects with at least one plus and one minus (no luck): what you read is what you get.
+    /// A pact card is an <see cref="EventDefinition"/> whose id encodes its two pacts (so it is saved and restored like any pending event).
     /// </summary>
     public static class PactCatalog
     {
@@ -50,11 +50,21 @@ namespace Contigu.Core
 
         public static int Count { get { return Pacts.Length; } }
 
-        /// <summary>The event id of the pact card holding pacts <paramref name="a"/>, <paramref name="b"/> and <paramref name="c"/> (1-based pact ids, each at most 31).</summary>
-        public static int IdFor(int a, int b, int c)
+        /// <summary>The event id of the pact card holding pacts <paramref name="a"/> (left) and <paramref name="b"/> (right) (1-based pact ids, each at most 31).
+        /// <paramref name="c"/> is the third pact of the old three-way cards: kept in saved ids, ignored when a card is built.</summary>
+        public static int IdFor(int a, int b, int c = 0)
         {
             return EventIdBase + a * 1024 + b * 32 + c;
         }
+
+        private static readonly string[] Situations =
+        {
+            "The field is quiet. Two voices from the soil offer you a deal for the next round.",
+            "A crow and a mole, on either side of the path, each hold out a bargain.",
+            "The wind carries two offers over the fence. You can only listen to one.",
+            "Two lanterns light up in the dusk, each over a different deal.",
+            "Your own seed bag whispers two ways to spend the next round.",
+        };
 
         /// <summary>Every pact as it reads on the card (name, Pollen it needs, what it does): for the wiki and the docs.</summary>
         public static IReadOnlyList<(string Name, int RequiredPollen, string Text)> Describe()
@@ -72,27 +82,27 @@ namespace Contigu.Core
             return eventId >= EventIdBase && eventId < 200000;
         }
 
-        /// <summary>Three different pacts drawn at random, plus "Decline".</summary>
+        /// <summary>Two different pacts drawn at random (one for each swipe); when the first one asks for Pollen, the second never does, so a side is always open.</summary>
         public static EventDefinition BuildOffer(IRandomProvider rng)
         {
+            int a = rng.Next(Pacts.Length);
             var pool = new List<int>();
-            for (int i = 0; i < Pacts.Length; i++) { pool.Add(i + 1); }
-            var picked = new int[3];
-            for (int n = 0; n < 3; n++)
+            for (int i = 0; i < Pacts.Length; i++)
             {
-                int k = rng.Next(pool.Count);
-                picked[n] = pool[k];
-                pool.RemoveAt(k);
+                if (i == a) { continue; }
+                if (Pacts[a].RequiredPollen > 0 && Pacts[i].RequiredPollen > 0) { continue; }
+                pool.Add(i);
             }
-            return Build(IdFor(picked[0], picked[1], picked[2]));
+            int b = pool[rng.Next(pool.Count)];
+            return Build(IdFor(a + 1, b + 1));
         }
 
-        /// <summary>The pact card for an id made by <see cref="BuildOffer"/>; null when the id does not decode to three known pacts.</summary>
+        /// <summary>The pact card for an id made by <see cref="BuildOffer"/>; null when the id does not decode to two known pacts.</summary>
         public static EventDefinition Build(int eventId)
         {
             int code = eventId - EventIdBase;
-            int a = code / 1024, b = (code / 32) % 32, c = code % 32;
-            int[] ids = { a, b, c };
+            int a = code / 1024, b = (code / 32) % 32;
+            int[] ids = { a, b };
             var options = new List<EventOption>();
             foreach (int id in ids)
             {
@@ -100,16 +110,15 @@ namespace Contigu.Core
                 var pact = Pacts[id - 1];
                 options.Add(new EventOption(pact.Name, pact.RequiredPollen, new EventOutcome(1, pact.Effects)));
             }
-            options.Add(new EventOption("Decline", 0, new EventOutcome(1, new EventEffect[0])));
-            var card = new EventDefinition(eventId, "A bargain with the garden", "Before the shop: the garden offers a deal for the next round. Take one, or decline.", options.ToArray());
+            var card = new EventDefinition(eventId, "A bargain with the garden", Situations[(a + b) % Situations.Length], options.ToArray());
             card.Kind = EventKind.Pact;
             return card;
         }
     }
 
     /// <summary>
-    /// Boosts: when a pest falls and the round goes on, the garden gives back: pick 1 of 3. Every option is a pure advantage for the rest of the round
-    /// (no luck, no cost), so the choice is which one the round needs most. Not saved (it lives inside a round).
+    /// Boosts: when a pest falls and the round goes on, the garden gives back: swipe for one of two, each a plus with a price (no luck). The plus is
+    /// for the rest of the round; the price is paid right away or in the next round. Not saved (it lives inside a round).
     /// </summary>
     public static class BoostCatalog
     {
@@ -118,18 +127,21 @@ namespace Contigu.Core
         private sealed class Boost
         {
             public readonly string Name;
-            public readonly EventEffect Effect;
-            public Boost(string name, EventEffect effect) { Name = name; Effect = effect; }
+            public readonly EventEffect[] Effects;
+            public Boost(string name, params EventEffect[] effects) { Name = name; Effects = effects; }
+            public bool NeedsToolSlot { get { foreach (var e in Effects) { if (e.Kind == EventEffectKind.GrantTool) { return true; } } return false; } }
         }
+
+        private static EventEffect E(EventEffectKind kind, int amount) { return new EventEffect(kind, amount); }
 
         private static readonly Boost[] Boosts =
         {
-            new Boost("Sunburst", new EventEffect(EventEffectKind.RoundMultBurst, ScoringConstants.BoostBurstMult)),
-            new Boost("Rooted", new EventEffect(EventEffectKind.RoundMultRooted, ScoringConstants.BoostRootedMult)),
-            new Boost("Windfall", new EventEffect(EventEffectKind.RoundSeeds, ScoringConstants.BoostSeeds)),
-            new Boost("Second Wind", new EventEffect(EventEffectKind.ExtraShuffles, ScoringConstants.BoostShuffles)),
-            new Boost("Pollen Burst", new EventEffect(EventEffectKind.Pollen, ScoringConstants.BoostPollen)),
-            new Boost("Toolbox", new EventEffect(EventEffectKind.GrantTool, 0)),
+            new Boost("Sunburst", E(EventEffectKind.RoundMultBurst, ScoringConstants.BoostBurstMult), E(EventEffectKind.NextRoundEnemyHp, 10)),
+            new Boost("Rooted", E(EventEffectKind.RoundMultRooted, ScoringConstants.BoostRootedMult), E(EventEffectKind.NextRoundSeeds, -1)),
+            new Boost("Windfall", E(EventEffectKind.RoundSeeds, ScoringConstants.BoostSeeds), E(EventEffectKind.NextRoundEnemyHp, 15)),
+            new Boost("Second Wind", E(EventEffectKind.ExtraShuffles, ScoringConstants.BoostShuffles + 1), E(EventEffectKind.NextRoundSeeds, -2)),
+            new Boost("Pollen Burst", E(EventEffectKind.Pollen, ScoringConstants.BoostPollen + 3), E(EventEffectKind.NextRoundEnemyHp, 10)),
+            new Boost("Toolbox", E(EventEffectKind.GrantTool, 0), E(EventEffectKind.NextRoundSeeds, -2)),
         };
 
         /// <summary>Every boost as it reads on the card (name, what it does): for the wiki and the docs.</summary>
@@ -138,29 +150,29 @@ namespace Contigu.Core
             var list = new List<(string, string)>();
             foreach (var boost in Boosts)
             {
-                list.Add((boost.Name, new EventOption(boost.Name, 0, new EventOutcome(1, boost.Effect)).Describe()));
+                list.Add((boost.Name, new EventOption(boost.Name, 0, new EventOutcome(1, boost.Effects)).Describe()));
             }
             return list;
         }
 
-        /// <summary>Three different boosts at random (Toolbox only when a tool slot is free).</summary>
+        /// <summary>Two different boosts at random, one for each swipe (Toolbox only when a tool slot is free).</summary>
         public static EventDefinition BuildOffer(IRandomProvider rng, bool toolSlotFree)
         {
             var pool = new List<int>();
             for (int i = 0; i < Boosts.Length; i++)
             {
-                if (Boosts[i].Effect.Kind == EventEffectKind.GrantTool && !toolSlotFree) { continue; }
+                if (Boosts[i].NeedsToolSlot && !toolSlotFree) { continue; }
                 pool.Add(i);
             }
             var options = new List<EventOption>();
-            for (int n = 0; n < 3 && pool.Count > 0; n++)
+            for (int n = 0; n < 2 && pool.Count > 0; n++)
             {
                 int k = rng.Next(pool.Count);
                 var boost = Boosts[pool[k]];
                 pool.RemoveAt(k);
-                options.Add(new EventOption(boost.Name, 0, new EventOutcome(1, boost.Effect)));
+                options.Add(new EventOption(boost.Name, 0, new EventOutcome(1, boost.Effects)));
             }
-            var card = new EventDefinition(EventIdBase, "The garden gives back", "A pest has fallen. Take one boost for the rest of the round.", options.ToArray());
+            var card = new EventDefinition(EventIdBase, "The garden gives back", "A pest has fallen. The garden offers two gifts, each with a price. Take one for the rest of the round.", options.ToArray());
             card.Kind = EventKind.Boost;
             return card;
         }

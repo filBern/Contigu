@@ -10152,3 +10152,9 @@ Demande de l'auteur : un agent de revue de code C# spécialisé. `.claude/agents
 
 ## 2026-12-07 — Réticule de cible 33 % plus rapide
 - `SpriteFlipbook.Attach(..., speed)` : le réticule de cible boue à 1,33× (les autres dessins inchangés). Non vérifié dans Unity.
+
+## 2026-12-07 — Cartes « swipe » façon Reign (événements, pactes, boosts)
+- **Format unique** : une situation sur une carte, deux côtés (index 0 = gauche, 1 = droite). Chaque côté a au moins un **plus** (vert) et un **moins** (rouge), **sans hasard** (une seule issue par côté, plus de pourcentages), **sans sortie gratuite** (« Walk on » et « Decline » retirés). Test `EveryCard_IsAReignStyleChoice…`.
+- 24 événements réécrits (mêmes ids, même thème), 22 pactes inchangés mais 2 par carte (jamais deux pactes payés en Pollen sur la même carte ; ids de l'ancien format : le 3e pacte est ignoré à la reprise), boosts : 2 cadeaux au lieu de 3, chacun avec un prix (HP +10 %/+15 % ou −1/−2 graines au tour suivant) ; Second Wind +2 Shuffles et Pollen Burst +9 pour compenser.
+- Si aucun côté n'est possible (rare), le bouton « Let it pass » ferme la carte (`DismissBlockedEvent`) : jamais de blocage.
+- Écran : carte à glisser (`SwipeCard`, un doigt, seuil 150) ; les deux côtés restent lisibles dessous et un tap sur un côté le choisit ; mouvement réduit = pas d'inclinaison ni de vol. **Non vérifié dans Unity.**

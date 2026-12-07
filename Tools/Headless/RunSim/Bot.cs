@@ -386,7 +386,7 @@ namespace Contigu.RunSim
             {
                 var open = new List<int>();
                 for (int o = 0; o < run.PendingEvent.Options.Length; o++) { if (run.IsEventOptionAvailable(o)) { open.Add(o); } }
-                if (open.Count > 0) { run.ResolveEvent(open[_rng.Next(open.Count)]); }
+                if (open.Count > 0) { run.ResolveEvent(open[_rng.Next(open.Count)]); } else { run.DismissBlockedEvent(); }
             }
             if (!run.HasActiveEncounter) { return; }
             if (run.Tools.Contains(GardenTool.Scarecrow)) { run.UseScarecrow(); }
@@ -424,7 +424,7 @@ namespace Contigu.RunSim
             {
                 var open = new List<int>();
                 for (int o = 0; o < run.PendingEvent.Options.Length; o++) { if (run.IsEventOptionAvailable(o)) { open.Add(o); } }
-                run.ResolveEvent(open[_rng.Next(open.Count)]);
+                if (open.Count > 0) { run.ResolveEvent(open[_rng.Next(open.Count)]); } else { run.DismissBlockedEvent(); }
             }
 
             for (int guard = 0; guard < 40; guard++)

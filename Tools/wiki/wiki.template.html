@@ -463,14 +463,13 @@ P.meteo=function(){
   return h;
 };
 P.evenements=function(){
-  var h='<div class="crumb">Content</div><h1>Events</h1><p class="lead">“Something happens”. Every '+R.EventRoundInterval+' rounds, a card offers three choices. It is free, but chance can cost a little.</p>';
-  h+='<p>Each choice’s draw is weighted; the percentages below are the chances of each outcome. A choice that costs Pollen is grayed out if you do not have enough. “Next round” applies to the following round.</p>';
+  var h='<div class="crumb">Content</div><h1>Events</h1><p class="lead">“Something happens”. Every '+R.EventRoundInterval+' rounds, a card shows a situation and two sides: swipe it left or right. Each side gives something and costs something.</p>';
+  h+='<p>No luck: what a side says is exactly what it does (green is a gain, red is a cost). A side that costs Pollen you do not have is grayed out; swiping toward it springs the card back. “Next round” applies to the following round. Left and right are shown in that order.</p>';
   D.events.forEach(function(ev){
     h+='<div class="ev" id="ev-'+ev.id+'"><h2>'+esc(ev.title)+'</h2><p class="story">'+esc(ev.story)+'</p>';
-    ev.options.forEach(function(o){
-      var tot=o.outcomes.reduce(function(a,x){return a+x.w},0);
-      h+='<div class="opt"><b>'+esc(o.label)+'</b>'+(o.req?' <span class="chip sun">'+o.req+' Pollen</span>':'');
-      o.outcomes.forEach(function(oc){h+='<span class="o">'+Math.round(100*oc.w/tot)+'%: '+(oc.fx.length?esc(oc.fx.join(', ')):'nothing happens')+'</span>'});
+    ev.options.forEach(function(o,side){
+      h+='<div class="opt"><b>'+(side?'Right: ':'Left: ')+esc(o.label)+'</b>'+(o.req?' <span class="chip sun">'+o.req+' Pollen</span>':'');
+      o.outcomes.forEach(function(oc){h+='<span class="o">'+(oc.fx.length?esc(oc.fx.join(', ')):'nothing happens')+'</span>'});
       h+='</div>';
     });
     h+='</div>';
@@ -485,8 +484,8 @@ P.choix=function(){
   h+='<h2>Garden tools</h2><p>One-use tools carried on a belt that holds '+2+'. You get them from the Workshop\'s Tool Pack (reveals 3, keep 1) or from the Toolbox boost. Tap a tool in the right margin of the garden (its tooltip says what it does), then use it on the garden or on your hand, before you plant a seed. A tool cannot be used while a card waits for an answer.</p><div class="cards">';
   D.tools.forEach(function(t){h+='<article class="card"><div class="head">'+pic(['misc|t:'+t.id],56)+'<h3><span>'+esc(t.name)+'</span></h3></div><p>'+esc(t.desc)+'</p></article>'});
   h+='</div><p>A full belt cannot take a third tool: the Tool Pack is not offered then.</p>';
-  h+='<h2>A boost when a pest falls</h2><p>When a pest falls and the round goes on, the garden offers three boosts. Pick one: it lasts for the rest of the round. Every option is a pure advantage, so the choice is which one the round needs most.</p>'+table(['Boost','Effect'],D.boosts.map(function(b){return [esc(b.name),esc(b.text)]}));
-  h+='<h2>A pact before the shop</h2><p>At the end of every round (except the last), the garden offers a bargain for the <b>next</b> round: three pacts drawn at random, or Decline. Every pact is fixed, with no luck: what you read is what you get. Every third round the story event takes this slot instead (see <a href="#evenements">Events</a>).</p>'+table(['Pact','Needs','Effect'],D.pacts.map(function(x){return [esc(x.name),x.req?x.req+' Pollen':'free',esc(x.text)]}));
+  h+='<h2>A boost when a pest falls</h2><p>When a pest falls and the round goes on, the garden offers two gifts: swipe left or right. Each is a gain for the rest of the round with a price (a tougher or leaner next round, or a Shuffle).</p>'+table(['Boost','Effect'],D.boosts.map(function(b){return [esc(b.name),esc(b.text)]}));
+  h+='<h2>A pact before the shop</h2><p>At the end of every round (except the last), the garden offers a bargain for the <b>next</b> round: two pacts drawn at random, one for each swipe (no way out). Every pact has a gain and a cost and is fixed, with no luck: what you read is what you get. Every third round the story event takes this slot instead (see <a href="#evenements">Events</a>).</p>'+table(['Pact','Needs','Effect'],D.pacts.map(function(x){return [esc(x.name),x.req?x.req+' Pollen':'free',esc(x.text)]}));
   h+=callout('Why','<p>Before, nearly every decision happened in the shop. These choices put one in every round: who to hit, when to spend a tool, what to take after a kill, and how much risk to bring into the next round.</p>','info');
   return h;
 };

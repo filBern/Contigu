@@ -174,7 +174,7 @@ Les identifiants de code sont en français (historique) ; les noms affichés son
 |---|---|---|
 | `GardenTool` | Garden tool | ceinturon de 2 (`GardenToolCatalog.Slots`) : `Shears` Shears, `Trowel` Trowel, `WateringCan` Watering Can, `Scarecrow` Scarecrow |
 | `BoostCatalog` (`EventKind` boost) | Boost | carte de 3 quand un nuisible tombe : Sunburst, Rooted, Windfall, Second Wind, Pollen Burst, Toolbox |
-| `PactCatalog` | Pact | carte avant la boutique : 3 des 22 pactes (liste dans le wiki) + Decline |
+| `PactCatalog` | Pact | carte avant la boutique : 2 des 22 pactes (gauche / droite, liste dans le wiki) |
 | `EventCatalog` | Event (« Something happens ») | carte de 3 options toutes les 3 manches, à la place du pacte : 24 événements (liste dans le wiki) |
 | `UpgradeId.ToolPack` | Tool Pack | pack du Workshop |
 | `RunManager.SetTargetEnemy` / `EffectiveTargetIndex` | Target (le nuisible visé) | carte dorée derrière le nuisible ; RunSim `--target front\|smart\|random` |

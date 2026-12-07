@@ -15,13 +15,23 @@ namespace Contigu.Tests
             return run;
         }
 
+        /// <summary>Answers the pending card the way a player would: any side that is open, or lets a card nobody can answer pass.</summary>
+        private static void Answer(RunManager run)
+        {
+            for (int o = 0; o < run.PendingEvent.Options.Length; o++)
+            {
+                if (run.IsEventOptionAvailable(o)) { Assert.IsTrue(run.ResolveEvent(o)); return; }
+            }
+            Assert.IsTrue(run.DismissBlockedEvent());
+        }
+
         private static void ClearRoundAndLeaveShop(RunManager run, bool resolveEvent = true)
         {
             run.DebugForceRoundComplete();
             Assert.AreEqual(RunState.AwaitingShop, run.State);
             if (resolveEvent && run.PendingEvent != null)
             {
-                Assert.IsTrue(run.ResolveEvent(run.PendingEvent.Options.Length - 1), "walking on is always possible");
+                Answer(run);
             }
             Assert.IsTrue(run.LeaveShop());
         }
@@ -40,7 +50,7 @@ namespace Contigu.Tests
                 {
                     Assert.IsFalse(run.LeaveShop(), "the shop is locked until the event is resolved");
                     Assert.IsFalse(run.RerollShop());
-                    Assert.IsTrue(run.ResolveEvent(run.PendingEvent.Options.Length - 1));
+                    Answer(run);
                     Assert.IsNull(run.PendingEvent);
                 }
                 Assert.IsTrue(run.LeaveShop());
@@ -48,31 +58,74 @@ namespace Contigu.Tests
         }
 
         [Test]
-        public void EveryEvent_IsWellFormed_AndItsLastOptionIsAFreeWayOut()
+        public void EveryCard_IsAReignStyleChoice_TwoSidesEachWithAPlusAndAMinus_AndNoLuck()
         {
             var ids = new HashSet<int>();
-            foreach (var e in EventCatalog.All)
+            var cards = new List<EventDefinition>(EventCatalog.All);
+            for (int a = 1; a <= PactCatalog.Count; a++)
             {
-                Assert.IsTrue(ids.Add(e.Id), "unique id " + e.Id);
+                for (int b = 1; b <= PactCatalog.Count; b++) { if (a != b) { cards.Add(EventCatalog.Get(PactCatalog.IdFor(a, b))); } }
+            }
+            var boostRng = new SystemRandomProvider(5);
+            for (int n = 0; n < 60; n++) { cards.Add(BoostCatalog.BuildOffer(boostRng, n % 2 == 0)); }
+            foreach (var e in cards)
+            {
+                if (e.Kind == EventKind.Event) { Assert.IsTrue(ids.Add(e.Id), "unique id " + e.Id); }
                 Assert.IsFalse(string.IsNullOrEmpty(e.Title + e.Story));
-                Assert.GreaterOrEqual(e.Options.Length, 3, e.Title);
-                Assert.LessOrEqual(e.Options.Length, 4, e.Title);
+                Assert.AreEqual(2, e.Options.Length, e.Title + ": a left and a right");
                 foreach (var o in e.Options)
                 {
-                    Assert.IsFalse(string.IsNullOrEmpty(o.Describe()), e.Title + "/" + o.Label);
-                    foreach (var outcome in o.Outcomes) { Assert.Greater(outcome.Weight, 0, e.Title + "/" + o.Label); }
-                }
-                var walkOn = e.Options[e.Options.Length - 1];
-                Assert.AreEqual(0, walkOn.RequiredPollen, e.Title + ": walking on is free");
-                foreach (var outcome in walkOn.Outcomes)
-                {
-                    foreach (var effect in outcome.Effects)
+                    Assert.AreEqual(1, o.Outcomes.Length, e.Title + "/" + o.Label + ": no luck, what you read is what you get");
+                    bool plus = false, minus = false;
+                    foreach (var effect in o.Outcomes[0].Effects)
                     {
-                        Assert.IsTrue(effect.Kind == EventEffectKind.Pollen || effect.Kind == EventEffectKind.NextRoundSeeds || effect.Kind == EventEffectKind.NextRoundEnemyHp,
-                            e.Title + ": a side effect of walking on stays small (Pollen, seeds or enemy HP)");
+                        if (effect.IsGain) { plus = true; } else { minus = true; }
                     }
+                    Assert.IsTrue(plus && minus, e.Title + "/" + o.Label + ": one plus and one minus at least");
                 }
             }
+            Assert.AreEqual(24, EventCatalog.All.Length);
+        }
+
+        [Test]
+        public void ThePactOffer_NeverPutsTwoPollenPricedPactsOnOneCard()
+        {
+            var rng = new SystemRandomProvider(3);
+            for (int n = 0; n < 400; n++)
+            {
+                var card = PactCatalog.BuildOffer(rng);
+                Assert.AreNotEqual(card.Options[0].Label, card.Options[1].Label);
+                Assert.IsFalse(card.Options[0].RequiredPollen > 0 && card.Options[1].RequiredPollen > 0, card.Options[0].Label + " / " + card.Options[1].Label);
+            }
+        }
+
+        [Test]
+        public void ACardNobodyCanAnswer_CanBeDismissed_AndAnOpenOneCannot()
+        {
+            var run = NewRun();
+            run.DebugForceRoundComplete();
+            run.DebugSetPendingEvent(PactCatalog.IdFor(11, 13));   // Grafting (8 Pollen) and Rented Land (10 Pollen): both closed without Pollen
+            run.DebugSetLueur(0);
+            Assert.IsTrue(run.NoEventSideAvailable);
+            Assert.IsTrue(run.DismissBlockedEvent());
+            Assert.IsNull(run.PendingEvent);
+            run.DebugSetPendingEvent(PactCatalog.IdFor(1, 2));
+            Assert.IsFalse(run.NoEventSideAvailable);
+            Assert.IsFalse(run.DismissBlockedEvent(), "a side is open: pick one");
+        }
+
+        [Test]
+        public void EachSideListsItsEffects_PlusFirstOrMinus_WithTheRealPriceOfHalfYourPollen()
+        {
+            var run = NewRun();
+            run.DebugForceRoundComplete();
+            run.DebugSetLueur(9);
+            run.DebugSetPendingEvent(PactCatalog.IdFor(4, 5));   // Fertile Bargain, Thin Soil
+            var lines = run.EventOptionLines(0);
+            Assert.AreEqual(2, lines.Count);
+            StringAssert.Contains("5 Pollen (half of your 9)", lines[0].Text);
+            Assert.IsFalse(lines[0].IsGain);
+            Assert.IsTrue(lines[1].IsGain);
         }
 
         [Test]
@@ -86,21 +139,20 @@ namespace Contigu.Tests
         }
 
         [Test]
-        public void SellingOneOfYours_LosesAFertilizerAndGivesPollen()
+        public void SwappingAFertilizer_LosesOneAndGainsOne()
         {
             var run = NewRun();
             run.DebugForceRoundComplete();
             run.DebugGrantModifier(ModifierId.Macon);
             run.DebugSetLueur(10);
-            run.DebugSetPendingEvent(1);
+            run.DebugSetPendingEvent(6);           // A Crow's Bargain: swap a fertilizer
             int before = run.ActiveModifiers.Count;
             Assert.IsTrue(run.ResolveEvent(1));
-            Assert.AreEqual(before - 1, run.ActiveModifiers.Count);
-            Assert.AreEqual(24, run.Lueur);
+            Assert.AreEqual(before, run.ActiveModifiers.Count, "one lost, one gained");
         }
 
         [Test]
-        public void AnOptionYouCannotPayForIsUnavailable_ButWalkingOnNever_IsNot()
+        public void AnOptionYouCannotPayForIsUnavailable_ButTheOtherSideStaysOpen()
         {
             var run = NewRun();
             run.DebugForceRoundComplete();
@@ -109,7 +161,7 @@ namespace Contigu.Tests
             Assert.IsFalse(run.IsEventOptionAvailable(0), "8 Pollen needed");
             Assert.IsFalse(run.ResolveEvent(0));
             Assert.IsNotNull(run.PendingEvent, "an unavailable choice resolves nothing");
-            Assert.IsTrue(run.IsEventOptionAvailable(2));
+            Assert.IsTrue(run.IsEventOptionAvailable(1), "selling a spare seed asks for no Pollen");
         }
 
         [Test]
@@ -117,7 +169,7 @@ namespace Contigu.Tests
         {
             var run = NewRun();
             run.DebugForceRoundComplete();
-            run.DebugSetPendingEvent(8);           // The Old Well, "Drink": +2 seeds (3 in 4) or -2 seeds
+            run.DebugSetPendingEvent(8);           // The Old Well, "Drink": +3 seeds, enemies 10% tougher
             int nextIndex = run.CurrentRoundIndex + 1;
             int baseBudget = run.Challenge.BudgetFor(nextIndex);
             Assert.IsTrue(run.ResolveEvent(1));
@@ -125,7 +177,8 @@ namespace Contigu.Tests
             Assert.AreNotEqual(baseBudget, run.CurrentBudget, "the next round's seeds changed");
             Assert.AreEqual(run.CurrentBudget, run.PiecesRemainingThisRound);
             run.DebugForceRoundComplete();
-            if (run.PendingEvent != null) { run.ResolveEvent(run.PendingEvent.Options.Length - 1); }
+            run.DebugSetPendingEvent(PactCatalog.IdFor(3, 19));   // Quick Sale / Nectar Run: nothing that touches the seeds
+            Assert.IsTrue(run.ResolveEvent(0));
             run.LeaveShop();
             Assert.AreEqual(run.Challenge.BudgetFor(run.CurrentRoundIndex), run.CurrentBudget, "the round after is back to normal");
         }
@@ -343,7 +396,7 @@ namespace Contigu.Tests
                     run.DebugForceRoundComplete();
                     run.DebugGrantLueur(seed % 2 == 0 ? 0 : 40);
                     if (seed > 3) { run.DebugGrantModifier(ModifierId.Macon); }
-                    run.DebugSetPendingEvent(PactCatalog.IdFor(p, p % PactCatalog.Count + 1, (p + 1) % PactCatalog.Count + 1 == p ? 1 : (p + 1) % PactCatalog.Count + 1));
+                    run.DebugSetPendingEvent(PactCatalog.IdFor(p, p % PactCatalog.Count + 1));
                     if (run.PendingEvent == null) { continue; }
                     if (run.IsEventOptionAvailable(0))
                     {

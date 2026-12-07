@@ -353,7 +353,7 @@ namespace Contigu.Presentation
             }
             if (GamePrefs.ConsumeFirstTime(EventTipPrefsKey))
             {
-                _sprigView.Say("Something happens! Every few rounds the garden offers a choice. It is free, but chance has a say: read each option's odds, and 'Walk on' is always safe.", SprigMood.Cheer, 8f);
+                _sprigView.Say("Something happens! The garden puts a card in front of you. Swipe it left or right (or tap a side): each side gives something and costs something, and no luck is involved.", SprigMood.Cheer, 8f);
             }
             _eventView.Show(_run, () =>
             {

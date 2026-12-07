@@ -331,7 +331,7 @@ namespace Contigu.Presentation
             _handView.SetInteractable(false);
             if (GamePrefs.ConsumeFirstTime(BoostTipPrefsKey))
             {
-                _sprigView.Say("A pest has fallen! The garden gives something back: pick one boost for the rest of the round.", SprigMood.Cheer, 7f);
+                _sprigView.Say("A pest has fallen! The garden gives something back: swipe for one of two gifts, each with a price.", SprigMood.Cheer, 7f);
             }
             _eventView.Show(_run, () =>
             {

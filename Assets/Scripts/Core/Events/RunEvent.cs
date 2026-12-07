@@ -44,6 +44,30 @@ namespace Contigu.Core
             Amount = amount;
         }
 
+        /// <summary>True when the effect is a plus for the player, false when it is a minus (the swipe card shows every side as pluses in green and minuses in red).</summary>
+        public bool IsGain
+        {
+            get
+            {
+                switch (Kind)
+                {
+                    case EventEffectKind.LoseFertilizer:
+                    case EventEffectKind.RemoveSeeds:
+                    case EventEffectKind.PollenHalf:
+                        return false;
+                    case EventEffectKind.NextRoundEnemyHp:
+                        return Amount < 0;   // tougher enemies are a cost
+                    case EventEffectKind.Pollen:
+                    case EventEffectKind.NextRoundSeeds:
+                    case EventEffectKind.RoundSeeds:
+                    case EventEffectKind.ExtraShuffles:
+                        return Amount >= 0;
+                    default:
+                        return true;
+                }
+            }
+        }
+
         /// <summary>The effect as the player reads it (what the card shows, so what it says is exactly what it does).</summary>
         public string Describe()
         {
@@ -159,13 +183,13 @@ namespace Contigu.Core
         }
     }
 
-    /// <summary>"Something happens": a short story from the garden with 2 or 3 options and a free way out.</summary>
+    /// <summary>"Something happens": a short situation from the garden and two sides to swipe (left, right). Each side has at least one plus and one minus, and no luck: what you read is what you get.</summary>
     public sealed class EventDefinition
     {
         public readonly int Id;
         public readonly string Title;
         public readonly string Story;
-        /// <summary>The last option is always the free "walk on", which may still carry a small side effect.</summary>
+        /// <summary>Always two options: index 0 is the left swipe, index 1 the right swipe.</summary>
         public readonly EventOption[] Options;
         /// <summary>A story event by default; pacts and boosts are built by <see cref="PactCatalog"/> / <see cref="BoostCatalog"/>.</summary>
         public EventKind Kind { get; internal set; }

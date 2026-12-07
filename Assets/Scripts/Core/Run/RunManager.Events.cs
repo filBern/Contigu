@@ -106,6 +106,41 @@ namespace Contigu.Core
             return text.Replace("lose half your Pollen (rounded up)", "pay " + ((Lueur + 1) / 2) + " Pollen (half of your " + Lueur + ")").Replace("Lose half your Pollen (rounded up)", "Pay " + ((Lueur + 1) / 2) + " Pollen (half of your " + Lueur + ")");
         }
 
+        /// <summary>The effects of side <paramref name="index"/> of the pending card, one line each, with whether each is a plus (the real cost of "half your Pollen" included).</summary>
+        public IReadOnlyList<(string Text, bool IsGain)> EventOptionLines(int index)
+        {
+            var lines = new List<(string, bool)>();
+            if (PendingEvent == null || index < 0 || index >= PendingEvent.Options.Length) { return lines; }
+            foreach (var effect in PendingEvent.Options[index].Outcomes[0].Effects)
+            {
+                string text = effect.Kind == EventEffectKind.PollenHalf ? "pay " + ((Lueur + 1) / 2) + " Pollen (half of your " + Lueur + ")" : effect.Describe();
+                lines.Add((char.ToUpperInvariant(text[0]) + text.Substring(1), effect.IsGain));
+            }
+            return lines;
+        }
+
+        /// <summary>True when the pending card is there but neither side can be taken right now (rare: both ask for something the run does not have).</summary>
+        public bool NoEventSideAvailable
+        {
+            get
+            {
+                if (PendingEvent == null) { return false; }
+                for (int i = 0; i < PendingEvent.Options.Length; i++) { if (IsEventOptionAvailable(i)) { return false; } }
+                return true;
+            }
+        }
+
+        /// <summary>Lets a card nobody can answer pass (so a run never gets stuck on it). False when a side is open or nothing is pending.</summary>
+        public bool DismissBlockedEvent()
+        {
+            if (!NoEventSideAvailable) { return false; }
+            bool stateOk = PendingEvent.Kind == EventKind.Boost ? State == RunState.InProgress : State == RunState.AwaitingShop;
+            if (!stateOk) { return false; }
+            LastEventResult = new List<string> { "The garden has nothing for you today." };
+            PendingEvent = null;
+            return true;
+        }
+
         /// <summary>Why option <paramref name="index"/> cannot be picked right now, in a sentence for the card; null when it can.</summary>
         public string EventOptionBlockedReason(int index)
         {

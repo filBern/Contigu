@@ -67,7 +67,7 @@ namespace Contigu.Tests
         // ---- 4. A boost when a pest falls ----
 
         [Test]
-        public void WhenAPestFallsAndTheRoundGoesOn_TheGardenOffersThreeBoosts()
+        public void WhenAPestFallsAndTheRoundGoesOn_TheGardenOffersTwoBoosts()
         {
             var run = NewRun();
             run.BoostsEnabled = true;
@@ -76,7 +76,7 @@ namespace Contigu.Tests
             PlaceAny(run);
             Assert.IsTrue(run.CurrentEncounter[0].IsDead);
             Assert.IsTrue(run.HasPendingBoost, "a boost card is waiting");
-            Assert.AreEqual(3, run.PendingEvent.Options.Length);
+            Assert.AreEqual(2, run.PendingEvent.Options.Length, "left and right");
             Assert.IsFalse(run.PlacePiece(0, 0, 0).Placement.Success, "no seed until the boost is chosen");
             Assert.IsTrue(run.ResolveEvent(0));
             Assert.IsFalse(run.HasPendingBoost);
@@ -118,8 +118,8 @@ namespace Contigu.Tests
                     Assert.IsTrue(run.ResolveEvent(option));
                     switch (wanted)
                     {
-                        case "Pollen Burst": Assert.AreEqual(pollen + ScoringConstants.BoostPollen, run.Lueur); break;
-                        case "Second Wind": Assert.AreEqual(shuffles + ScoringConstants.BoostShuffles, run.ShufflesRemaining); break;
+                        case "Pollen Burst": Assert.AreEqual(pollen + ScoringConstants.BoostPollen + 3, run.Lueur); break;
+                        case "Second Wind": Assert.AreEqual(shuffles + ScoringConstants.BoostShuffles + 1, run.ShufflesRemaining); break;
                         case "Windfall":
                             Assert.AreEqual(seeds + ScoringConstants.BoostSeeds, run.PiecesRemainingThisRound);
                             Assert.AreEqual(budget + ScoringConstants.BoostSeeds, run.CurrentBudget);
@@ -145,7 +145,7 @@ namespace Contigu.Tests
         // ---- 5. A pact before the shop ----
 
         [Test]
-        public void EveryRoundEnd_ExceptTheLast_OffersAPactOrAnEvent_AndWalkingAwayIsFree()
+        public void EveryRoundEnd_ExceptTheLast_OffersAPactOrAnEvent_AndEverySideIsASwipe()
         {
             var run = NewRun();
             run.EventsEnabled = true;
@@ -155,12 +155,12 @@ namespace Contigu.Tests
                 Assert.IsNotNull(run.PendingEvent, "round " + round);
                 if (run.PendingEvent.Kind == EventKind.Pact)
                 {
-                    Assert.AreEqual(4, run.PendingEvent.Options.Length, "three pacts and Decline");
-                    var names = new HashSet<string>();
-                    foreach (var o in run.PendingEvent.Options) { Assert.IsTrue(names.Add(o.Label), "different pacts"); }
-                    Assert.IsTrue(run.IsEventOptionAvailable(3), "Decline is always possible");
+                    Assert.AreEqual(2, run.PendingEvent.Options.Length, "two pacts: left and right");
+                    Assert.AreNotEqual(run.PendingEvent.Options[0].Label, run.PendingEvent.Options[1].Label, "different pacts");
                 }
-                Assert.IsTrue(run.ResolveEvent(run.PendingEvent.Options.Length - 1));
+                int open = run.IsEventOptionAvailable(0) ? 0 : 1;
+                Assert.IsTrue(run.IsEventOptionAvailable(open) || run.NoEventSideAvailable);
+                if (!run.ResolveEvent(open)) { Assert.IsTrue(run.DismissBlockedEvent()); }
                 Assert.IsTrue(run.LeaveShop());
             }
         }
@@ -175,10 +175,10 @@ namespace Contigu.Tests
             int pactId = run.PendingEvent.Id;
             var snapshot = RunSnapshot.FromText(run.CheckpointSnapshot.ToText());
             var resumed = RunManager.Restore(snapshot, new SystemRandomProvider(9));
-            Assert.AreEqual(pactId, resumed.PendingEvent.Id, "the same three pacts after a resume");
-            Assert.AreEqual(4, resumed.PendingEvent.Options.Length);
+            Assert.AreEqual(pactId, resumed.PendingEvent.Id, "the same two pacts after a resume");
+            Assert.AreEqual(2, resumed.PendingEvent.Options.Length);
             // A pact that adds seeds changes the next round's budget (the pact is forced: Deep Roots first).
-            run.DebugSetPendingEvent(PactCatalog.IdFor(1, 2, 3));
+            run.DebugSetPendingEvent(PactCatalog.IdFor(1, 2));
             int next = run.CurrentRoundIndex + 1, baseBudget = run.Challenge.BudgetFor(next);
             Assert.AreEqual("Deep Roots", run.PendingEvent.Options[0].Label);
             Assert.IsTrue(run.ResolveEvent(0));
@@ -191,7 +191,7 @@ namespace Contigu.Tests
         [Test]
         public void FertileBargain_CostsHalfOfWhatYouHold_AndThinSoilTakesFiveSeeds()
         {
-            int code = PactCatalog.IdFor(4, 5, 1);   // Fertile Bargain, Thin Soil, Deep Roots
+            int code = PactCatalog.IdFor(4, 5);   // Fertile Bargain (left), Thin Soil (right)
             var run = NewRun();
             run.EventsEnabled = true;
             run.DebugForceRoundComplete();
@@ -225,20 +225,20 @@ namespace Contigu.Tests
             {
                 for (int b = 1; b <= PactCatalog.Count; b++)
                 {
-                    for (int c = 1; c <= PactCatalog.Count; c++)
-                    {
-                        if (a == b || b == c || a == c) { continue; }
-                        int id = PactCatalog.IdFor(a, b, c);
-                        Assert.IsTrue(PactCatalog.IsPactId(id), "id " + id);
-                        var card = EventCatalog.Get(id);
-                        Assert.IsNotNull(card, "pacts " + a + "," + b + "," + c);
-                        Assert.AreEqual(id, card.Id);
-                        Assert.AreEqual(4, card.Options.Length);
-                        var expected = PactCatalog.Describe();
-                        Assert.AreEqual(expected[a - 1].Name, card.Options[0].Label);
-                        Assert.AreEqual(expected[b - 1].Name, card.Options[1].Label);
-                        Assert.AreEqual(expected[c - 1].Name, card.Options[2].Label);
-                    }
+                    if (a == b) { continue; }
+                    int id = PactCatalog.IdFor(a, b);
+                    Assert.IsTrue(PactCatalog.IsPactId(id), "id " + id);
+                    var card = EventCatalog.Get(id);
+                    Assert.IsNotNull(card, "pacts " + a + "," + b);
+                    Assert.AreEqual(id, card.Id);
+                    Assert.AreEqual(2, card.Options.Length);
+                    var expected = PactCatalog.Describe();
+                    Assert.AreEqual(expected[a - 1].Name, card.Options[0].Label);
+                    Assert.AreEqual(expected[b - 1].Name, card.Options[1].Label);
+                    // A card saved before the swipe format (three pacts and a Decline) still opens, on its first two pacts.
+                    var old = EventCatalog.Get(PactCatalog.IdFor(a, b, a == 1 ? 3 : 1));
+                    Assert.IsNotNull(old);
+                    Assert.AreEqual(2, old.Options.Length);
                 }
             }
         }
