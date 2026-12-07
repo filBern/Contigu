@@ -130,6 +130,7 @@ namespace Contigu.Presentation
             _previewSide = -1;
             var e = _run.PendingEvent;
             var top = new Vector2(0.5f, 1f);
+            BuildDoodles(e.Id);   // first: they sit under everything else, the card included
             AddText("Kicker", e.Kind == EventKind.Pact ? "The round is won... one more thing before the shop" : e.Kind == EventKind.Boost ? "A pest has fallen..." : "Something happens...", 20, UITheme.TextMuted, 2f, 30f);
 
             // The situation, above the card.
@@ -141,7 +142,6 @@ namespace Contigu.Presentation
             Place(card, top, new Vector2(0.5f, 1f), new Vector2(0f, -CardTop), new Vector2(CardWidth, CardHeight));
             // Each card has its own scene (3 drawings, boiling line); the card's paper is tinted by its kind, and a few doodles sit around it.
             card.color = e.Kind == EventKind.Pact ? new Color(0.93f, 0.90f, 1f) : e.Kind == EventKind.Boost ? new Color(0.92f, 1f, 0.92f) : Color.white;
-            BuildDoodles(e.Id);
             var art = UIFactory.CreatePanel(card.transform, "Art", Color.white);
             art.sprite = string.IsNullOrEmpty(e.Art) ? null : Resources.Load<Sprite>("Scenes/" + e.Art);
             if (art.sprite == null) { art.sprite = SprigView.Portrait(e.Kind == EventKind.Boost ? SprigMood.Cheer : e.Kind == EventKind.Pact ? SprigMood.Happy : SprigMood.Neutral); }
@@ -233,9 +233,9 @@ namespace Contigu.Presentation
                 doodle.preserveAspect = true;
                 doodle.raycastTarget = false;
                 float side = i % 2 == 0 ? -1f : 1f;
-                float x = side * (CardWidth * 0.5f + 70f + rng.Next(0, 230));
-                float y = -(CardTop + 30f + rng.Next(0, (int)CardHeight - 90));
                 float size = 70f + rng.Next(0, 60);
+                float x = side * (CardWidth * 0.5f + size * 0.75f + 30f + rng.Next(0, 170));   // clear of the card, even tilted
+                float y = -(CardTop + 30f + rng.Next(0, (int)CardHeight - 90));
                 Place(doodle, new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f), new Vector2(x, y), new Vector2(size, size));
                 doodle.rectTransform.localRotation = Quaternion.Euler(0f, 0f, rng.Next(-25, 25));
             }
