@@ -53,7 +53,7 @@ Le texte est dans **`description.html`** (même dossier), prêt à coller, balis
 
 ## 6. Images
 1. **Cover image** : `01-cover-1260x1000.png` (si itch la refuse, prends `01b-cover-630x500-fallback.png`).
-2. **Screenshots** : ajoute `04` à `08` **dans cet ordre** (le premier est celui qu'on voit en grand).
+2. **Screenshots** : ajoute `04` à `08`, puis `08b` (les cartes à swiper), **dans cet ordre** (le premier est celui qu'on voit en grand).
 3. Rappel : ces 5 images sont des illustrations. **Remplace les n° 04 et 05 par de vraies captures du build** avant de rendre la page publique.
 
 ## 7. Thème (Edit theme) : pas de banner, un fond qui encadre le jeu
