@@ -258,25 +258,10 @@ namespace Contigu.Presentation
             _preview = null;
             _previewGroup = null;
             _hint = null;
+            // No result screen: straight back to the shop (or the round); what happened is told by the caller's status line (LastEventResult).
+            Hide();
             Clear();
-            AddText("Kicker", "And so...", 20, UITheme.TextMuted, 6f, 34f);
-            float y = 60f;
-            foreach (var line in _run.LastEventResult)
-            {
-                AddText("Result", line, 30, UITheme.Ink, y, 56f);
-                y += 62f;
-            }
-            var next = UIFactory.CreateButton(_card, "Continue", "Continue", UISprites.Garden("Gold") ?? UISprites.CardBackground, 22);
-            var rect = next.GetComponent<RectTransform>();
-            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
-            rect.pivot = new Vector2(0.5f, 0f);
-            rect.anchoredPosition = new Vector2(0f, 24f);
-            rect.sizeDelta = new Vector2(320f, MobileSetup.TouchMin(64f));
-            next.onClick.AddListener(() =>
-            {
-                Hide();
-                if (_onResolved != null) { _onResolved(); }
-            });
+            if (_onResolved != null) { _onResolved(); }
         }
     }
 }
