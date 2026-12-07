@@ -58,8 +58,8 @@ Le texte est dans **`description.html`** (même dossier), prêt à coller, balis
 
 ## 7. Thème (Edit theme) : pas de banner, un fond qui encadre le jeu
 - **Banner** : laisse **vide** (le fond fait le travail).
-- **Background image** : `03b-background-embed-1920x1080.png`, répétition **none**, position **top center**, attachement **fixed**. Le centre est volontairement sombre et calme : c'est là que se placent le jeu et le texte ; le logo, Sprig, les tuiles et les nuisibles sont sur les côtés.
-- **Background color** `#12304a` (visible si l'écran est plus grand que l'image) · **Text color** `#fff7e8` · **Links** `#ffe9a8` · **Buttons** `#4e9a45`
+- **Background image** : `03b-background-embed-1920x1080.png`, répétition **none**, position **top center**, attachement **fixed**. Le centre est volontairement clair et calme (papier) : c'est là que se placent le jeu et le texte ; le logo, Sprig, les tuiles et les nuisibles sont sur les côtés.
+- **Background color** `#ecdfc3` (le papier du jeu, visible si l'écran est plus grand que l'image) · **Text color** `#2a2420` (l'encre) · **Links** `#b8322a` (rouge coquelicot, lisible sur le papier) · **Buttons** `#3f8f3a` (vert du jeu ; texte de bouton blanc `#fff7e8`)
 - Si tu préfères un bandeau en haut plutôt que ce fond, utilise `02-banner-1920x500.png` et `03-background-1920x1080.png` (fond sobre).
 
 ## 7b. Image de l'embed (980×620)
