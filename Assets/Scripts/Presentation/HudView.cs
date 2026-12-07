@@ -519,11 +519,7 @@ namespace Contigu.Presentation
         /// <summary>Marks the pest the damage goes to (-1 for none).</summary>
         public void SetTarget(int index)
         {
-            if (_targetHeld)
-            {
-                _pendingTarget = index;
-                return;
-            }
+            if (_targetHeld) return;
             for (int i = 0; i < _enemyTargetMarks.Count; i++)
             {
                 _enemyTargetMarks[i].gameObject.SetActive(i == index && i < _enemySlots.Count && _enemySlots[i].activeSelf);
@@ -531,10 +527,9 @@ namespace Contigu.Presentation
         }
 
         private bool _targetHeld;
-        private int _pendingTarget = -1;
 
         /// <summary>Keeps the reticle where it is (on a pest about to die) until ReleaseTarget, so it doesn't jump before the tally and the death fade-out end.</summary>
-        public void HoldTarget() { _targetHeld = true; _pendingTarget = -1; }
+        public void HoldTarget() { _targetHeld = true; }
 
         public void ReleaseTarget(RunManager run)
         {
