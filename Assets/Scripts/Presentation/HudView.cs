@@ -685,7 +685,7 @@ namespace Contigu.Presentation
             }
             if (IsEnraged(enemy))
             {
-                return "ENRAGED (below half HP): each Shuffle it takes 2 random seeds from your hand instead of 1.\nStolen seeds come back after a later Shuffle.";
+                return "ENRAGED (below half HP): each Shuffle it takes 2 random seeds from your hand instead of 1.";
             }
             return enemy.Definition.Description;
         }

@@ -10188,3 +10188,6 @@ Les 16 ravageurs (et le Crow enragé) sont refaits de zéro avec la même boîte
 
 ## 2026-12-08 — Le réticule passe devant le portrait
 Le réticule était dessiné sous le portrait du ravageur : les nouveaux dessins, plus larges, le cachaient en partie. Ordre dans la case : portrait, réticule, barre de vie. Non vérifié dans Unity.
+
+## 2026-12-08 — Description du Crow raccourcie
+Retrait de la phrase « Stolen seeds come back after a later Shuffle. » (description normale et version enragée) : le tooltip était trop long. La règle ne change pas.
