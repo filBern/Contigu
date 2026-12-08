@@ -681,7 +681,7 @@ namespace Contigu.Presentation
             }
             if (enemy.Definition.Id == EnemyId.Reclaimer && !enemy.HasShield)
             {
-                return "The shield is gone.\nHeals by the amount of points lost on blighted plots.\nAt full HP, it gains max HP instead.";
+                return "The shield is gone.\nHeals by the points lost on blighted plots.\nAt full HP, it gains max HP instead.";
             }
             if (IsEnraged(enemy))
             {

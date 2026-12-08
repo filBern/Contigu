@@ -10191,3 +10191,6 @@ Le réticule était dessiné sous le portrait du ravageur : les nouveaux dessins
 
 ## 2026-12-08 — Description du Crow raccourcie
 Retrait de la phrase « Stolen seeds come back after a later Shuffle. » (description normale et version enragée) : le tooltip était trop long. La règle ne change pas.
+
+## 2026-12-08 — Descriptions des ennemis raccourcies
+Phrases superflues retirées ou condensées dans les tooltips : Withered Stalk (« Just absorbs damage »), Bramble (les remplacements de verrou), Blightspore et Rotbloom (texte de la corruption allégé), Deadroot (« lock removed when it dies »), Creeping Vine, Blightmoth (le déplacement de la corruption), Hoarfrost (« all thaw when it dies »), Locust Swarm (« up to 3 »). Les règles ne changent pas ; seul le texte affiché est plus court.
