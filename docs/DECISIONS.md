@@ -10179,3 +10179,6 @@ Quand le ravageur visé meurt sur ce coup, le réticule reste sur lui jusqu'à l
 
 ## 2026-12-07 — Animations de la carte d'événement
 Apparition : la page se fond et la carte tombe d'en haut avec un petit rebond (ease-out-back, 0,5 s) ; le swipe se déverrouille une fois posée. Sortie vers la boutique : le tour de page (`PageTurn`), la carte est retirée et la boutique mise à jour sous les gribouillis. Mouvement réduit : ni chute ni tour de page (affichage direct). Présentation seulement, non vérifié dans Unity.
+
+## 2026-12-08 — Nom des objets de l'atelier sur leur image
+Chaque objet de l'atelier (Workshop) porte son nom griffonné au bas de son image : encre, halo couleur papier, légèrement de travers (inclinaison fixe par emplacement) et doublé d'un trait de crayon pâle. Présentation seulement, non vérifié dans Unity.

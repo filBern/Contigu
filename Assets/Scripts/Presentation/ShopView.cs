@@ -1278,6 +1278,7 @@ namespace Contigu.Presentation
             art.preserveAspect = true;
             art.raycastTarget = false;
             UIFactory.StretchFull(art.rectTransform);
+            AddScrawledName(artRoot, def.Name, index);
             // Hover: the whole description.
             var hover = item.gameObject.AddComponent<HoverTooltip>();
             string body = def.Description;
@@ -1287,6 +1288,38 @@ namespace Contigu.Presentation
 
             string label = slot.Purchased ? Loc.T("shop.sold") : beltFull ? Loc.T("shop.unavailable") : bagTooSmall ? Loc.T("shop.minBag") : nothingToMove ? Loc.T("shop.unavailable") : price.ToString();
             BuildPriceBadge(item, label, run.Lueur >= price || slot.Purchased || blocked, !slot.Purchased && !blocked);
+        }
+
+        /// <summary>The object's name scrawled in crayon across the bottom of its picture: ink letters with a paper-coloured halo, a little crooked, doubled by a faint pencil stroke (decorative, no motion).</summary>
+        private static void AddScrawledName(RectTransform artRoot, string name, int seed)
+        {
+            if (string.IsNullOrEmpty(name)) { return; }
+            float tilt = ((seed * 37) % 7 - 3) * 1.6f;   // -4.8..4.8 degrees, always the same for a slot
+            for (int pass = 0; pass < 2; pass++)
+            {
+                bool pencil = pass == 0;
+                var text = UIFactory.CreateText(artRoot, pencil ? "NamePencil" : "Name", name, 17, pencil ? new Color(UITheme.Ink.r, UITheme.Ink.g, UITheme.Ink.b, 0.45f) : UITheme.Ink, TextAnchor.MiddleCenter);
+                text.raycastTarget = false;
+                text.horizontalOverflow = HorizontalWrapMode.Wrap;
+                text.verticalOverflow = VerticalWrapMode.Truncate;
+                text.resizeTextForBestFit = true;
+                text.resizeTextMinSize = 9;
+                text.resizeTextMaxSize = text.fontSize;
+                text.fontStyle = FontStyle.Bold;
+                var rt = text.rectTransform;
+                rt.anchorMin = new Vector2(0f, 0.02f);
+                rt.anchorMax = new Vector2(1f, 0.36f);
+                rt.offsetMin = new Vector2(2f, 0f);
+                rt.offsetMax = new Vector2(-2f, 0f);
+                rt.localRotation = Quaternion.Euler(0f, 0f, tilt + (pencil ? 1.4f : 0f));
+                rt.anchoredPosition += pencil ? new Vector2(1.5f, -1.5f) : Vector2.zero;
+                if (!pencil)
+                {
+                    var halo = text.gameObject.AddComponent<Outline>();
+                    halo.effectColor = new Color(UITheme.Background.r, UITheme.Background.g, UITheme.Background.b, 0.95f);
+                    halo.effectDistance = new Vector2(1.5f, -1.5f);
+                }
+            }
         }
 
         private void OnRerollClicked()
