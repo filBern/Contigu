@@ -407,7 +407,8 @@ namespace Contigu.Presentation
             {
                 var names = new List<string>();
                 foreach (var entry in _runUnlocks) { names.Add(UnlockName(entry)); }
-                text = "New in your collection (" + names.Count + "): " + string.Join(", ", names);
+                // Short: at most two names, then a count (the full list is in the Collection).
+                text = "New in your collection: " + (names.Count <= 2 ? string.Join(", ", names) : names[0] + ", " + names[1] + " +" + (names.Count - 2) + " more");
             }
             // What to work toward next: the two closest cumulative unlocks (a reason to start another run).
             if (_unlockState != null)
@@ -418,9 +419,9 @@ namespace Contigu.Presentation
                     var parts = new List<string>();
                     foreach (var goal in goals)
                     {
-                        parts.Add(UnlockName(goal.Entry) + " - " + goal.Entry.Condition.Text + " (" + goal.Value + "/" + goal.Threshold + ")");
+                        parts.Add(UnlockName(goal.Entry) + " " + goal.Value + "/" + goal.Threshold);
                     }
-                    text += (text.Length > 0 ? "\n" : "") + "Next: " + string.Join("   |   ", parts);
+                    text += (text.Length > 0 ? "\n" : "") + "Next: " + string.Join("   ·   ", parts);
                 }
             }
             return text;
