@@ -430,9 +430,12 @@ namespace Contigu.Presentation
 
                 if (blighted)
                 {
-                    var veil = UIFactory.CreatePanel(badge.transform, "BlightVeil", new Color(0.12f, 0.22f, 0.08f, 0.62f));
-                    veil.raycastTarget = false;
-                    UIFactory.StretchFull(veil.rectTransform);
+                    // No green veil: the skull alone stands in for the fertilizer's own picture while it is blighted.
+                    foreach (var own in new[] { "Icon", "Label" })
+                    {
+                        var hidden = badge.transform.Find(own);
+                        if (hidden != null) { hidden.gameObject.SetActive(false); }
+                    }
                     var mark = UIFactory.CreatePanel(badge.transform, "BlightMark", Color.white);
                     mark.raycastTarget = false;
                     mark.preserveAspect = true;
