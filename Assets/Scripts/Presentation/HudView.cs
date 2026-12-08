@@ -479,7 +479,8 @@ namespace Contigu.Presentation
                 labelOutline.effectDistance = new Vector2(1.5f, -1.5f);
                 UIFactory.StretchFull(label.rectTransform);
 
-                // The HP bar (and its text) draws over the reticle, never under it.
+                // Draw order inside the slot: portrait, then the reticle over it (it was hidden behind the big pests), then the HP bar over both.
+                targetMark.transform.SetAsLastSibling();
                 hpBarBackground.transform.SetAsLastSibling();
 
                 slot.gameObject.SetActive(false);
