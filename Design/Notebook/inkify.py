@@ -10,6 +10,7 @@ SETS = {  # set: (svg dir under ../Icons/ or an explicit path, png dir under Res
     'upgrades': ('upgrades', 'Upgrades', 256), 'mystery': ('mystery', 'Mystery', 256), 'challenges': ('challenges', 'Challenges', 0),
     'enemies': ('../Enemies/bare', '../Enemies', 256), 'weather': ('../Weather/svg', 'Weather', 128)}
 INK = '#2a2420'
+FONT = '../../Assets/Resources/Font/PatrickHand-Regular.ttf'
 def mid(stops):
     cols = re.findall(r'stop-color="(#[0-9a-fA-F]{6})"', stops)
     return cols[len(cols) // 2] if cols else '#cccccc'
@@ -19,6 +20,8 @@ def flatten(svg):
     return re.sub(r'\sfilter="url\(#[^)]+\)"', '', svg)
 def inkify(svg, px, variant=0, thick=False):
     svg = flatten(svg)
+    if '<text' in svg:   # hand-lettered names: the notebook font, set in the same ink
+        svg = svg.replace('<defs>', '<defs><style>@font-face{font-family:PH;src:url(file://' + os.path.abspath(FONT) + ')} text{font-family:PH,cursive}</style>', 1)
     m = re.search(r'viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"', svg)
     vw = float(m.group(3)) if m else px
     u = vw / px                      # user units per output pixel

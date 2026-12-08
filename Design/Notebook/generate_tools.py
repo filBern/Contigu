@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Garden tools in the notebook style -> Assets/Resources/Icons/Tools/{Shears,Trowel,WateringCan,Scarecrow}.png (128 px) and Icons/Workshop/ToolPack.png (the crate, 256 px).
 Run from this folder: python3 generate_tools.py && NODE_PATH=$(npm root -g) node render.js jobs_tools.json"""
-import json
+import json, os
 from ink import D
 R = '../../Assets/Resources/Icons/'
 JOBS = []
@@ -60,5 +60,8 @@ for i, (name, fn) in enumerate((('Shears', shears), ('Trowel', trowel), ('Wateri
     d = D(70 + i); fn(d)
     open('svg/Tool_%s.svg' % name, 'w').write(d.svg(128, 128)); JOBS.append(('svg/Tool_%s.svg' % name, R + 'Tools/%s.png' % name, 128, 128, True))
 d = D(80); crate(d)
-open('svg/Tool_Pack.svg', 'w').write(d.svg(256, 256)); JOBS.append(('svg/Tool_Pack.svg', R + 'Workshop/ToolPack.png', 256, 256, True))
+FONT = 'file://' + os.path.abspath('../../Assets/Resources/Font/PatrickHand-Regular.ttf')
+pack = d.svg(256, 256).replace('</svg>', '<style>@font-face{font-family:PH;src:url(%s)} text{font-family:PH,cursive}</style>'
+    '<text x="128" y="78" text-anchor="middle" font-size="30" fill="#2a2420" textLength="104" lengthAdjust="spacingAndGlyphs" transform="rotate(-1.6 128 70)">Tool Pack</text></svg>' % FONT)   # the name, written on the crate's band
+open('svg/Tool_Pack.svg', 'w').write(pack); JOBS.append(('svg/Tool_Pack.svg', R + 'Workshop/ToolPack.png', 256, 256, True))
 json.dump(JOBS, open('jobs_tools.json', 'w')); print(len(JOBS))

@@ -10180,5 +10180,5 @@ Quand le ravageur visé meurt sur ce coup, le réticule reste sur lui jusqu'à l
 ## 2026-12-07 — Animations de la carte d'événement
 Apparition : la page se fond et la carte tombe d'en haut avec un petit rebond (ease-out-back, 0,5 s) ; le swipe se déverrouille une fois posée. Sortie vers la boutique : le tour de page (`PageTurn`), la carte est retirée et la boutique mise à jour sous les gribouillis. Mouvement réduit : ni chute ni tour de page (affichage direct). Présentation seulement, non vérifié dans Unity.
 
-## 2026-12-08 — Nom des objets de l'atelier sur leur image
-Chaque objet de l'atelier (Workshop) porte son nom griffonné au bas de son image : encre, halo couleur papier, légèrement de travers (inclinaison fixe par emplacement) et doublé d'un trait de crayon pâle. Présentation seulement, non vérifié dans Unity.
+## 2026-12-08 — Nom des objets de l'atelier dessiné dans l'icône
+Le nom de chaque objet de l'atelier est écrit **dans l'image** (Patrick Hand, passé dans le même filtre d'encre que le dessin) : sur le bandeau de couleur des caisses, sur les douves du seau (Compost), à la craie sur le socle de l'enclume (Forge). Aucun texte ajouté dans Unity (la première version, un `Text` par-dessus, est retirée). Sources : `Design/Icons/generate_workshop.py` (+ `inkify.py` charge la police), `Design/Notebook/generate_tools.py` pour la caisse d'outils. Régénérer : `python3 Design/Icons/generate_workshop.py` puis `cd Design/Notebook && python3 inkify.py workshop`.
