@@ -413,7 +413,8 @@ namespace Contigu.Presentation
                 targetMark.rectTransform.anchorMax = new Vector2(0.5f, 1f);
                 targetMark.rectTransform.pivot = new Vector2(0.5f, 0.5f);
                 targetMark.rectTransform.anchoredPosition = new Vector2(0f, -(EnemyIconTopPadding + EnemyIconSize * 0.5f));
-                targetMark.rectTransform.sizeDelta = new Vector2(EnemyIconSize + 44f, EnemyIconSize + 44f);
+                // Just a little wider than the portrait (it was +44 and its ring hid the HP bar above).
+                targetMark.rectTransform.sizeDelta = new Vector2(EnemyIconSize + 14f, EnemyIconSize + 14f);
                 targetMark.gameObject.SetActive(false);
                 _enemyTargetMarks.Add(targetMark);
 
@@ -477,6 +478,9 @@ namespace Contigu.Presentation
                 labelOutline.effectColor = UITheme.TextHalo;
                 labelOutline.effectDistance = new Vector2(1.5f, -1.5f);
                 UIFactory.StretchFull(label.rectTransform);
+
+                // The HP bar (and its text) draws over the reticle, never under it.
+                hpBarBackground.transform.SetAsLastSibling();
 
                 slot.gameObject.SetActive(false);
                 _enemySlots.Add(slot.gameObject);

@@ -81,14 +81,23 @@ namespace Contigu.Presentation
             _extraText.rectTransform.pivot = new Vector2(0.5f, 1f);
             _extraText.rectTransform.anchoredPosition = new Vector2(0f, -98f - (RecordCellHeight * 4f + 24f) - 8f);
             _extraText.rectTransform.sizeDelta = new Vector2(CardWidth - 60f, 60f);
+            _extraText.verticalOverflow = VerticalWrapMode.Truncate;
+            _extraText.resizeTextForBestFit = true;
+            _extraText.resizeTextMinSize = 13;
+            _extraText.resizeTextMaxSize = 18;
 
             // Best score, best round, runs, and what the run unlocked.
             _metaStatsText = UIFactory.CreateText(card, "MetaStats", "", 19, UITheme.TextOnBackground);
             _metaStatsText.rectTransform.anchorMin = new Vector2(0.5f, 0f);
             _metaStatsText.rectTransform.anchorMax = new Vector2(0.5f, 0f);
             _metaStatsText.rectTransform.pivot = new Vector2(0.5f, 0f);
-            _metaStatsText.rectTransform.anchoredPosition = new Vector2(0f, 92f);
-            _metaStatsText.rectTransform.sizeDelta = new Vector2(CardWidth - 60f, 76f);
+            _metaStatsText.rectTransform.anchoredPosition = new Vector2(0f, 84f);
+            _metaStatsText.rectTransform.sizeDelta = new Vector2(CardWidth - 60f, 92f);
+            // Never spill onto the New Run button or the line above: shrink to fit instead (4 lines max).
+            _metaStatsText.verticalOverflow = VerticalWrapMode.Truncate;
+            _metaStatsText.resizeTextForBestFit = true;
+            _metaStatsText.resizeTextMinSize = 13;
+            _metaStatsText.resizeTextMaxSize = 19;
 
             var restartBtn = UIFactory.CreateButton(card, "Restart", "New Run", UISprites.Garden("Green") ?? UISprites.ChooseButtonBackground, 22);
             var rect = restartBtn.GetComponent<RectTransform>();
